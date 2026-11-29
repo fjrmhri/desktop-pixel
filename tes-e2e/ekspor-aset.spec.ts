@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import type { SpriteGrid } from '../src/adegan/sprite/format';
 import { SPRITE_KARAKTER } from '../src/adegan/sprite/karakter';
 import { SPRITE_KUCING } from '../src/adegan/sprite/kucing';
+import { gambarSampul, UKURAN_SAMPUL } from '../src/adegan/sampulMusik';
 import { test, tungguSiap } from './bantuan';
 
 const KELUARAN = path.join('aset-sumber', 'bahan');
@@ -107,6 +108,59 @@ test('ekspor bahan peningkatan gambar: pose kunci karakter dan kucing', async ()
     3,
     12,
   );
+});
+
+function kanvasPalsu(ukuran: number) {
+  const data = Buffer.alloc(ukuran * ukuran * 4);
+  let warna = '#000000';
+  const ctx = {
+    imageSmoothingEnabled: false,
+    set fillStyle(w: string) {
+      warna = w;
+    },
+    get fillStyle() {
+      return warna;
+    },
+    clearRect() {
+      data.fill(0);
+    },
+    fillRect(x: number, y: number, w: number, h: number) {
+      for (let yy = Math.max(0, y); yy < Math.min(ukuran, y + h); yy++) {
+        for (let xx = Math.max(0, x); xx < Math.min(ukuran, x + w); xx++) {
+          const j = (yy * ukuran + xx) * 4;
+          data[j] = parseInt(warna.slice(1, 3), 16);
+          data[j + 1] = parseInt(warna.slice(3, 5), 16);
+          data[j + 2] = parseInt(warna.slice(5, 7), 16);
+          data[j + 3] = 255;
+        }
+      }
+    },
+  };
+  return { ctx, data };
+}
+
+test('ekspor bahan peningkatan gambar: sampul musik', async () => {
+  mkdirSync(KELUARAN, { recursive: true });
+  const sisi = 384;
+  const lapisan = [];
+  const genre = ['chill', 'jazzy', 'sleepy'] as const;
+  for (let baris = 0; baris < 2; baris++) {
+    for (let kolom = 0; kolom < 3; kolom++) {
+      const { ctx, data } = kanvasPalsu(UKURAN_SAMPUL);
+      gambarSampul(ctx as unknown as CanvasRenderingContext2D, genre[kolom], baris + 1);
+      const input = await sharp(data, {
+        raw: { width: UKURAN_SAMPUL, height: UKURAN_SAMPUL, channels: 4 },
+      })
+        .resize(sisi, sisi, { kernel: 'nearest' })
+        .png()
+        .toBuffer();
+      lapisan.push({ input, left: 96 + kolom * (sisi + 96), top: 32 + baris * (sisi + 32) });
+    }
+  }
+  await sharp({ create: { width: LEBAR, height: TINGGI, channels: 3, background: '#FF00FF' } })
+    .composite(lapisan)
+    .png()
+    .toFile(path.join(KELUARAN, 'sampul-musik.png'));
 });
 
 test('ekspor bahan peningkatan gambar: ruangan dan palet', async ({ page }) => {

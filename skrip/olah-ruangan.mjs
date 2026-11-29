@@ -64,5 +64,6 @@ for (let y = 0; y < tinggi; y++) {
 await sharp(data, { raw: { width: lebar, height: tinggi, channels: 4 } })
   .png()
   .toFile(keluaran);
-writeFileSync(daftar, JSON.stringify({ ruangan: 'ruangan.png' }) + '\n');
+const lama = existsSync(daftar) ? JSON.parse(readFileSync(daftar, 'utf8')) : {};
+writeFileSync(daftar, JSON.stringify({ ...lama, ruangan: 'ruangan.png' }) + '\n');
 console.log(`Selesai: ${transparan} piksel transparan, ${dipakai.size} warna terpakai.`);

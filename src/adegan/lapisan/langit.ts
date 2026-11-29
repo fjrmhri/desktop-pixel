@@ -73,6 +73,7 @@ interface Awan {
   lebar: number;
   kecepatan: number;
   baris: [number, number, number, 0 | 1][];
+  sorot: [number, number][];
 }
 
 function buatAwan(acak: ReturnType<typeof buatAcak>): Awan {
@@ -106,7 +107,13 @@ function buatAwan(acak: ReturnType<typeof buatAcak>): Awan {
       x += n;
     }
   }
+  const sorot: [number, number][] = [];
+  for (let x = 1; x < lebar - 1; x++) {
+    const y = mask.findIndex((r) => r[x]);
+    if (y >= 0 && y < tinggi * 0.5) sorot.push([x, y]);
+  }
   return {
+    sorot,
     x: rentang(acak, MANIFEST.jendela.kaca.x, MANIFEST.jendela.kaca.x + MANIFEST.jendela.kaca.w),
     y: rentang(acak, MANIFEST.jendela.kaca.y + 4, MANIFEST.jendela.kaca.y + 56),
     lebar,
@@ -199,9 +206,21 @@ export function buatLangit() {
           const b = bintang[i];
           ctx.globalAlpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * b.kecepatan + b.fase));
           kotak(ctx, b.x, b.y, 1, 1, '#F0E6CF');
+          if (i % 9 === 0) {
+            ctx.globalAlpha *= 0.5;
+            kotak(ctx, b.x - 1, b.y, 3, 1, '#F0E6CF');
+            kotak(ctx, b.x, b.y - 1, 1, 3, '#F0E6CF');
+          }
         }
         ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        cakram(ctx, 300, 44, 9, '#F0CB87');
+        ctx.restore();
         cakram(ctx, 300, 44, 6, '#F0CB87');
+        kotak(ctx, 296, 46, 2, 1, '#D0A24E');
+        kotak(ctx, 298, 48, 1, 1, '#D0A24E');
+        kotak(ctx, 296, 42, 1, 1, '#D0A24E');
         cakram(ctx, 303, 42, 5, WARNA_LANGIT.malam[k.kategori][1]);
       }
     },
@@ -210,12 +229,14 @@ export function buatLangit() {
       const jumlah = jumlahAwan(k);
       if (jumlah === 0) return;
       const [terang, bayang] = warnaAwan(k);
+      const sorot = campur(terang, k.fase === 'malam' ? '#7E9EA9' : '#FFFFFF', 0.35);
       for (let i = 0; i < jumlah; i++) {
         const a = awan[i];
         const x0 = Math.round(a.x);
         const y0 = Math.round(a.y);
         for (const [x, y, n, tone] of a.baris)
           kotak(ctx, x0 + x, y0 + y, n, 1, tone ? bayang : terang);
+        for (const [x, y] of a.sorot) kotak(ctx, x0 + x, y0 + y, 1, 1, sorot);
       }
     },
   };

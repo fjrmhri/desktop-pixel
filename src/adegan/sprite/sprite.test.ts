@@ -47,13 +47,18 @@ describe('validasi grid sprite', () => {
     }
   });
 
-  it('pejalan kaki: 3 varian x 4 frame dan payung', () => {
-    for (const v of [0, 1, 2] as const) {
-      const g = buatSpritePejalanKaki(v, '#283E5D');
+  it('pejalan kaki: 5 varian x 4 frame dan payung', () => {
+    const w = { dasar: '#283E5D', bayang: '#1A283C', tepi: '#7E9EA9', aksen: '#563C4E' };
+    for (const v of [0, 1, 2, 3, 4] as const) {
+      const g = buatSpritePejalanKaki(v, w);
       expect(validasiGrid(g)).toEqual([]);
       expect(g.animasi.jalan.frame).toHaveLength(4);
+      for (const f of g.animasi.jalan.frame) {
+        expect(f[f.length - 1]).toMatch(/[^.]/);
+        expect(f.join('')).toMatch(/c/);
+      }
     }
-    expect(validasiGrid(buatSpritePayung('#395B70'))).toEqual([]);
+    expect(validasiGrid(buatSpritePayung('#395B70', '#283E5D', '#A9BCC4'))).toEqual([]);
   });
 
   it('buku jurnal valid', () => {
