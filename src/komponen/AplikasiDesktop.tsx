@@ -117,6 +117,7 @@ export default function AplikasiDesktop() {
           keadaan={keadaan}
           namaKucing={namaKucing}
           musik={musikMemutar}
+          ekspor={debug.ekspor}
           onKlikKarakter={klikKarakter}
           onKlikBuku={klikBuku}
         />

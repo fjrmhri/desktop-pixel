@@ -32,6 +32,7 @@ export interface OpsiMesin {
   klikKarakter: () => void;
   klikBuku: () => void;
   skala: () => number;
+  ekspor?: 'ruangan' | null;
 }
 
 export interface Mesin {
@@ -181,7 +182,20 @@ export function buatMesin(o: OpsiMesin): Mesin {
     aman('tint', () => terapkanTint(ctxDalam, k));
   }
 
+  function gambarEksporRuangan() {
+    ctx.clearRect(0, 0, stage.lebar, stage.tinggi);
+    ctx.fillStyle = '#FF00FF';
+    ctx.fillRect(0, 0, stage.lebar, stage.tinggi);
+    if (ruangan) ctx.drawImage(ruangan, 0, 0);
+    gambarBingkaiJendela(ctx);
+    gambarLampuGantung(ctx);
+  }
+
   function gambarSemua(k: KeadaanAdegan, dt: number) {
+    if (o.ekspor === 'ruangan') {
+      gambarEksporRuangan();
+      return;
+    }
     const key = kunci(k);
     if (key !== kunciLalu) {
       if (kunciLalu !== '' && !k.beku && !k.kurangiAnimasi) {
