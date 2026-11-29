@@ -1,0 +1,75 @@
+:root {
+  --kertas: #f0e6cf;
+  --kertas-2: #e3d6b8;
+  --kertas-garis: #cdbf9e;
+  --tinta: #211937;
+  --tinta-lembut: #524455;
+  --bingkai: #110f17;
+  --bayangan: rgba(17, 15, 23, 0.55);
+  --fokus: #f0cb87;
+  --teks-judul: #f0e6cf;
+  --judul-jam: #6a4c8c;
+  --judul-kalender: #3e6a8e;
+  --judul-tugas: #5e8c5a;
+  --judul-pomodoro: #c8564b;
+  --judul-jurnal: #835d40;
+  --judul-pengaturan: #395b70;
+  --catatan-kuning: #f2d16b;
+  --catatan-pink: #f4a6b7;
+  --catatan-hijau: #a8d5a2;
+  --catatan-biru: #9ec5e8;
+  --agenda-biru: #3e6a8e;
+  --agenda-merah: #c8564b;
+  --agenda-hijau: #5e8c5a;
+  --agenda-kuning: #d0a24e;
+  --merah-libur: #c8564b;
+  --jingga-cuti: #d9822b;
+  --font-judul: 'Silkscreen', monospace;
+  --font-isi: 'VT323', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #110f17;
+  color: var(--tinta);
+  font-family: var(--font-isi);
+  font-size: 20px;
+  line-height: 1.1;
+  -webkit-font-smoothing: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.piksel {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+:focus-visible {
+  outline: 2px dashed var(--fokus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

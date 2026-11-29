@@ -1,0 +1,34 @@
+# dependensi
+/node_modules
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# pengujian
+/coverage
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/tes-e2e/hasil/
+
+# lingkungan & deploy
+.env*
+.vercel
+
+# sistem & debug
+.DS_Store
+Thumbs.db
+desktop.ini
+*.pem
+npm-debug.log*
+
+# gambar sumber mentah (hanya hasil olahan yang di-commit)
+/aset-sumber/
+
+# aset referensi berlisensi (dibeli, bukan untuk distribusi)
+/Contoh Wallpaper Pixel Art/

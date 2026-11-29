@@ -1,0 +1,7 @@
+.next
+node_modules
+public/aset
+tes-e2e/hasil
+playwright-report
+test-results
+package-lock.json
