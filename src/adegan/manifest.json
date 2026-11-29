@@ -7,7 +7,8 @@
     "tiangX": [208, 270],
     "palangY": 60,
     "lebarTiang": 2,
-    "ambang": { "x": 140, "y": 140, "w": 200, "h": 6 }
+    "ambang": { "x": 140, "y": 140, "w": 200, "h": 6 },
+    "warnaBingkai": ["coklatTua", "coklat"]
   },
   "jalan": { "garisDasarY": 146, "trotoarY": 130 },
   "lampuGantung": {
@@ -47,7 +48,7 @@
     "lantai": { "minX": 110, "maxX": 380, "minY": 222, "maxY": 246 },
     "meja": { "minX": 190, "maxX": 206, "y": 170 },
     "titikNaik": [198, 224],
-    "kasur": [346, 238],
+    "kasur": [437, 206],
     "awal": [240, 236]
   },
   "pejalanKaki": { "frameW": 18, "frameH": 44, "maks": 4 },

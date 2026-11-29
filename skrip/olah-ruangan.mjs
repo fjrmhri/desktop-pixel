@@ -4,13 +4,15 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const akar = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const sumber = path.join(akar, 'aset-sumber', 'ruangan-asli.png');
+const sumber = ['png', 'jpg', 'jpeg', 'webp']
+  .map((ext) => path.join(akar, 'aset-sumber', `ruangan-asli.${ext}`))
+  .find((f) => existsSync(f));
 const keluaran = path.join(akar, 'public', 'aset', 'ruangan.png');
 const daftar = path.join(akar, 'public', 'aset', 'daftar-aset.json');
 
-if (!existsSync(sumber)) {
+if (!sumber) {
   console.error(
-    'Tidak ada aset-sumber/ruangan-asli.png. Letakkan gambar sumber di sana lalu ulangi.',
+    'Tidak ada aset-sumber/ruangan-asli.(png|jpg|jpeg|webp). Letakkan gambar sumber di sana lalu ulangi.',
   );
   process.exit(1);
 }
@@ -22,7 +24,7 @@ const palet = Object.values(
 
 const { lebar, tinggi } = manifest.stage;
 const { data } = await sharp(sumber)
-  .resize(lebar, tinggi, { fit: 'cover', kernel: 'lanczos3' })
+  .resize(lebar, tinggi, { fit: 'fill', kernel: 'lanczos3' })
   .ensureAlpha()
   .raw()
   .toBuffer({ resolveWithObject: true });
