@@ -11,6 +11,7 @@ interface Props {
   keadaan: KeadaanAdegan;
   namaKucing: string;
   musik: boolean;
+  ekspor?: 'ruangan' | null;
   onKlikKarakter: () => void;
   onKlikBuku: () => void;
 }
@@ -23,6 +24,7 @@ export default function KanvasAdegan({
   keadaan,
   namaKucing,
   musik,
+  ekspor = null,
   onKlikKarakter,
   onKlikBuku,
 }: Props) {
@@ -71,9 +73,11 @@ export default function KanvasAdegan({
       klikKarakter: () => klikKarakterRef.current(),
       klikBuku: () => klikBukuRef.current(),
       skala: () => skalaRef.current,
+      ekspor,
     });
     mesin.mulai();
     return () => mesin.hentikan();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mesin dibuat sekali; mode ekspor hanya dari URL saat muat
   }, []);
 
   const lebar = MANIFEST.stage.lebar * skala;

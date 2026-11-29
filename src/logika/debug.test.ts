@@ -22,6 +22,7 @@ describe('bacaDebug', () => {
       sembunyikanWidget: true,
       seed: 3,
       beku: true,
+      ekspor: null,
     });
   });
 
@@ -32,5 +33,11 @@ describe('bacaDebug', () => {
     expect(d.seed).toBeNull();
     expect(d.pose).toBeNull();
     expect(d.intensitas).toBe('sedang');
+  });
+
+  it('mode ekspor ruangan', () => {
+    expect(bacaDebug('?debug=1&ekspor=ruangan').ekspor).toBe('ruangan');
+    expect(bacaDebug('?debug=1&ekspor=lain').ekspor).toBeNull();
+    expect(bacaDebug('?ekspor=ruangan').ekspor).toBeNull();
   });
 });
