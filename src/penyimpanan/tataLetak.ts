@@ -17,6 +17,7 @@ interface StoreTataLetak extends TataLetak {
   depan: (id: string) => void;
   tambah: (id: string, status: Omit<StatusWidget, 'z'>) => void;
   hapus: (id: string) => void;
+  setStatus: (id: string, status: StatusWidget) => void;
 }
 
 export const useTataLetak = create<StoreTataLetak>()(
@@ -55,6 +56,7 @@ export const useTataLetak = create<StoreTataLetak>()(
           const z = s.zTertinggi + 1;
           return { widget: { ...s.widget, [id]: { ...status, z } }, zTertinggi: z };
         }),
+      setStatus: (id, status) => set((s) => ({ widget: { ...s.widget, [id]: status } })),
       hapus: (id) =>
         set((s) => {
           const widget = { ...s.widget };

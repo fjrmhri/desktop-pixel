@@ -75,20 +75,3 @@ export function sapaan(d: Date, nama: string): string {
   const n = nama.trim();
   return n ? `${waktu}, ${n}!` : `${waktu}!`;
 }
-
-export interface SelHari {
-  tanggal: string;
-  hari: number;
-  bulanIni: boolean;
-}
-
-export function gridBulan(tahun: number, bulan: number): SelHari[] {
-  const pertama = new Date(tahun, bulan, 1);
-  const geser = (pertama.getDay() + 6) % 7;
-  const sel: SelHari[] = [];
-  for (let i = 0; i < 42; i++) {
-    const d = new Date(tahun, bulan, 1 - geser + i);
-    sel.push({ tanggal: tanggalLokal(d), hari: d.getDate(), bulanIni: d.getMonth() === bulan });
-  }
-  return sel;
-}

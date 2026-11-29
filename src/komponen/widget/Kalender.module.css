@@ -1,0 +1,215 @@
+.isi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.navigasi {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.label {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-judul);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.header {
+  text-align: center;
+  font-family: var(--font-judul);
+  font-size: 9px;
+  color: var(--tinta-lembut);
+  padding: 2px 0;
+}
+
+.sel {
+  position: relative;
+  height: 28px;
+  border: 2px solid transparent;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--tinta);
+  cursor: pointer;
+  padding: 0;
+}
+
+.sel:hover {
+  background: var(--kertas-2);
+}
+
+.redup {
+  opacity: 0.4;
+}
+
+.libur {
+  color: var(--merah-libur);
+}
+
+.cuti {
+  color: var(--jingga-cuti);
+  text-decoration: underline dashed;
+  text-underline-offset: 3px;
+}
+
+.hariIni {
+  background: var(--tinta);
+  color: var(--kertas);
+}
+
+.hariIni:hover {
+  background: var(--tinta);
+}
+
+.terpilih {
+  border-color: var(--judul-kalender);
+}
+
+.titik {
+  position: absolute;
+  left: 50%;
+  bottom: 1px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+}
+
+.legenda {
+  display: flex;
+  gap: 12px;
+  font-size: 16px;
+  color: var(--tinta-lembut);
+}
+
+.legenda i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+}
+
+.kotakLibur {
+  background: var(--merah-libur);
+}
+
+.kotakCuti {
+  background: var(--jingga-cuti);
+}
+
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 2px solid var(--kertas-garis);
+  padding-top: 8px;
+}
+
+.judulAgenda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kosong {
+  color: var(--tinta-lembut);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bar {
+  width: 4px;
+  align-self: stretch;
+  flex: none;
+}
+
+.isiItem {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.jamItem {
+  flex: none;
+  color: var(--tinta-lembut);
+}
+
+.judulItem {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hapus {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  color: var(--tinta-lembut);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  background: var(--kertas-2);
+  border: 2px solid var(--bingkai);
+}
+
+.barisForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.masukanJam {
+  width: auto;
+  flex: 1;
+}
+
+.warna {
+  display: flex;
+  gap: 4px;
+}
+
+.pilihWarna {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--bingkai);
+  cursor: pointer;
+  padding: 0;
+}
+
+.pilihAktif {
+  outline: 2px solid var(--tinta);
+  outline-offset: 1px;
+}
+
+.footer {
+  border-top: 2px solid var(--kertas-garis);
+  padding-top: 6px;
+  color: var(--tinta-lembut);
+  font-size: 18px;
+}

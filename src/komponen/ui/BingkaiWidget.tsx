@@ -12,6 +12,7 @@ interface Props {
   judul: string;
   warnaJudul: string;
   warnaTeksJudul?: string;
+  warnaLatar?: string;
   lebarAwal?: number;
   tinggiAwal?: number;
   minLebar: number;
@@ -42,6 +43,7 @@ export default function BingkaiWidget({
   judul,
   warnaJudul,
   warnaTeksJudul,
+  warnaLatar,
   lebarAwal = 320,
   tinggiAwal = 240,
   minLebar,
@@ -203,7 +205,11 @@ export default function BingkaiWidget({
           </button>
         </span>
       </div>
-      {!status.diciutkan && <div className={gaya.isi}>{children}</div>}
+      {!status.diciutkan && (
+        <div className={gaya.isi} style={warnaLatar ? { background: warnaLatar } : undefined}>
+          {children}
+        </div>
+      )}
       {!status.diciutkan && dapatDiubahUkuran && !ringkas && (
         <div
           className={gaya.pegangan}

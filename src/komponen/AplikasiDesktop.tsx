@@ -7,6 +7,7 @@ import { useKeadaanAdegan } from '@/kait/useKeadaanAdegan';
 import { KonteksViewport, useViewportState } from '@/kait/useViewport';
 import { mulaiPenjadwalCuaca } from '@/layanan/penjadwalCuaca';
 import { pasangPelaporGalat } from '@/penyimpanan/penyimpananAman';
+import { MAKS_CATATAN, useCatatan } from '@/penyimpanan/catatan';
 import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { usePomodoro } from '@/penyimpanan/pomodoro';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
@@ -15,11 +16,13 @@ import BatasGalat from './ui/BatasGalat';
 import Dok from './ui/Dok';
 import Modal from './ui/Modal';
 import Toast from './ui/Toast';
+import CatatanTempel from './widget/CatatanTempel';
 import Jam from './widget/Jam';
 import Jurnal from './widget/Jurnal';
 import Kalender from './widget/Kalender';
 import Pomodoro from './widget/Pomodoro';
 import Tugas from './widget/Tugas';
+import { UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
 
 export default function AplikasiDesktop() {
@@ -29,6 +32,7 @@ export default function AplikasiDesktop() {
   const keadaan = useKeadaanAdegan();
   const setOverridePose = usePomodoro((s) => s.setOverridePose);
   const namaKucing = usePengaturan((s) => s.namaKucing);
+  const daftarCatatan = useCatatan((s) => s.daftar);
   const [pengaturanTerbuka, setPengaturanTerbuka] = useState(false);
 
   useEffect(() => {
@@ -41,9 +45,10 @@ export default function AplikasiDesktop() {
     return mulaiPenjadwalCuaca();
   }, [debug.cuaca]);
 
+  const kunciCatatan = daftarCatatan.map((c) => c.id).join(',');
   useEffect(() => {
-    siapkan(window.innerWidth, window.innerHeight, []);
-  }, [siapkan]);
+    siapkan(window.innerWidth, window.innerHeight, kunciCatatan ? kunciCatatan.split(',') : []);
+  }, [siapkan, kunciCatatan]);
 
   const urutanRingkas = [
     <Jam key="jam" />,
@@ -51,7 +56,35 @@ export default function AplikasiDesktop() {
     <Tugas key="tugas" />,
     <Kalender key="kalender" />,
     <Jurnal key="jurnal" />,
+    ...daftarCatatan.map((c) => <CatatanTempel key={`catatan:${c.id}`} id={c.id} />),
   ];
+
+  function catatanBaru() {
+    const jumlah = useCatatan.getState().daftar.length;
+    const id = useCatatan.getState().tambah();
+    if (!id) return;
+    const u = UKURAN_WIDGET.catatan;
+    const lw = window.innerWidth;
+    const lt = window.innerHeight;
+    const { x, y } = jepit(
+      (lw - u.lebar) / 2 + 24 * jumlah,
+      (lt - 60 - u.tinggi) / 2 + 24 * jumlah,
+      u.lebar,
+      u.tinggi,
+      false,
+      lw,
+      lt,
+    );
+    const tata = useTataLetak.getState();
+    tata.tambah(`catatan:${id}`, {
+      xRel: x / lw,
+      yRel: y / lt,
+      lebar: u.lebar,
+      tinggi: u.tinggi,
+      terlihat: true,
+      diciutkan: false,
+    });
+  }
 
   function klikKarakter() {
     setOverridePose(keadaan.pose === 'kerja' ? 'istirahat' : 'kerja');
@@ -74,8 +107,8 @@ export default function AplikasiDesktop() {
         />
         {!debug.sembunyikanWidget && (
           <Dok
-            catatanPenuh={false}
-            onCatatanBaru={() => {}}
+            catatanPenuh={daftarCatatan.length >= MAKS_CATATAN}
+            onCatatanBaru={catatanBaru}
             onPengaturan={() => setPengaturanTerbuka(true)}
           />
         )}

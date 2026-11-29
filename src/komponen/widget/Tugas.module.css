@@ -1,0 +1,80 @@
+.isi {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 100%;
+}
+
+.daftar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.baris {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.baris:hover .hapus,
+.baris:focus-within .hapus {
+  opacity: 1;
+}
+
+.centang {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--bingkai);
+  background: #fffaf0;
+  color: var(--judul-tugas);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.teks {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  cursor: default;
+}
+
+.coret {
+  text-decoration: line-through;
+  color: var(--tinta-lembut);
+}
+
+.aksi {
+  flex: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--tinta-lembut);
+  cursor: pointer;
+}
+
+.aktifFokus {
+  color: var(--judul-pomodoro);
+}
+
+.hapus {
+  opacity: 0;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 2px solid var(--kertas-garis);
+  padding-top: 6px;
+  color: var(--tinta-lembut);
+}

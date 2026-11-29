@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   formatTanggalPanjang,
   formatTanggalSingkat,
-  gridBulan,
   sapaan,
   selisihHari,
   tambahHari,
@@ -49,30 +48,5 @@ describe('format', () => {
   ])('sapaan %i:%i', (j, m, harapan) => {
     expect(sapaan(new Date(2026, 10, 29, j, m), '')).toBe(`${harapan}!`);
     expect(sapaan(new Date(2026, 10, 29, j, m), ' Fajar ')).toBe(`${harapan}, Fajar!`);
-  });
-});
-
-describe('gridBulan', () => {
-  it('selalu 42 sel, Senin pertama, berurutan', () => {
-    for (const [t, b] of [
-      [2026, 1],
-      [2026, 10],
-      [2027, 11],
-    ]) {
-      const g = gridBulan(t, b);
-      expect(g).toHaveLength(42);
-      expect(new Date(g[0].tanggal + 'T00:00:00').getDay()).toBe(1);
-      for (let i = 1; i < 42; i++) expect(selisihHari(g[i - 1].tanggal, g[i].tanggal)).toBe(1);
-    }
-  });
-  it('Feb 2026 dimulai Senin 26 Jan; Nov 2026 dimulai Senin 26 Okt; Des 2027 dimulai Senin 29 Nov', () => {
-    expect(gridBulan(2026, 1)[0]).toMatchObject({ tanggal: '2026-01-26', bulanIni: false });
-    expect(gridBulan(2026, 10)[0].tanggal).toBe('2026-10-26');
-    expect(gridBulan(2027, 11)[0].tanggal).toBe('2027-11-29');
-  });
-  it('menandai hari bulan ini dengan benar', () => {
-    const g = gridBulan(2026, 1);
-    expect(g.filter((s) => s.bulanIni)).toHaveLength(28);
-    expect(g.find((s) => s.tanggal === '2026-02-01')?.bulanIni).toBe(true);
   });
 });
