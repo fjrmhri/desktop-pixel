@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
 
 export interface Kota {
@@ -45,6 +46,8 @@ export const usePengaturan = create<StorePengaturan>()(
     }),
     {
       name: 'dp:pengaturan',
+      onRehydrateStorage: () => (_state, galat) =>
+        pulihkanJikaGalat('dp:pengaturan', 'pengaturan', galat),
       version: 1,
       storage: createJSONStorage(() => penyimpananAman),
       migrate: (state) => state as StorePengaturan,

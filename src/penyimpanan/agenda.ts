@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { ItemAgenda } from '@/logika/kalender';
+import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
 
 interface StoreAgenda {
@@ -22,6 +23,7 @@ export const useAgenda = create<StoreAgenda>()(
     }),
     {
       name: 'dp:agenda',
+      onRehydrateStorage: () => (_state, galat) => pulihkanJikaGalat('dp:agenda', 'agenda', galat),
       version: 1,
       storage: createJSONStorage(() => penyimpananAman),
       migrate: (state) => state as StoreAgenda,

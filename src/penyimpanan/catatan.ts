@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { WarnaCatatan } from '@/tipe';
+import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
 
 export interface ItemCatatan {
@@ -55,6 +56,8 @@ export const useCatatan = create<StoreCatatan>()(
     }),
     {
       name: 'dp:catatan',
+      onRehydrateStorage: () => (_state, galat) =>
+        pulihkanJikaGalat('dp:catatan', 'catatan', galat),
       version: 1,
       storage: createJSONStorage(() => penyimpananAman),
       migrate: (state) => state as StoreCatatan,

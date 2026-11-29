@@ -6,6 +6,7 @@ import { useDebug } from '@/kait/useDebug';
 import { useKeadaanAdegan } from '@/kait/useKeadaanAdegan';
 import { usePomodoroLatar } from '@/kait/usePomodoroLatar';
 import { KonteksViewport, useViewportState } from '@/kait/useViewport';
+import { isiDataContohJikaPerlu } from '@/layanan/dataContoh';
 import { mulaiPenjadwalCuaca } from '@/layanan/penjadwalCuaca';
 import { pasangPelaporGalat } from '@/penyimpanan/penyimpananAman';
 import { MAKS_CATATAN, useCatatan } from '@/penyimpanan/catatan';
@@ -15,12 +16,12 @@ import { useTataLetak } from '@/penyimpanan/tataLetak';
 import { useToast } from '@/penyimpanan/toast';
 import BatasGalat from './ui/BatasGalat';
 import Dok from './ui/Dok';
-import Modal from './ui/Modal';
 import Toast from './ui/Toast';
 import CatatanTempel from './widget/CatatanTempel';
 import Jam from './widget/Jam';
 import Jurnal from './widget/Jurnal';
 import Kalender from './widget/Kalender';
+import Pengaturan from './widget/Pengaturan';
 import Pomodoro from './widget/Pomodoro';
 import Tugas from './widget/Tugas';
 import { UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
@@ -46,6 +47,10 @@ export default function AplikasiDesktop() {
     if (debug.cuaca) return;
     return mulaiPenjadwalCuaca();
   }, [debug.cuaca]);
+
+  useEffect(() => {
+    isiDataContohJikaPerlu();
+  }, []);
 
   const kunciCatatan = daftarCatatan.map((c) => c.id).join(',');
   useEffect(() => {
@@ -124,11 +129,7 @@ export default function AplikasiDesktop() {
           urutanRingkas.map((w) => <BatasGalat key={w.key}>{w}</BatasGalat>)
         )}
         <Toast />
-        {pengaturanTerbuka && (
-          <Modal judul="PENGATURAN" onTutup={() => setPengaturanTerbuka(false)}>
-            …
-          </Modal>
-        )}
+        {pengaturanTerbuka && <Pengaturan onTutup={() => setPengaturanTerbuka(false)} />}
       </div>
     </KonteksViewport.Provider>
   );

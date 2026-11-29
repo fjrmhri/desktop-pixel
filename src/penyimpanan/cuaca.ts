@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { DataCuaca } from '@/layanan/openMeteo';
+import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
 
 export type StatusCuaca = 'diam' | 'memuat' | 'gagal';
@@ -30,6 +31,7 @@ export const useCuacaStore = create<StoreCuaca>()(
     }),
     {
       name: 'dp:cuaca',
+      onRehydrateStorage: () => (_state, galat) => pulihkanJikaGalat('dp:cuaca', 'cuaca', galat),
       version: 1,
       storage: createJSONStorage(() => penyimpananAman),
       migrate: (state) => state as StoreCuaca,

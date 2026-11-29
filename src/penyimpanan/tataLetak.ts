@@ -7,6 +7,7 @@ import {
   type StatusWidget,
   type TataLetak,
 } from '@/logika/tataLetak';
+import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
 
 interface StoreTataLetak extends TataLetak {
@@ -66,6 +67,8 @@ export const useTataLetak = create<StoreTataLetak>()(
     }),
     {
       name: 'dp:tata-letak',
+      onRehydrateStorage: () => (_state, galat) =>
+        pulihkanJikaGalat('dp:tata-letak', 'tata letak', galat),
       version: 1,
       storage: createJSONStorage(() => penyimpananAman),
       migrate: (state) => state as StoreTataLetak,

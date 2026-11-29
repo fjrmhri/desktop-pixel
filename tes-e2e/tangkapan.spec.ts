@@ -5,6 +5,8 @@ const FASE = ['pagi', 'siang', 'sore', 'malam'];
 const CUACA = ['cerah', 'berawan', 'hujan', 'badai', 'kabut'];
 const HASIL = 'tes-e2e/hasil';
 
+test.use({ dataContoh: true });
+
 test('tangkapan adegan dan layout', async ({ page }) => {
   test.setTimeout(300_000);
   mkdirSync(HASIL, { recursive: true });

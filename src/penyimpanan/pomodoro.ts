@@ -15,6 +15,7 @@ import {
 } from '@/logika/pomodoro';
 import type { ModePomodoro, Pose } from '@/tipe';
 import { usePengaturan } from './pengaturan';
+import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
 
 export function ambilKonfig(): KonfigPomodoro {
@@ -80,6 +81,8 @@ export const usePomodoro = create<StorePomodoro>()(
     }),
     {
       name: 'dp:pomodoro',
+      onRehydrateStorage: () => (_state, galat) =>
+        pulihkanJikaGalat('dp:pomodoro', 'pomodoro', galat),
       version: 1,
       storage: createJSONStorage(() => penyimpananAman),
       migrate: (state) => state as StorePomodoro,

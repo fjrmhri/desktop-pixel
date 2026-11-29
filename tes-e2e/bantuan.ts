@@ -33,8 +33,19 @@ export function buatRespons(kode = 63, suhu = 27) {
   };
 }
 
-export const test = dasar.extend({
-  page: async ({ page }, gunakan) => {
+export const test = dasar.extend<{ dataContoh: boolean }>({
+  dataContoh: [false, { option: true }],
+  page: async ({ page, dataContoh }, gunakan) => {
+    if (!dataContoh) {
+      await page.addInitScript(() => {
+        if (!localStorage.getItem('dp:meta')) {
+          localStorage.setItem(
+            'dp:meta',
+            JSON.stringify({ state: { sudahDiisiContoh: true }, version: 1 }),
+          );
+        }
+      });
+    }
     await page.route('**/api.open-meteo.com/**', (route) => route.fulfill({ json: buatRespons() }));
     await page.route('**/geocoding-api.open-meteo.com/**', (route) =>
       route.fulfill({ json: geocoding }),
