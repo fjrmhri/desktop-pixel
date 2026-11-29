@@ -1,0 +1,58 @@
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { penyimpananAman } from './penyimpananAman';
+
+export interface Kota {
+  nama: string;
+  lat: number;
+  lon: number;
+  label: string;
+}
+
+export interface DataPengaturan {
+  nama: string;
+  namaKucing: string;
+  lokasi: { mode: 'otomatis' | 'kota'; kota: Kota | null };
+  durasi: { fokus: number; istirahat: number; panjang: number };
+  intervalPanjang: number;
+  mulaiOtomatis: boolean;
+  suara: boolean;
+  kurangiAnimasi: boolean | null;
+  tampilkanDetik: boolean;
+}
+
+interface StorePengaturan extends DataPengaturan {
+  ubah: (patch: Partial<DataPengaturan>) => void;
+}
+
+export const PENGATURAN_AWAL: DataPengaturan = {
+  nama: '',
+  namaKucing: 'Oyen',
+  lokasi: { mode: 'otomatis', kota: null },
+  durasi: { fokus: 25, istirahat: 5, panjang: 15 },
+  intervalPanjang: 4,
+  mulaiOtomatis: false,
+  suara: true,
+  kurangiAnimasi: null,
+  tampilkanDetik: true,
+};
+
+export const usePengaturan = create<StorePengaturan>()(
+  persist(
+    (set) => ({
+      ...PENGATURAN_AWAL,
+      ubah: (patch) => set(patch),
+    }),
+    {
+      name: 'dp:pengaturan',
+      version: 1,
+      storage: createJSONStorage(() => penyimpananAman),
+      migrate: (state) => state as StorePengaturan,
+      partialize: (s) => {
+        const { ubah, ...data } = s;
+        void ubah;
+        return data as StorePengaturan;
+      },
+    },
+  ),
+);

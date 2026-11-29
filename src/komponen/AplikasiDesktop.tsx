@@ -5,7 +5,9 @@ import KanvasAdegan from '@/adegan/KanvasAdegan';
 import { useDebug } from '@/kait/useDebug';
 import { useKeadaanAdegan } from '@/kait/useKeadaanAdegan';
 import { KonteksViewport, useViewportState } from '@/kait/useViewport';
+import { mulaiPenjadwalCuaca } from '@/layanan/penjadwalCuaca';
 import { pasangPelaporGalat } from '@/penyimpanan/penyimpananAman';
+import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { usePomodoro } from '@/penyimpanan/pomodoro';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import { useToast } from '@/penyimpanan/toast';
@@ -26,12 +28,18 @@ export default function AplikasiDesktop() {
   const debug = useDebug();
   const keadaan = useKeadaanAdegan();
   const setOverridePose = usePomodoro((s) => s.setOverridePose);
+  const namaKucing = usePengaturan((s) => s.namaKucing);
   const [pengaturanTerbuka, setPengaturanTerbuka] = useState(false);
 
   useEffect(() => {
     pasangPelaporGalat((pesan) => useToast.getState().tampilkan(pesan));
     return () => pasangPelaporGalat(null);
   }, []);
+
+  useEffect(() => {
+    if (debug.cuaca) return;
+    return mulaiPenjadwalCuaca();
+  }, [debug.cuaca]);
 
   useEffect(() => {
     siapkan(window.innerWidth, window.innerHeight, []);
@@ -60,7 +68,7 @@ export default function AplikasiDesktop() {
       <div className={gaya.akar} data-ringkas={viewport.ringkas ? '1' : '0'}>
         <KanvasAdegan
           keadaan={keadaan}
-          namaKucing="Oyen"
+          namaKucing={namaKucing}
           onKlikKarakter={klikKarakter}
           onKlikBuku={klikBuku}
         />

@@ -1,14 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { gabungkanKeadaan } from '@/logika/keadaanAdegan';
 import { tentukanPose } from '@/logika/pose';
-import { hitungFaseWaktu } from '@/logika/waktu';
+import { useCuacaStore } from '@/penyimpanan/cuaca';
+import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { usePomodoro } from '@/penyimpanan/pomodoro';
+import { usePratinjau } from '@/penyimpanan/pratinjau';
 import type { KeadaanAdegan } from '@/tipe';
 import { useDebug } from './useDebug';
 import { useJam } from './useJam';
 
-function pernahKurangiGerak() {
+function kurangiGerakSistem() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
@@ -16,29 +19,43 @@ export function useKeadaanAdegan(): KeadaanAdegan {
   const debug = useDebug();
   const sekarang = useJam(60_000);
   const override = usePomodoro((s) => s.overridePose);
+  const data = useCuacaStore((s) => s.data);
+  const pratinjauFase = usePratinjau((s) => s.fase);
+  const pratinjauCuaca = usePratinjau((s) => s.cuaca);
+  const kurangiPengaturan = usePengaturan((s) => s.kurangiAnimasi);
   const [seedSesi] = useState<number>(() => Date.now() % 2 ** 31);
-  const [kurangiGerak, setKurangiGerak] = useState<boolean>(pernahKurangiGerak);
+  const [kurangiSistem, setKurangiSistem] = useState<boolean>(kurangiGerakSistem);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const ubah = () => setKurangiGerak(mq.matches);
+    const ubah = () => setKurangiSistem(mq.matches);
     mq.addEventListener('change', ubah);
     return () => mq.removeEventListener('change', ubah);
   }, []);
 
-  return useMemo<KeadaanAdegan>(() => {
-    const kategori = debug.cuaca === 'kabut' ? 'berawan' : (debug.cuaca ?? 'berawan');
-    const pose = debug.pose ?? tentukanPose({ berjalan: false, mode: 'fokus', override });
-    return {
-      fase: debug.fase ?? hitungFaseWaktu(sekarang),
-      kategori,
-      intensitas: debug.intensitas,
-      kabut: debug.cuaca === 'kabut',
-      anginKmh: 0,
-      pose,
-      kurangiAnimasi: kurangiGerak,
-      beku: debug.beku,
-      seed: debug.seed ?? seedSesi,
-    };
-  }, [debug, sekarang, override, seedSesi, kurangiGerak]);
+  return useMemo<KeadaanAdegan>(
+    () =>
+      gabungkanKeadaan({
+        data,
+        pratinjauFase,
+        pratinjauCuaca,
+        debug,
+        sekarang,
+        pose: tentukanPose({ berjalan: false, mode: 'fokus', override }),
+        kurangiSistem,
+        kurangiPengaturan,
+        seedSesi,
+      }),
+    [
+      data,
+      pratinjauFase,
+      pratinjauCuaca,
+      debug,
+      sekarang,
+      override,
+      kurangiSistem,
+      kurangiPengaturan,
+      seedSesi,
+    ],
+  );
 }

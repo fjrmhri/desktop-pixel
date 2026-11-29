@@ -1,0 +1,43 @@
+.isi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.waktu {
+  display: flex;
+  align-items: baseline;
+  font-family: var(--font-judul);
+  font-size: 52px;
+  line-height: 1;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.titikDua {
+  margin: 0 2px;
+}
+
+.detik {
+  margin-left: 6px;
+  font-size: 18px;
+  color: var(--tinta-lembut);
+}
+
+.tanggal {
+  font-size: 20px;
+  margin-top: 4px;
+}
+
+.sapaan {
+  font-size: 20px;
+  color: var(--tinta-lembut);
+}
+
+.cuaca {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+  min-height: 24px;
+}

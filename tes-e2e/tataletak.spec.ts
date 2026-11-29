@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './bantuan';
 
 test('seret bar judul Jam lalu reload mempertahankan posisi', async ({ page }) => {
   await page.goto('/');
