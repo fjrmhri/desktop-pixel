@@ -100,7 +100,7 @@ Untuk kembali ke ruangan prosedural, set isi `public/aset/daftar-aset.json` menj
 
 1. Jalankan `npm run aset:ekspor`; lembar `aset-sumber/bahan/sampul-musik.png` berisi enam sampul bawaan (kolom: Chill, Jazzy, Sleepy; baris: varian 1 dan 2).
 2. Buat versi barumu dengan susunan yang sama di atas latar magenta polos, lalu simpan sebagai `aset-sumber/sampul.png` (JPEG juga diterima).
-3. Jalankan `npm run aset:sampul`. Widget Musik memakai sampul ini bergantian per lagu; bila tidak ada, sampul buatan kode dipakai.
+3. Jalankan `npm run aset:sampul`. Bila jumlah atau susunan sampul berbeda, sebutkan genre tiap sampul berurutan per baris, misalnya `npm run aset:sampul -- chill,jazzy,sleepy,chill,chill,jazzy,jazzy,sleepy`. Widget Musik memakai sampul ini bergantian per lagu; bila tidak ada, sampul buatan kode dipakai.
 
 ## Memperbarui data libur tahunan
 

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import {
@@ -10,7 +10,6 @@ import {
   pangkas,
   pratinjau,
   TRANSPARAN,
-  urutkanBaris,
 } from './grid-piksel.mjs';
 
 const GENRE = ['chill', 'jazzy', 'sleepy'];
@@ -27,40 +26,61 @@ if (!sumber) {
 }
 
 const { W, lab } = await bacaLabel(sumber);
-const kotak = urutkanBaris(cariObjek(W, lab, 200), W.tinggi, true);
-if (kotak.length !== 6) {
-  console.error(`Ditemukan ${kotak.length} sampul, seharusnya 6 (3 kolom genre x 2 baris).`);
+const kotak = cariObjek(W, lab, 200);
+const tengahBaris = [];
+for (const k of kotak.map((k) => (k.y0 + k.y1) / 2).sort((x, y) => x - y)) {
+  if (!tengahBaris.some((t) => Math.abs(t - k) < W.tinggi / 6)) tengahBaris.push(k);
+}
+const barisKe = (k) => tengahBaris.findIndex((t) => Math.abs(t - (k.y0 + k.y1) / 2) < W.tinggi / 6);
+kotak.sort((a, b) => barisKe(a) - barisKe(b) || a.x0 - b.x0);
+
+const argUrutan = process.argv[2];
+const urutan = argUrutan
+  ? argUrutan.split(',').map((g) => g.trim())
+  : kotak.length === 6
+    ? [...GENRE, ...GENRE]
+    : null;
+if (!urutan || urutan.length !== kotak.length || urutan.some((g) => !GENRE.includes(g))) {
+  console.error(
+    `Ditemukan ${kotak.length} sampul. Sebutkan genre tiap sampul berurutan per baris, mis.:
+` +
+      `  npm run aset:sampul -- ${Array.from({ length: kotak.length }, (_, i) => GENRE[i % 3]).join(',')}`,
+  );
   process.exit(1);
 }
 
 const keluaran = path.join(akar, 'public', 'aset', 'sampul');
+rmSync(keluaran, { recursive: true, force: true });
 mkdirSync(keluaran, { recursive: true });
 const harapan = SKALA_HARAPAN * (W.lebar / 1536);
 const berkas = [];
 const grids = [];
-for (let i = 0; i < 6; i++) {
-  const genre = GENRE[i % 3];
-  const varian = Math.floor(i / 3) + 1;
+const hitung = { chill: 0, jazzy: 0, sleepy: 0 };
+for (let i = 0; i < kotak.length; i++) {
+  const genre = urutan[i];
+  const varian = ++hitung[genre];
   const p = olahPose(lab, W, kotak[i], harapan);
-  const { grid } = pangkas(p.grid);
-  const lebar = grid[0].length;
-  const tinggi = grid.length;
-  const data = Buffer.alloc(lebar * tinggi * 4);
+  const terpangkas = pangkas(p.grid).grid;
+  const sisi = Math.min(terpangkas.length, terpangkas[0].length);
+  const oy = Math.floor((terpangkas.length - sisi) / 2);
+  const ox = Math.floor((terpangkas[0].length - sisi) / 2);
+  const grid = terpangkas.slice(oy, oy + sisi).map((r) => r.slice(ox, ox + sisi));
+  const data = Buffer.alloc(sisi * sisi * 4);
   grid.forEach((r, y) =>
     r.forEach((l, x) => {
       if (l === TRANSPARAN) return;
-      const j = (y * lebar + x) * 4;
+      const j = (y * sisi + x) * 4;
       [data[j], data[j + 1], data[j + 2]] = palet[l];
       data[j + 3] = 255;
     }),
   );
   const nama = `${genre}-${varian}.png`;
-  await sharp(data, { raw: { width: lebar, height: tinggi, channels: 4 } })
+  await sharp(data, { raw: { width: sisi, height: sisi, channels: 4 } })
     .png()
     .toFile(path.join(keluaran, nama));
   berkas.push(nama);
   grids.push(grid);
-  console.log(`${nama}: ${lebar}x${tinggi} piksel (skala ${p.s.toFixed(2)})`);
+  console.log(`${nama}: ${sisi}x${sisi} piksel (skala ${p.s.toFixed(2)})`);
 }
 
 await pratinjau(path.join(akar, 'aset-sumber', 'bahan', 'hasil-sampul.png'), grids, 4);
