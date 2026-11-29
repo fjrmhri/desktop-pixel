@@ -4,6 +4,7 @@ import { validasiGrid } from './format';
 import { SPRITE_KARAKTER } from './karakter';
 import { SPRITE_KUCING } from './kucing';
 import { buatSpritePayung, buatSpritePejalanKaki } from './pejalanKaki';
+import { MANIFEST } from '../manifest';
 
 describe('validasi grid sprite', () => {
   it('karakter: kerja 4 frame, istirahat 6 frame, anchor per frame', () => {
@@ -13,6 +14,17 @@ describe('validasi grid sprite', () => {
     const anchor = SPRITE_KARAKTER.animasi.istirahat.anchor!;
     expect(anchor.slice(0, 3).every((a) => a.ujungRokok && a.kepala)).toBe(true);
     expect(anchor[3].kepala).toBeDefined();
+    expect(SPRITE_KARAKTER.lebar).toBe(MANIFEST.karakter.frameW);
+    expect(SPRITE_KARAKTER.tinggi).toBe(MANIFEST.karakter.frameH);
+    for (const a of anchor) {
+      const [x, y] = a.ujungRokok;
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThan(48);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThan(72);
+    }
+    const kerja = SPRITE_KARAKTER.animasi.kerja.frame;
+    expect(new Set(kerja.map((f) => f.join('|'))).size).toBe(4);
   });
 
   it('kucing: animasi lengkap', () => {
@@ -27,6 +39,12 @@ describe('validasi grid sprite', () => {
     ]);
     expect(SPRITE_KUCING.animasi.jalan.frame).toHaveLength(4);
     expect(SPRITE_KUCING.animasi.tidur.fps).toBe(2);
+    expect(SPRITE_KUCING.lebar).toBe(MANIFEST.kucing.frameW);
+    expect(SPRITE_KUCING.tinggi).toBe(MANIFEST.kucing.frameH);
+    for (const [nama, anim] of Object.entries(SPRITE_KUCING.animasi)) {
+      if (nama === 'reaksi') continue;
+      for (const f of anim.frame) expect(f[f.length - 1]).toMatch(/[^.]/);
+    }
   });
 
   it('pejalan kaki: 3 varian x 4 frame dan payung', () => {

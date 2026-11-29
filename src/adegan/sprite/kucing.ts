@@ -1,112 +1,88 @@
-import { Papan, type SpriteGrid } from './format';
+import { PALET } from '../palet';
+import type { SpriteGrid } from './format';
+import { batasIsi, cerminkanPita, geser, tempatkan, warnai, type Baris } from './olahGrid';
+import data from './pose-gambar.json';
 
-const PALET_KUCING: Record<string, string> = {
-  o: '#613E31',
-  b: '#C7853F',
-  s: '#AC684C',
-  c: '#F0CB87',
-  e: '#110F17',
+export const LEBAR_KUCING = 36;
+export const TINGGI_KUCING = 26;
+
+const PALET_POSE: Record<string, string> = data.palet;
+const kode = (hex: string) =>
+  Object.keys(PALET_POSE).find((k) => PALET_POSE[k].toUpperCase() === hex.toUpperCase()) ?? '.';
+
+const RAPIKAN: Record<string, string> = {
+  ...Object.fromEntries(
+    [PALET.dinding, PALET.dindingUngu, PALET.bata, PALET.bataTerang, PALET.marun].map((h) => [
+      kode(h),
+      kode(PALET.coklatTua),
+    ]),
+  ),
+  [kode(PALET.merah)]: kode(PALET.bataMerah),
+  [kode(PALET.lampu)]: kode(PALET.cahaya),
 };
+const HITAM = kode(PALET.hitam);
+const BULU = kode(PALET.oyen);
 
-type PosisiKaki = [number, number, number, number];
-
-function berdiri(ekor: number, kaki: PosisiKaki, dy = 0, panjangKaki = 3): string[] {
-  const p = new Papan(24, 16);
-  const ekorSegmen: [number, number][][] = [
-    [
-      [2, 7],
-      [1, 6],
-      [0, 5],
-      [0, 4],
-      [1, 3],
-    ],
-    [
-      [2, 7],
-      [1, 7],
-      [0, 6],
-      [0, 5],
-      [0, 4],
-    ],
-  ];
-  for (const [x, y] of ekorSegmen[ekor]) p.titik(x, y + dy, 'b');
-  p.elips(10, 8 + dy, 7, 3, 'b');
-  p.elips(18, 6 + dy, 4, 3.5, 'b');
-  p.kotak(16, 2 + dy, 1, 2, 'b');
-  p.kotak(20, 2 + dy, 1, 2, 'b');
-  kaki.forEach((x) => {
-    p.kotak(x, 11 + dy, 2, panjangKaki, 'b');
-    p.kotak(x, 11 + dy + panjangKaki - 1, 2, 1, 'c');
-  });
-  p.kotak(6, 10 + dy, 8, 1, 'c');
-  for (const [x, y] of [
-    [6, 5],
-    [9, 5],
-    [12, 5],
-    [8, 6],
-    [11, 6],
-  ])
-    p.titik(x, y + dy, 's');
-  p.titik(20, 5 + dy, 'e');
-  p.titik(22, 6 + dy, 'c');
-  p.garisLuar('o');
-  return p.baris();
+function pasang(baris: string[]): Baris {
+  const w = baris[0].length;
+  const h = baris.length;
+  const dx = Math.round((LEBAR_KUCING - w) / 2);
+  return warnai(tempatkan(baris, LEBAR_KUCING, TINGGI_KUCING, dx, TINGGI_KUCING - h), RAPIKAN);
 }
 
-function duduk(ekor: number): string[] {
-  const p = new Papan(24, 16);
-  p.elips(10, 10, 4, 5, 'b');
-  p.elips(13, 5, 4, 3.5, 'b');
-  p.kotak(11, 1, 1, 2, 'b');
-  p.kotak(15, 1, 1, 2, 'b');
-  p.kotak(14, 12, 5, 2, 'b');
-  p.titik(19, 11 + ekor, 'b');
-  p.titik(19, 12 + ekor, 'b');
-  p.kotak(12, 8, 2, 7, 'c');
-  p.kotak(7, 6, 1, 7, 's');
-  p.kotak(9, 6, 1, 6, 's');
-  p.titik(15, 4, 'e');
-  p.titik(17, 5, 'c');
-  p.garisLuar('o');
-  return p.baris();
+function ekor(b: Baris): Baris {
+  const k = batasIsi(b);
+  return geser(b, { x0: k.x0, y0: k.y0, x1: k.x0 + 6, y1: k.y0 + 7 }, 1, 0);
 }
 
-function tidur(napas: number): string[] {
-  const p = new Papan(24, 16);
-  p.elips(11, 11, 9, 3.5 + napas * 0.7, 'b');
-  p.elips(17, 11, 4, 3, 'b');
-  p.kotak(15, 7, 1, 2, 'b');
-  p.kotak(19, 7, 1, 2, 'b');
-  p.kotak(3, 13, 5, 1, 's');
-  for (const x of [6, 9, 12]) p.titik(x, 8 - napas, 's');
-  p.kotak(18, 10, 2, 1, 'e');
-  p.kotak(6, 14, 10, 1, 'c');
-  p.garisLuar('o');
-  return p.baris();
+function kedip(b: Baris): Baris {
+  const k = batasIsi(b);
+  const tengahX = (k.x0 + k.x1) / 2;
+  const batasY = k.y0 + (k.y1 - k.y0) * 0.6;
+  const isi = (x: number, y: number) => b[y]?.[x] !== undefined && b[y][x] !== '.';
+  const sel = b.map((r) => r.split(''));
+  for (let y = k.y0; y < batasY; y++) {
+    for (let x = Math.ceil(tengahX); x < k.x1; x++) {
+      if (b[y][x] !== HITAM) continue;
+      if (!isi(x - 1, y) || !isi(x + 1, y) || !isi(x, y - 1) || !isi(x, y + 1)) continue;
+      if (b[y + 1][x] === HITAM) sel[y][x] = BULU;
+    }
+  }
+  return sel.map((r) => r.join(''));
 }
 
-const JALAN: PosisiKaki[] = [
-  [4, 7, 14, 17],
-  [5, 8, 13, 16],
-  [6, 9, 12, 15],
-  [5, 8, 13, 16],
-];
+function naik(b: Baris, n: number): Baris {
+  return tempatkan(b, LEBAR_KUCING, TINGGI_KUCING, 0, -n);
+}
+
+function lonjak(b: Baris): Baris {
+  const k = batasIsi(b);
+  return geser(b, { x0: k.x0, y0: k.y0, x1: k.x1, y1: k.y1 - 3 }, 0, -1);
+}
+
+function napas(b: Baris): Baris {
+  const k = batasIsi(b);
+  const x1 = k.x0 + Math.round((k.x1 - k.x0) * 0.55);
+  return geser(b, { x0: k.x0 + 1, y0: k.y0, x1, y1: k.y0 + 6 }, 0, -1);
+}
+
+const diam = pasang(data.kucing.diam.baris);
+const jalan = pasang(data.kucing.jalan.baris);
+const lompat = pasang(data.kucing.lompat.baris);
+const duduk = pasang(data.kucing.duduk.baris);
+const tidur = pasang(data.kucing.tidur.baris);
+const jalanSilang = cerminkanPita(jalan, TINGGI_KUCING - 3, TINGGI_KUCING);
 
 export const SPRITE_KUCING: SpriteGrid = {
-  lebar: 24,
-  tinggi: 16,
-  palet: PALET_KUCING,
+  lebar: LEBAR_KUCING,
+  tinggi: TINGGI_KUCING,
+  palet: PALET_POSE,
   animasi: {
-    diam: { fps: 6, frame: [berdiri(0, [4, 7, 14, 17]), berdiri(1, [4, 7, 14, 17])] },
-    jalan: { fps: 6, frame: JALAN.map((k, i) => berdiri(i % 2, k)) },
-    duduk: { fps: 6, frame: [duduk(0), duduk(1)] },
-    tidur: { fps: 2, frame: [tidur(0), tidur(1)] },
-    lompat: {
-      fps: 6,
-      frame: [berdiri(0, [3, 6, 15, 18], 0, 2), berdiri(1, [1, 4, 17, 20], -1, 4)],
-    },
-    reaksi: {
-      fps: 6,
-      frame: [berdiri(0, [3, 6, 15, 18], -2, 2), berdiri(1, [2, 5, 16, 19], -3, 4)],
-    },
+    diam: { fps: 3, frame: [diam, diam, ekor(diam), ekor(diam), diam, kedip(diam)] },
+    jalan: { fps: 6, frame: [jalan, lonjak(jalan), jalanSilang, lonjak(jalanSilang)] },
+    duduk: { fps: 3, frame: [duduk, duduk, duduk, duduk, duduk, kedip(duduk)] },
+    tidur: { fps: 2, frame: [tidur, napas(tidur)] },
+    lompat: { fps: 6, frame: [lompat, ekor(lompat)] },
+    reaksi: { fps: 6, frame: [naik(diam, 2), naik(kedip(diam), 3)] },
   },
 };

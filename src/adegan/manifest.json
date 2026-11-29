@@ -43,8 +43,8 @@
     "hotspot": { "x": 218, "y": 140, "w": 44, "h": 70 }
   },
   "kucing": {
-    "frameW": 24,
-    "frameH": 16,
+    "frameW": 36,
+    "frameH": 26,
     "lantai": { "minX": 110, "maxX": 380, "minY": 222, "maxY": 246 },
     "meja": { "minX": 190, "maxX": 206, "y": 170 },
     "titikNaik": [198, 224],

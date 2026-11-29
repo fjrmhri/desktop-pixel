@@ -20,7 +20,8 @@
     "aset:ruangan": "node skrip/olah-ruangan.mjs",
     "periksa": "npm run lint && npm run test && npm run build && npm run typecheck",
     "aset:musik": "node skrip/daftar-musik.mjs",
-    "aset:ekspor": "playwright test tes-e2e/ekspor-ai.spec.ts"
+    "aset:ekspor": "playwright test tes-e2e/ekspor-aset.spec.ts",
+    "aset:sprite": "node skrip/olah-sprite.mjs"
   },
   "dependencies": {
     "@fontsource/silkscreen": "^5.3.0",

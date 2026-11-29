@@ -27,16 +27,18 @@ npm run dev
 
 Buka `http://localhost:3000`.
 
-| Perintah                                        | Fungsi                                                                        |
-| ----------------------------------------------- | ----------------------------------------------------------------------------- |
-| `npm run dev`                                   | server pengembangan                                                           |
-| `npm run periksa`                               | lint, unit test, build, dan typecheck                                         |
-| `npm run test`                                  | unit test (Vitest)                                                            |
-| `npm run test:e2e`                              | uji E2E (Playwright, Chromium; build dan start otomatis di port 3100)         |
-| `npx playwright test tes-e2e/tangkapan.spec.ts` | membuat tangkapan layar adegan dan layout di `tes-e2e/hasil/`                 |
-| `npm run aset:ruangan`                          | mengolah gambar ruangan opsional (lihat di bawah)                             |
-| `npm run aset:musik`                            | membuat ulang daftar musik dari `public/musik/` (otomatis saat `dev`/`build`) |
-| `npm run format`                                | merapikan kode dengan Prettier                                                |
+| Perintah                                        | Fungsi                                                                                              |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                   | server pengembangan                                                                                 |
+| `npm run periksa`                               | lint, unit test, build, dan typecheck                                                               |
+| `npm run test`                                  | unit test (Vitest)                                                                                  |
+| `npm run test:e2e`                              | uji E2E (Playwright, Chromium; build dan start otomatis di port 3100)                               |
+| `npx playwright test tes-e2e/tangkapan.spec.ts` | membuat tangkapan layar adegan dan layout di `tes-e2e/hasil/`                                       |
+| `npm run aset:ruangan`                          | mengolah gambar ruangan opsional (lihat di bawah)                                                   |
+| `npm run aset:musik`                            | membuat ulang daftar musik dari `public/musik/` (otomatis saat `dev`/`build`)                       |
+| `npm run aset:sprite`                           | mengubah gambar pose karakter dan kucing menjadi grid sprite (lihat di bawah)                       |
+| `npm run aset:ekspor`                           | mengekspor ruangan, pose sprite, dan palet sebagai bahan peningkatan gambar ke `aset-sumber/bahan/` |
+| `npm run format`                                | merapikan kode dengan Prettier                                                                      |
 
 Pertama kali memakai Playwright, pasang browser dengan `npx playwright install chromium`.
 
@@ -86,6 +88,12 @@ Ruangan digambar prosedural oleh kode. Untuk memakai gambar buatanmu sendiri:
 3. Sesuaikan koordinat perabot dan titik klik di `src/adegan/manifest.json` bila tata letak gambarmu berbeda. Hanya angka di manifest yang perlu diubah, bukan kode.
 
 Untuk kembali ke ruangan prosedural, set isi `public/aset/daftar-aset.json` menjadi `{ "ruangan": null }`.
+
+## Mengganti sprite karakter dan kucing (opsional)
+
+1. Jalankan `npm run aset:ekspor` untuk mendapatkan lembar pose bawaan di `aset-sumber/bahan/` (`karakter-pose.png` berisi 3 pose, `kucing-pose.png` berisi 5 pose) beserta `palet.png`.
+2. Buat versi barumu dengan susunan pose yang sama di atas latar magenta polos, lalu simpan sebagai `aset-sumber/karakter.png` dan/atau `aset-sumber/kucing.png` (JPEG juga diterima).
+3. Jalankan `npm run aset:sprite`. Skrip mendeteksi ukuran piksel, memotong tiap pose, menyesuaikan warna ke palet, dan menulis `src/adegan/sprite/pose-gambar.json`. Frame animasi (mengetik, merokok, berjalan, tidur, dan lainnya) diturunkan otomatis dari pose tersebut.
 
 ## Memperbarui data libur tahunan
 

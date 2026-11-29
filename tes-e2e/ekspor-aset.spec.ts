@@ -6,7 +6,7 @@ import { SPRITE_KARAKTER } from '../src/adegan/sprite/karakter';
 import { SPRITE_KUCING } from '../src/adegan/sprite/kucing';
 import { test, tungguSiap } from './bantuan';
 
-const KELUARAN = path.join('aset-sumber', 'ai');
+const KELUARAN = path.join('aset-sumber', 'bahan');
 
 test.skip(
   process.env.npm_lifecycle_event !== 'aset:ekspor',
@@ -81,7 +81,7 @@ async function tulisLembar(berkas: string, sel: Sel[], kolom: number, skala: num
     .toFile(berkas);
 }
 
-test('ekspor bahan Nano Banana: pose kunci karakter dan kucing', async () => {
+test('ekspor bahan peningkatan gambar: pose kunci karakter dan kucing', async () => {
   mkdirSync(KELUARAN, { recursive: true });
   const k = SPRITE_KARAKTER;
   await tulisLembar(
@@ -109,7 +109,7 @@ test('ekspor bahan Nano Banana: pose kunci karakter dan kucing', async () => {
   );
 });
 
-test('ekspor bahan Nano Banana: ruangan dan palet', async ({ page }) => {
+test('ekspor bahan peningkatan gambar: ruangan dan palet', async ({ page }) => {
   mkdirSync(KELUARAN, { recursive: true });
   await page.goto('/?debug=1&ekspor=ruangan&widget=0&beku=1&fase=siang&cuaca=cerah&seed=1');
   await tungguSiap(page);
