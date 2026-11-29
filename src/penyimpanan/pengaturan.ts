@@ -18,6 +18,7 @@ export interface DataPengaturan {
   intervalPanjang: number;
   mulaiOtomatis: boolean;
   suara: boolean;
+  bunyi: 'berkas' | 'chiptune';
   kurangiAnimasi: boolean | null;
   tampilkanDetik: boolean;
 }
@@ -34,6 +35,7 @@ export const PENGATURAN_AWAL: DataPengaturan = {
   intervalPanjang: 4,
   mulaiOtomatis: false,
   suara: true,
+  bunyi: 'berkas',
   kurangiAnimasi: null,
   tampilkanDetik: true,
 };
@@ -51,6 +53,7 @@ export const usePengaturan = create<StorePengaturan>()(
       version: 1,
       storage: createJSONStorage(() => penyimpananAman),
       migrate: (state) => state as StorePengaturan,
+      merge: (simpan, kini) => ({ ...kini, ...(simpan as Partial<StorePengaturan>) }),
       partialize: (s) => {
         const { ubah, ...data } = s;
         void ubah;

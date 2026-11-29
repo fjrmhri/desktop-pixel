@@ -41,3 +41,30 @@ test('mode ringkas menumpuk widget pada viewport sempit', async ({ page }) => {
   const pomodoro = (await page.locator('[data-widget="pomodoro"]').boundingBox())!;
   expect(pomodoro.y).toBeGreaterThan(jam.y + jam.height - 1);
 });
+
+test('jam dan pomodoro bisa diubah ukuran dengan batas maksimum', async ({ page }) => {
+  await page.goto('/');
+  for (const [id, maksW, maksH] of [
+    ['jam', 480, 260],
+    ['pomodoro', 460, 400],
+  ] as const) {
+    const w = page.locator(`[data-widget="${id}"]`);
+    const awal = (await w.boundingBox())!;
+    const x = awal.x + awal.width - 4;
+    const y = awal.y + awal.height - 4;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 60, y - 40, { steps: 4 });
+    await page.mouse.move(x + 400, y + 400, { steps: 6 });
+    await page.mouse.up();
+    const sesudah = (await w.boundingBox())!;
+    expect(sesudah.width).toBeGreaterThan(awal.width);
+    expect(sesudah.width).toBeLessThanOrEqual(maksW + 1);
+    expect(sesudah.height).toBeLessThanOrEqual(maksH + 1);
+  }
+  const jam = (await page.locator('[data-widget="jam"]').boundingBox())!;
+  await page.reload();
+  const lagi = (await page.locator('[data-widget="jam"]').boundingBox())!;
+  expect(Math.abs(lagi.width - jam.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(lagi.height - jam.height)).toBeLessThanOrEqual(2);
+});

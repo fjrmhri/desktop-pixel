@@ -66,7 +66,7 @@ export async function tungguSiap(page: Page) {
 }
 
 export async function klikStage(page: Page, x: number, y: number) {
-  const kanvas = page.locator('canvas').first();
+  const kanvas = page.locator('[data-siap] canvas');
   const kotak = (await kanvas.boundingBox())!;
   const skala = Number(await page.locator('[data-siap]').getAttribute('data-skala'));
   await page.mouse.click(kotak.x + x * skala, kotak.y + y * skala);

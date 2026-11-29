@@ -32,3 +32,6 @@ npm-debug.log*
 
 # aset referensi berlisensi (dibeli, bukan untuk distribusi)
 /Contoh Wallpaper Pixel Art/
+
+# daftar musik dibuat otomatis saat dev/build
+/public/musik/daftar-musik.json

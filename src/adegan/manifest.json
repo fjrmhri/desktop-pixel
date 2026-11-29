@@ -41,7 +41,40 @@
     "frameH": 72,
     "hotspot": { "x": 218, "y": 140, "w": 44, "h": 70 }
   },
-  "kucing": { "frameW": 24, "frameH": 16, "garisDasarY": 258, "minX": 110, "maxX": 360 },
+  "kucing": {
+    "frameW": 24,
+    "frameH": 16,
+    "lantai": { "minX": 110, "maxX": 380, "minY": 222, "maxY": 246 },
+    "meja": { "minX": 190, "maxX": 206, "y": 170 },
+    "titikNaik": [198, 224],
+    "kasur": [346, 238],
+    "awal": [240, 236]
+  },
   "pejalanKaki": { "frameW": 18, "frameH": 44, "maks": 4 },
-  "lampuJalan": [{ "x": 176 }, { "x": 300 }]
+  "lampuJalan": [{ "x": 176 }, { "x": 300 }],
+  "dekorasi": {
+    "pipa": {
+      "y": 2,
+      "tebal": 3,
+      "turun": [
+        { "x": 60, "y1": 40 },
+        { "x": 420, "y1": 62 }
+      ]
+    },
+    "lampuTali": { "y": 19, "kait": [140, 208, 272, 340], "turun": 5, "jarak": 7 },
+    "lampuLantai": { "x": 96, "kapY": 112, "dasarY": 199, "pusatCahaya": [96, 120] },
+    "tanamanGantung": { "x": 122, "potY": 22, "panjang": 28 },
+    "tanamanBesar": { "x": 120, "potY": 214, "potW": 18, "potH": 16 },
+    "lemari": { "x": 334, "y": 172, "w": 46, "h": 28 },
+    "radio": { "x": 338, "y": 162, "w": 20, "h": 10, "sumberNada": [350, 160] },
+    "kaktus": { "x": 366, "y": 160 },
+    "kasurKucing": { "x": 330, "y": 230, "w": 32, "h": 12 },
+    "neon": { "x": 346, "y": 28, "w": 24, "h": 20, "pusatCahaya": [358, 38] },
+    "bingkaiFoto": [
+      { "x": 20, "y": 40, "w": 26, "h": 20 },
+      { "x": 52, "y": 34, "w": 20, "h": 28 },
+      { "x": 26, "y": 68, "w": 34, "h": 22 }
+    ],
+    "rakDinding": { "x": 396, "w": 60, "y": [70, 104] }
+  }
 }

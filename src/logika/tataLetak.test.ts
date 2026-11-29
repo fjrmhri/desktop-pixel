@@ -92,6 +92,31 @@ describe('tata letak default', () => {
   });
 });
 
+describe('widget musik', () => {
+  it('1920x1080: di bawah jurnal, tidak diciutkan', () => {
+    const { widget } = hitungTataLetakDefault(1920, 1080);
+    expect(kePiksel(widget.musik, 1920, 1080)).toEqual({ x: 1920 - 16 - 340, y: 670 });
+    expect(widget.musik.diciutkan).toBe(false);
+  });
+  it('1366x768: tidak muat sehingga diciutkan, tetap di kolom kanan', () => {
+    const { widget } = hitungTataLetakDefault(1366, 768);
+    expect(widget.musik.diciutkan).toBe(true);
+    expect(kePiksel(widget.musik, 1366, 768)).toEqual({ x: 1366 - 16 - 340, y: 670 });
+  });
+  it('jam dan pomodoro kini bisa diubah ukuran dengan batas', () => {
+    expect(UKURAN_WIDGET.jam).toMatchObject({
+      dapatDiubahUkuran: true,
+      maksLebar: 480,
+      maksTinggi: 260,
+    });
+    expect(UKURAN_WIDGET.pomodoro).toMatchObject({
+      dapatDiubahUkuran: true,
+      maksLebar: 460,
+      maksTinggi: 400,
+    });
+  });
+});
+
 describe('jepit', () => {
   it('menjaga widget di viewport dan menyisakan dok', () => {
     expect(jepit(-50, -10, 320, 180, false, 1920, 1080)).toEqual({ x: 0, y: 0 });

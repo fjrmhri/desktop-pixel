@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'r
 import Masukan from '@/komponen/ui/Masukan';
 import Modal from '@/komponen/ui/Modal';
 import Tombol from '@/komponen/ui/Tombol';
+import { bunyiSelesai } from '@/layanan/audio';
 import { bacaFileCadangan, ekspor, hapusSemuaData, terapkanImpor } from '@/layanan/cadanganData';
 import { mintaIzinJikaPerlu, statusIzin, type StatusIzin } from '@/layanan/notifikasi';
 import { perbaruiCuaca } from '@/layanan/penjadwalCuaca';
@@ -386,6 +387,19 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
               onUbah={(v) => p.ubah({ mulaiOtomatis: v })}
             />
             <Saklar label="Suara" nilai={p.suara} onUbah={(v) => p.ubah({ suara: v })} />
+            <Pilih
+              label="Bunyi selesai"
+              nilai={p.bunyi}
+              pilihan={[
+                { id: 'berkas', label: 'Naik level' },
+                { id: 'chiptune', label: 'Chiptune' },
+              ]}
+              onUbah={(v) => p.ubah({ bunyi: v === 'chiptune' ? 'chiptune' : 'berkas' })}
+            />
+            <div className={gaya.baris}>
+              <Tombol onClick={() => bunyiSelesai(true, p.bunyi)}>Uji bunyi</Tombol>
+              <span />
+            </div>
             <div className={gaya.baris}>
               <Tombol onClick={mintaIzin} disabled={izin === 'tidak didukung'}>
                 Izinkan notifikasi

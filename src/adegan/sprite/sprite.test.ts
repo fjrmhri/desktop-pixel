@@ -21,6 +21,7 @@ describe('validasi grid sprite', () => {
       'diam',
       'duduk',
       'jalan',
+      'lompat',
       'reaksi',
       'tidur',
     ]);

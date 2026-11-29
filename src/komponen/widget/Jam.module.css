@@ -8,7 +8,7 @@
   display: flex;
   align-items: baseline;
   font-family: var(--font-judul);
-  font-size: 52px;
+  font-size: clamp(36px, min(17.5cqw, 34cqh), 96px);
   line-height: 1;
   color: var(--tinta);
   font-variant-numeric: tabular-nums;
@@ -20,17 +20,17 @@
 
 .detik {
   margin-left: 6px;
-  font-size: 18px;
+  font-size: clamp(14px, 6cqw, 30px);
   color: var(--tinta-lembut);
 }
 
 .tanggal {
-  font-size: 20px;
+  font-size: clamp(18px, 6.8cqw, 28px);
   margin-top: 4px;
 }
 
 .sapaan {
-  font-size: 20px;
+  font-size: clamp(18px, 6.8cqw, 28px);
   color: var(--tinta-lembut);
 }
 
@@ -38,6 +38,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 20px;
+  font-size: clamp(18px, 6.8cqw, 28px);
   min-height: 24px;
 }

@@ -7,9 +7,11 @@ import { useKeadaanAdegan } from '@/kait/useKeadaanAdegan';
 import { usePomodoroLatar } from '@/kait/usePomodoroLatar';
 import { KonteksViewport, useViewportState } from '@/kait/useViewport';
 import { isiDataContohJikaPerlu } from '@/layanan/dataContoh';
+import { hentikanPemutar, muatDaftarMusik } from '@/layanan/pemutarMusik';
 import { mulaiPenjadwalCuaca } from '@/layanan/penjadwalCuaca';
 import { pasangPelaporGalat } from '@/penyimpanan/penyimpananAman';
 import { MAKS_CATATAN, useCatatan } from '@/penyimpanan/catatan';
+import { useStatusMusik } from '@/penyimpanan/musik';
 import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { usePomodoro } from '@/penyimpanan/pomodoro';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
@@ -21,6 +23,7 @@ import CatatanTempel from './widget/CatatanTempel';
 import Jam from './widget/Jam';
 import Jurnal from './widget/Jurnal';
 import Kalender from './widget/Kalender';
+import Musik from './widget/Musik';
 import Pengaturan from './widget/Pengaturan';
 import Pomodoro from './widget/Pomodoro';
 import Tugas from './widget/Tugas';
@@ -36,6 +39,7 @@ export default function AplikasiDesktop() {
   const setOverridePose = usePomodoro((s) => s.setOverridePose);
   const namaKucing = usePengaturan((s) => s.namaKucing);
   const daftarCatatan = useCatatan((s) => s.daftar);
+  const musikMemutar = useStatusMusik((s) => s.memutar);
   const [pengaturanTerbuka, setPengaturanTerbuka] = useState(false);
 
   useEffect(() => {
@@ -50,6 +54,8 @@ export default function AplikasiDesktop() {
 
   useEffect(() => {
     isiDataContohJikaPerlu();
+    void muatDaftarMusik();
+    return () => hentikanPemutar();
   }, []);
 
   const kunciCatatan = daftarCatatan.map((c) => c.id).join(',');
@@ -60,6 +66,7 @@ export default function AplikasiDesktop() {
   const urutanRingkas = [
     <Jam key="jam" />,
     <Pomodoro key="pomodoro" />,
+    <Musik key="musik" />,
     <Tugas key="tugas" />,
     <Kalender key="kalender" />,
     <Jurnal key="jurnal" />,
@@ -109,6 +116,7 @@ export default function AplikasiDesktop() {
         <KanvasAdegan
           keadaan={keadaan}
           namaKucing={namaKucing}
+          musik={musikMemutar}
           onKlikKarakter={klikKarakter}
           onKlikBuku={klikBuku}
         />

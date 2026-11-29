@@ -6,11 +6,13 @@ Wallpaper desktop pixel art interaktif. Sebuah kamar bergaya pixel art dengan ka
 
 ## Fitur
 
-- **Adegan pixel art** di satu kanvas 480×270 yang diskalakan penuh layar: dinding bata, meja, laptop, rak buku, lampu bercincin cahaya, karpet, dan jendela ke jalan kota.
+- **Adegan pixel art** di satu kanvas 480×270 yang diskalakan penuh layar: dinding bata, meja, laptop, rak buku, lampu bercincin cahaya, karpet, jendela ke jalan kota, lampu tali, neon kucing, lampu lantai, tanaman, rak dinding, bingkai foto, lemari dengan radio, dan kasur kucing.
 - **Cuaca dan waktu nyata** dari [Open-Meteo](https://open-meteo.com/): cerah, berawan, hujan (ringan/sedang/lebat), badai petir, dan kabut. Fase pagi, siang, sore, dan malam mengikuti matahari terbit/terbenam lokasimu. Pejalan kaki lewat di jalan (berpayung saat hujan), hujan dan tetes di kaca, kilat, awan, bintang, dan bulan.
 - **Karakter berganti pose**: mengetik saat fokus Pomodoro, merokok dan bersandar saat istirahat. Klik karakter untuk mengganti pose secara manual.
-- **Widget**: Jam (dengan sapaan dan cuaca), Kalender (libur nasional dan cuti bersama 2026–2027, agenda per tanggal), Tugas, Catatan tempel (sampai 12), Pomodoro (dengan tugas fokus dan mode uji 10 detik), dan Jurnal harian dengan suasana hati.
-- **Kucing Oyen** berkeliaran, duduk, tidur, dan bereaksi ("MIAW!") saat diklik. Klik buku jurnal di meja untuk membuka Jurnal.
+- **Widget**: Jam (dengan sapaan dan cuaca), Kalender (libur nasional dan cuti bersama 2026–2027, agenda per tanggal), Tugas, Catatan tempel (sampai 12), Pomodoro (dengan tugas fokus dan mode uji 10 detik), Jurnal harian dengan suasana hati, dan Musik. Semua widget bisa digeser dan diubah ukurannya dalam batas tertentu; isi Jam, Pomodoro, dan Kalender ikut membesar.
+- **Pemutar musik** dengan tiga genre (Chill, Jazzy, Sleepy), putar/jeda, lagu sebelum/berikutnya, acak, volume, dan sampul pixel art yang digambar oleh kode. Radio di adegan mengeluarkan not musik saat lagu diputar.
+- **Bunyi selesai Pomodoro** bisa dipilih di Pengaturan: berkas suara atau nada chiptune bawaan (otomatis dipakai bila berkas tidak ada).
+- **Kucing Oyen** berkeliaran bebas di lantai (tidak bersembunyi di balik dok), melompat naik-turun meja, tidur di kasurnya, dan bereaksi ("MIAW!") saat diklik. Klik buku jurnal di meja untuk membuka Jurnal.
 - Semua data tersimpan di browser (localStorage), bisa **diekspor dan diimpor** sebagai berkas JSON.
 - Tanpa backend, tanpa akun, tanpa variabel lingkungan.
 
@@ -25,15 +27,16 @@ npm run dev
 
 Buka `http://localhost:3000`.
 
-| Perintah                                        | Fungsi                                                                |
-| ----------------------------------------------- | --------------------------------------------------------------------- |
-| `npm run dev`                                   | server pengembangan                                                   |
-| `npm run periksa`                               | lint, unit test, build, dan typecheck                                 |
-| `npm run test`                                  | unit test (Vitest)                                                    |
-| `npm run test:e2e`                              | uji E2E (Playwright, Chromium; build dan start otomatis di port 3100) |
-| `npx playwright test tes-e2e/tangkapan.spec.ts` | membuat tangkapan layar adegan dan layout di `tes-e2e/hasil/`         |
-| `npm run aset:ruangan`                          | mengolah gambar ruangan opsional (lihat di bawah)                     |
-| `npm run format`                                | merapikan kode dengan Prettier                                        |
+| Perintah                                        | Fungsi                                                                        |
+| ----------------------------------------------- | ----------------------------------------------------------------------------- |
+| `npm run dev`                                   | server pengembangan                                                           |
+| `npm run periksa`                               | lint, unit test, build, dan typecheck                                         |
+| `npm run test`                                  | unit test (Vitest)                                                            |
+| `npm run test:e2e`                              | uji E2E (Playwright, Chromium; build dan start otomatis di port 3100)         |
+| `npx playwright test tes-e2e/tangkapan.spec.ts` | membuat tangkapan layar adegan dan layout di `tes-e2e/hasil/`                 |
+| `npm run aset:ruangan`                          | mengolah gambar ruangan opsional (lihat di bawah)                             |
+| `npm run aset:musik`                            | membuat ulang daftar musik dari `public/musik/` (otomatis saat `dev`/`build`) |
+| `npm run format`                                | merapikan kode dengan Prettier                                                |
 
 Pertama kali memakai Playwright, pasang browser dengan `npx playwright install chromium`.
 
@@ -66,6 +69,13 @@ Pratinjau fase dan cuaca juga tersedia di Pengaturan → Tampilan.
 ## Memakai sebagai wallpaper
 
 Buka aplikasi di browser, lalu tekan tombol layar penuh di dok (atau F11). Aplikasi wallpaper berbasis web seperti Lively Wallpaper bisa memuat alamat deploy-mu sebagai wallpaper, tetapi cara ini belum diuji.
+
+## Musik dan bunyi
+
+- Lagu diletakkan di `public/musik/chill/`, `public/musik/jazzy/`, dan `public/musik/sleepy/` (format MP3). Judul dan artis dibaca dari tag ID3. Daftar lagu `public/musik/daftar-musik.json` dibuat otomatis oleh `skrip/daftar-musik.mjs` setiap `npm run dev` dan `npm run build`.
+- Bunyi selesai Pomodoro dibaca dari `public/suara/selesai.mp3`. Bila berkas tidak ada, aplikasi memakai nada chiptune bawaan.
+- Tanpa berkas musik, widget Musik menampilkan "Musik belum tersedia" dan aplikasi tetap berjalan normal.
+- Pastikan lisensi setiap lagu dan bunyi mengizinkan distribusi ulang sebelum mengunggahnya ke repo publik.
 
 ## Mengganti gambar ruangan (opsional)
 

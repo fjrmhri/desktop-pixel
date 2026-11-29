@@ -22,11 +22,11 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
   jam: {
     lebar: 320,
     tinggi: 180,
-    dapatDiubahUkuran: false,
-    minLebar: 320,
-    minTinggi: 180,
-    maksLebar: 320,
-    maksTinggi: 180,
+    dapatDiubahUkuran: true,
+    minLebar: 260,
+    minTinggi: 150,
+    maksLebar: 480,
+    maksTinggi: 260,
   },
   kalender: {
     lebar: 320,
@@ -49,11 +49,11 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
   pomodoro: {
     lebar: 340,
     tinggi: 290,
-    dapatDiubahUkuran: false,
-    minLebar: 340,
-    minTinggi: 290,
-    maksLebar: 340,
-    maksTinggi: 290,
+    dapatDiubahUkuran: true,
+    minLebar: 300,
+    minTinggi: 270,
+    maksLebar: 460,
+    maksTinggi: 400,
   },
   jurnal: {
     lebar: 340,
@@ -63,6 +63,15 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
     minTinggi: 260,
     maksLebar: 560,
     maksTinggi: 640,
+  },
+  musik: {
+    lebar: 340,
+    tinggi: 190,
+    dapatDiubahUkuran: true,
+    minLebar: 300,
+    minTinggi: 170,
+    maksLebar: 480,
+    maksTinggi: 300,
   },
   catatan: {
     lebar: 200,
@@ -91,10 +100,11 @@ export interface TataLetak {
 }
 
 export const URUTAN_KOLOM_KIRI: IdWidget[] = ['jam', 'kalender', 'tugas'];
-export const URUTAN_KOLOM_KANAN: IdWidget[] = ['pomodoro', 'jurnal'];
+export const URUTAN_KOLOM_KANAN: IdWidget[] = ['pomodoro', 'jurnal', 'musik'];
 export const URUTAN_RINGKAS: (IdWidget | 'catatan')[] = [
   'jam',
   'pomodoro',
+  'musik',
   'tugas',
   'kalender',
   'jurnal',
@@ -157,7 +167,8 @@ export function hitungTataLetakDefault(
     let kolom2 = false;
     for (const id of urutan) {
       const u = UKURAN_WIDGET[id];
-      const diciutkan = pendek && (id === 'tugas' || id === 'jurnal');
+      let diciutkan = pendek && (id === 'tugas' || id === 'jurnal');
+      if (id === 'musik' && y + u.tinggi > batasBawah) diciutkan = true;
       const t = diciutkan ? TINGGI_CIUT : u.tinggi;
       if (!kolom2 && y + t > batasBawah) {
         kolom2 = true;

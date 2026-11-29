@@ -54,5 +54,5 @@ test('preferensi kurangi gerak tetap memuat adegan', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?debug=1&seed=1&widget=0');
   await tungguSiap(page);
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('[data-siap] canvas')).toBeVisible();
 });

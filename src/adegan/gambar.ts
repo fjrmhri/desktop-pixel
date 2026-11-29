@@ -43,6 +43,14 @@ export function cakram(ctx: Ctx, cx: number, cy: number, r: number, warna: strin
   }
 }
 
+export function elips(ctx: Ctx, cx: number, cy: number, rx: number, ry: number, warna: string) {
+  ctx.fillStyle = warna;
+  for (let dy = -ry; dy <= ry; dy++) {
+    const setengah = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry + 0.25))));
+    ctx.fillRect(Math.round(cx) - setengah, Math.round(cy) + dy, setengah * 2 + 1, 1);
+  }
+}
+
 export function cincin(
   ctx: Ctx,
   cx: number,

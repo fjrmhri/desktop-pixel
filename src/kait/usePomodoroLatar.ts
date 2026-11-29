@@ -10,7 +10,8 @@ import { usePomodoro } from '@/penyimpanan/pomodoro';
 function periksaSekarang() {
   const peristiwa = usePomodoro.getState().periksa(Date.now());
   if (!peristiwa || peristiwa.terlambatMs > BATAS_TERLAMBAT_MS) return;
-  bunyiSelesai(usePengaturan.getState().suara);
+  const p = usePengaturan.getState();
+  bunyiSelesai(p.suara, p.bunyi);
   kirimNotifikasi(pesanSelesai(peristiwa.dari));
 }
 

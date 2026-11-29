@@ -1,9 +1,16 @@
-import { langkahKucing, buatKucing, reaksiKucing, type Kucing } from '@/logika/kucing';
+import {
+  buatKucing,
+  langkahKucing,
+  posisiGambar,
+  reaksiKucing,
+  type Kucing,
+} from '@/logika/kucing';
 import type { KeadaanAdegan } from '@/tipe';
 import { buatAcak } from './acak';
 import { buatKanvas } from './gambar';
 import { hitTest, type Sasaran } from './interaksi';
 import { buatCuacaJendela } from './lapisan/cuacaJendela';
+import { buatDekorasi } from './lapisan/dekorasi';
 import { buatKarakter } from './lapisan/karakter';
 import { buatKota } from './lapisan/kota';
 import { buatLapisanKucing } from './lapisan/kucing';
@@ -21,6 +28,7 @@ export interface OpsiMesin {
   wrapper: HTMLElement;
   ambilKeadaan: () => KeadaanAdegan;
   ambilNamaKucing: () => string;
+  ambilMusik: () => boolean;
   klikKarakter: () => void;
   klikBuku: () => void;
   skala: () => number;
@@ -66,9 +74,13 @@ export function buatMesin(o: OpsiMesin): Mesin {
   const karakter = buatKarakter(keadaanAwal.seed);
   const lapKucing = buatLapisanKucing();
   const debu = buatDebu(keadaanAwal.seed);
+  const dekorasi = buatDekorasi(keadaanAwal.seed);
 
   let ruangan: HTMLCanvasElement | null = null;
-  let kucing: Kucing = buatKucing(acakKucing);
+  let kucing: Kucing = buatKucing(acakKucing, {
+    x: MANIFEST.kucing.awal[0],
+    y: MANIFEST.kucing.awal[1],
+  });
   let hover: Sasaran | null = null;
   let waktu = 0;
   let waktuTerakhir = 0;
@@ -111,6 +123,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
     aman('cuaca', () => cuacaJendela.perbarui(c));
     aman('karakter', () => karakter.perbarui(c));
     aman('debu', () => debu.perbarui(c));
+    aman('dekorasi', () => dekorasi.perbarui(c, o.ambilMusik()));
     if (c.gerak || kucing.state === 'reaksi') {
       kucing = langkahKucing(kucing, dt, acakKucing, MANIFEST.kucing);
     }
@@ -156,11 +169,15 @@ export function buatMesin(o: OpsiMesin): Mesin {
     if (ruangan) ctxDalam.drawImage(ruangan, 0, 0);
     aman('jendela', () => {
       gambarBingkaiJendela(ctxDalam);
+      dekorasi.gambarTali(ctxDalam, c);
+      dekorasi.gambarNeonMati(ctxDalam, k);
       gambarLampuGantung(ctxDalam);
     });
     aman('perabot', () => perabot.gambar(ctxDalam, c, hover === 'buku'));
+    const kucingDiMeja = kucing.lantai === 'meja' && kucing.state !== 'lompat';
+    if (kucingDiMeja) aman('kucing', () => lapKucing.gambar(ctxDalam, kucing, c.gerak, c.t));
     aman('karakter', () => karakter.gambar(ctxDalam, c));
-    aman('kucing', () => lapKucing.gambar(ctxDalam, kucing, c.gerak, c.t));
+    if (!kucingDiMeja) aman('kucing', () => lapKucing.gambar(ctxDalam, kucing, c.gerak, c.t));
     aman('tint', () => terapkanTint(ctxDalam, k));
   }
 
@@ -182,6 +199,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
     ctx.drawImage(luar, 0, 0);
     ctx.drawImage(dalam, 0, 0);
     aman('asap', () => karakter.gambarAsap(ctx, c));
+    aman('dekorasi', () => dekorasi.gambarAtas(ctx, c, o.ambilMusik()));
     aman('glow', () => {
       const bara = karakter.anchorBara(k.pose, c.t, c.gerak);
       gambarGlow(ctx, k, bara, karakter.hisap(k.pose, c.t, c.gerak));
@@ -201,8 +219,12 @@ export function buatMesin(o: OpsiMesin): Mesin {
   function perbaruiAtribut() {
     const ds = o.wrapper.dataset;
     if (ds.kucing !== kucing.state) ds.kucing = kucing.state;
-    const x = String(Math.round(kucing.x));
+    const pos = posisiGambar(kucing);
+    const x = String(Math.round(pos.x));
+    const y = String(Math.round(pos.y));
     if (ds.kucingX !== x) ds.kucingX = x;
+    if (ds.kucingY !== y) ds.kucingY = y;
+    if (ds.kucingLantai !== kucing.lantai) ds.kucingLantai = kucing.lantai;
   }
 
   function stageDari(e: PointerEvent | MouseEvent): [number, number] {
@@ -213,7 +235,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
 
   function saatGerak(e: PointerEvent) {
     const [x, y] = stageDari(e);
-    const baru = hitTest(x, y, kucing.x);
+    const baru = hitTest(x, y, posisiGambar(kucing));
     if (baru === hover) return;
     hover = baru;
     o.kanvas.style.cursor = baru ? 'pointer' : 'default';
@@ -241,7 +263,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
 
   function saatKlik(e: MouseEvent) {
     const [x, y] = stageDari(e);
-    const sasaran = hitTest(x, y, kucing.x);
+    const sasaran = hitTest(x, y, posisiGambar(kucing));
     if (sasaran === 'kucing') {
       kucing = reaksiKucing(kucing);
       kotor = true;
@@ -259,7 +281,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
     perbarui(k, dt);
 
     const lewat = sekarang - gambarTerakhir;
-    const key = kunci(k) + k.pose;
+    const key = kunci(k) + k.pose + (o.ambilMusik() ? 'm' : '');
     const berubah = key !== kunciStatis || kucing.state === 'reaksi' || kotor;
     if (bergerak ? lewat >= INTERVAL_GAMBAR_MS - 1 : berubah || lewat >= INTERVAL_STATIS_MS) {
       gambarSemua(k, lewat / 1000);
@@ -272,7 +294,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
         o.wrapper.dataset.siap = '1';
       }
     }
-    const tandaKucing = kucing.state + Math.round(kucing.x);
+    const tandaKucing = `${kucing.state}${Math.round(kucing.x)},${Math.round(kucing.y)}`;
     if (tandaKucing !== kucingLalu) {
       kucingLalu = tandaKucing;
       perbaruiAtribut();

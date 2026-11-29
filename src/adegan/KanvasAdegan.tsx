@@ -10,6 +10,7 @@ import { buatMesin } from './mesin';
 interface Props {
   keadaan: KeadaanAdegan;
   namaKucing: string;
+  musik: boolean;
   onKlikKarakter: () => void;
   onKlikBuku: () => void;
 }
@@ -18,11 +19,18 @@ function skalaSekarang() {
   return hitungSkala(window.innerWidth, window.innerHeight);
 }
 
-export default function KanvasAdegan({ keadaan, namaKucing, onKlikKarakter, onKlikBuku }: Props) {
+export default function KanvasAdegan({
+  keadaan,
+  namaKucing,
+  musik,
+  onKlikKarakter,
+  onKlikBuku,
+}: Props) {
   const wrapper = useRef<HTMLDivElement>(null);
   const kanvas = useRef<HTMLCanvasElement>(null);
   const keadaanRef = useRef(keadaan);
   const namaRef = useRef(namaKucing);
+  const musikRef = useRef(musik);
   const klikKarakterRef = useRef(onKlikKarakter);
   const klikBukuRef = useRef(onKlikBuku);
   const skalaRef = useRef(1);
@@ -35,6 +43,7 @@ export default function KanvasAdegan({ keadaan, namaKucing, onKlikKarakter, onKl
   useLayoutEffect(() => {
     keadaanRef.current = keadaan;
     namaRef.current = namaKucing;
+    musikRef.current = musik;
     klikKarakterRef.current = onKlikKarakter;
     klikBukuRef.current = onKlikBuku;
     skalaRef.current = skala;
@@ -58,6 +67,7 @@ export default function KanvasAdegan({ keadaan, namaKucing, onKlikKarakter, onKl
       wrapper: w,
       ambilKeadaan: () => keadaanRef.current,
       ambilNamaKucing: () => namaRef.current,
+      ambilMusik: () => musikRef.current,
       klikKarakter: () => klikKarakterRef.current(),
       klikBuku: () => klikBukuRef.current(),
       skala: () => skalaRef.current,

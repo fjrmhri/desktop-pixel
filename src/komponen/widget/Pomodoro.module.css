@@ -7,7 +7,7 @@
 .waktu {
   text-align: center;
   font-family: var(--font-judul);
-  font-size: 60px;
+  font-size: clamp(44px, min(19cqw, 26cqh), 104px);
   line-height: 1;
   color: var(--tinta);
   font-variant-numeric: tabular-nums;
@@ -20,7 +20,7 @@
 }
 
 .segmen {
-  height: 10px;
+  height: clamp(8px, 4cqh, 16px);
   background: var(--kertas-garis);
   border: 1px solid var(--bingkai);
 }

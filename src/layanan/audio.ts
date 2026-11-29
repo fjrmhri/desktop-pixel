@@ -17,6 +17,24 @@ export function rencanaNada(): Nada[] {
 }
 
 let konteks: AudioContext | null = null;
+let berkasSelesai: HTMLAudioElement | null = null;
+let berkasGagal = false;
+
+export type JenisBunyi = 'berkas' | 'chiptune';
+export const BERKAS_BUNYI = '/suara/selesai.mp3';
+const VOLUME_BERKAS = 0.6;
+
+function siapkanBerkas() {
+  if (berkasSelesai || berkasGagal) return;
+  const a = new Audio(BERKAS_BUNYI);
+  a.preload = 'auto';
+  a.volume = VOLUME_BERKAS;
+  a.addEventListener('error', () => {
+    berkasGagal = true;
+    berkasSelesai = null;
+  });
+  berkasSelesai = a;
+}
 
 function buka() {
   try {
@@ -26,6 +44,7 @@ function buka() {
     if (!Ctor) return;
     if (!konteks) konteks = new Ctor();
     if (konteks.state === 'suspended') void konteks.resume();
+    siapkanBerkas();
   } catch {
     /* audio tidak tersedia */
   }
@@ -40,8 +59,19 @@ export function pasangPembukaAudio(): () => void {
   };
 }
 
-export function bunyiSelesai(aktif: boolean) {
-  if (!aktif || !konteks || konteks.state !== 'running') return;
+export function bunyiSelesai(aktif: boolean, jenis: JenisBunyi = 'berkas') {
+  if (!aktif) return;
+  if (jenis === 'berkas' && berkasSelesai && !berkasGagal) {
+    const a = berkasSelesai;
+    a.currentTime = 0;
+    void a.play().catch(() => bunyiChiptune());
+    return;
+  }
+  bunyiChiptune();
+}
+
+function bunyiChiptune() {
+  if (!konteks || konteks.state !== 'running') return;
   const ctx = konteks;
   const t0 = ctx.currentTime + 0.02;
   for (const n of rencanaNada()) {

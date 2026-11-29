@@ -5,3 +5,5 @@ tes-e2e/hasil
 playwright-report
 test-results
 package-lock.json
+public/musik
+public/suara

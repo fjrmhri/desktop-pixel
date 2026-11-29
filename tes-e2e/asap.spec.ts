@@ -4,12 +4,12 @@ test('asap: adegan, widget, dan dok tampil', async ({ page }) => {
   await page.goto('/?debug=1&cuaca=cerah&fase=siang&seed=1&beku=1');
   await tungguSiap(page);
   await expect(page).toHaveTitle('Desktop Pixel');
-  await expect(page.locator('canvas')).toBeVisible();
+  await expect(page.locator('[data-siap] canvas')).toBeVisible();
   const wadah = page.locator('[data-siap]');
   await expect(wadah).toHaveAttribute('data-fase', 'siang');
   await expect(wadah).toHaveAttribute('data-cuaca', 'cerah');
   await expect(wadah).toHaveAttribute('data-ruangan', 'prosedural');
-  for (const id of ['jam', 'kalender', 'tugas', 'pomodoro', 'jurnal']) {
+  for (const id of ['jam', 'kalender', 'tugas', 'pomodoro', 'jurnal', 'musik']) {
     await expect(page.locator(`[data-widget="${id}"]`)).toBeVisible();
   }
   await expect(page.getByRole('navigation', { name: 'Dok' })).toBeVisible();

@@ -21,6 +21,9 @@ test('tangkapan adegan dan layout', async ({ page }) => {
   await page.goto('/?debug=1&fase=malam&cuaca=hujan&pose=istirahat&widget=0&beku=1&seed=1');
   await tungguSiap(page);
   await page.screenshot({ path: `${HASIL}/adegan-malam-hujan-istirahat.png` });
+  await page.goto('/?debug=1&fase=malam&cuaca=cerah&widget=0&beku=1&seed=1');
+  await tungguSiap(page);
+  await page.screenshot({ path: `${HASIL}/adegan-malam-cerah-dekorasi.png` });
 
   const ukuran: [number, number][] = [
     [1920, 1080],

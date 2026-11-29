@@ -13,6 +13,7 @@ const WIDGET: { id: IdWidget; label: string; ikon: NamaIkon; warna: string }[] =
   { id: 'tugas', label: 'Tugas', ikon: 'tugas', warna: 'var(--judul-tugas)' },
   { id: 'pomodoro', label: 'Pomodoro', ikon: 'pomodoro', warna: 'var(--judul-pomodoro)' },
   { id: 'jurnal', label: 'Jurnal', ikon: 'jurnal', warna: 'var(--judul-jurnal)' },
+  { id: 'musik', label: 'Musik', ikon: 'musik', warna: 'var(--judul-musik)' },
 ];
 
 const JEDA_PUDAR_MS = 8000;

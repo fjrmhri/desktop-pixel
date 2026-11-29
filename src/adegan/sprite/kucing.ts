@@ -100,6 +100,10 @@ export const SPRITE_KUCING: SpriteGrid = {
     jalan: { fps: 6, frame: JALAN.map((k, i) => berdiri(i % 2, k)) },
     duduk: { fps: 6, frame: [duduk(0), duduk(1)] },
     tidur: { fps: 2, frame: [tidur(0), tidur(1)] },
+    lompat: {
+      fps: 6,
+      frame: [berdiri(0, [3, 6, 15, 18], 0, 2), berdiri(1, [1, 4, 17, 20], -1, 4)],
+    },
     reaksi: {
       fps: 6,
       frame: [berdiri(0, [3, 6, 15, 18], -2, 2), berdiri(1, [2, 5, 16, 19], -3, 4)],
