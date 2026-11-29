@@ -21,6 +21,7 @@ import { buatPerabot } from './lapisan/perabot';
 import { buatDebu, gambarBerkas, gambarGlow, terapkanTint } from './lapisan/pencahayaan';
 import { buatRuangan } from './lapisan/ruangan';
 import type { Konteks } from './lapisan/konteks';
+import { muatDaftarAset } from '@/layanan/daftarAset';
 import { MANIFEST } from './manifest';
 
 export interface OpsiMesin {
@@ -320,8 +321,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
   async function muatAset() {
     let gambar: HTMLImageElement | null = null;
     try {
-      const res = await fetch('/aset/daftar-aset.json', { cache: 'no-store' });
-      const daftar = (await res.json()) as { ruangan: string | null };
+      const daftar = await muatDaftarAset();
       if (daftar.ruangan) {
         gambar = await new Promise<HTMLImageElement>((resolve, reject) => {
           const img = new Image();

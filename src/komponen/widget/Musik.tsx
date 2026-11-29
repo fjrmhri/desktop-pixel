@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gambarSampul, UKURAN_SAMPUL } from '@/adegan/sampulMusik';
 import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
 import Ikon from '@/komponen/ui/Ikon';
 import Tab from '@/komponen/ui/Tab';
+import { berkasSampul, muatDaftarAset } from '@/layanan/daftarAset';
 import { alihPutar, aturVolume, berikut, cari, pilihGenre, sebelum } from '@/layanan/pemutarMusik';
 import { bersihkanJudul, DAFTAR_GENRE, formatDurasi, NAMA_GENRE, type Genre } from '@/logika/musik';
 import { useMusik, useStatusMusik } from '@/penyimpanan/musik';
@@ -18,20 +19,43 @@ const TAB_GENRE: { id: Genre; label: string }[] = DAFTAR_GENRE.map((g) => ({
 
 function Sampul({ genre, nomor, memutar }: { genre: Genre; nomor: number; memutar: boolean }) {
   const kanvas = useRef<HTMLCanvasElement>(null);
+  const [daftar, setDaftar] = useState<string[] | null>(null);
+  const [gagal, setGagal] = useState<string | null>(null);
+  const src = daftar ? berkasSampul(daftar, genre, nomor) : null;
+  const pakaiGambar = src !== null && gagal !== src;
+
   useEffect(() => {
+    let aktif = true;
+    void muatDaftarAset().then((d) => {
+      if (aktif) setDaftar(d.sampul);
+    });
+    return () => {
+      aktif = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (pakaiGambar) return;
     const ctx = kanvas.current?.getContext('2d');
     if (ctx) gambarSampul(ctx, genre, nomor);
-  }, [genre, nomor]);
+  }, [genre, nomor, pakaiGambar]);
+
+  const label = `Sampul ${NAMA_GENRE[genre]} ${nomor}`;
   return (
     <div className={gaya.sampul}>
-      <canvas
-        ref={kanvas}
-        width={UKURAN_SAMPUL}
-        height={UKURAN_SAMPUL}
-        className="piksel"
-        role="img"
-        aria-label={`Sampul ${NAMA_GENRE[genre]} ${nomor}`}
-      />
+      {pakaiGambar ? (
+        // eslint-disable-next-line @next/next/no-img-element -- piksel kecil; next/image menambah penghalusan yang tidak diinginkan
+        <img src={src} alt={label} className="piksel" onError={() => setGagal(src)} />
+      ) : (
+        <canvas
+          ref={kanvas}
+          width={UKURAN_SAMPUL}
+          height={UKURAN_SAMPUL}
+          className="piksel"
+          role="img"
+          aria-label={label}
+        />
+      )}
       {memutar && (
         <span className={gaya.eq} aria-hidden="true">
           <i />

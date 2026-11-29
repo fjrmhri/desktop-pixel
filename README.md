@@ -6,7 +6,7 @@ Wallpaper desktop pixel art interaktif. Sebuah kamar bergaya pixel art dengan ka
 
 ## Fitur
 
-- **Adegan pixel art** di satu kanvas 480×270 yang diskalakan penuh layar: dinding bata, meja, laptop, rak buku, lampu bercincin cahaya, karpet, jendela ke jalan kota, lampu tali, neon kucing, lampu lantai, tanaman, rak dinding, bingkai foto, lemari dengan radio, dan kasur kucing.
+- **Adegan pixel art** di satu kanvas 480×270 yang diskalakan penuh layar: dinding bata, meja, laptop, rak buku, lampu bercincin cahaya, karpet, jendela ke jalan kota, lampu tali, neon kucing, lampu lantai, tanaman, rak dinding, bingkai foto, lemari dengan radio, dan kasur kucing. Kota di luar jendela punya antena, tandon air, papan neon, dan lima jenis pejalan kaki dengan payung warna-warni saat hujan.
 - **Cuaca dan waktu nyata** dari [Open-Meteo](https://open-meteo.com/): cerah, berawan, hujan (ringan/sedang/lebat), badai petir, dan kabut. Fase pagi, siang, sore, dan malam mengikuti matahari terbit/terbenam lokasimu. Pejalan kaki lewat di jalan (berpayung saat hujan), hujan dan tetes di kaca, kilat, awan, bintang, dan bulan.
 - **Karakter berganti pose**: mengetik saat fokus Pomodoro, merokok dan bersandar saat istirahat. Klik karakter untuk mengganti pose secara manual.
 - **Widget**: Jam (dengan sapaan dan cuaca), Kalender (libur nasional dan cuti bersama 2026–2027, agenda per tanggal), Tugas, Catatan tempel (sampai 12), Pomodoro (dengan tugas fokus dan mode uji 10 detik), Jurnal harian dengan suasana hati, dan Musik. Semua widget bisa digeser dan diubah ukurannya dalam batas tertentu; isi Jam, Pomodoro, dan Kalender ikut membesar.
@@ -37,6 +37,7 @@ Buka `http://localhost:3000`.
 | `npm run aset:ruangan`                          | mengolah gambar ruangan opsional (lihat di bawah)                                                   |
 | `npm run aset:musik`                            | membuat ulang daftar musik dari `public/musik/` (otomatis saat `dev`/`build`)                       |
 | `npm run aset:sprite`                           | mengubah gambar pose karakter dan kucing menjadi grid sprite (lihat di bawah)                       |
+| `npm run aset:sampul`                           | mengubah gambar enam sampul musik menjadi PNG 64×64 di `public/aset/sampul/`                        |
 | `npm run aset:ekspor`                           | mengekspor ruangan, pose sprite, dan palet sebagai bahan peningkatan gambar ke `aset-sumber/bahan/` |
 | `npm run format`                                | merapikan kode dengan Prettier                                                                      |
 
@@ -94,6 +95,12 @@ Untuk kembali ke ruangan prosedural, set isi `public/aset/daftar-aset.json` menj
 1. Jalankan `npm run aset:ekspor` untuk mendapatkan lembar pose bawaan di `aset-sumber/bahan/` (`karakter-pose.png` berisi 3 pose, `kucing-pose.png` berisi 5 pose) beserta `palet.png`.
 2. Buat versi barumu dengan susunan pose yang sama di atas latar magenta polos, lalu simpan sebagai `aset-sumber/karakter.png` dan/atau `aset-sumber/kucing.png` (JPEG juga diterima).
 3. Jalankan `npm run aset:sprite`. Skrip mendeteksi ukuran piksel, memotong tiap pose, menyesuaikan warna ke palet, dan menulis `src/adegan/sprite/pose-gambar.json`. Frame animasi (mengetik, merokok, berjalan, tidur, dan lainnya) diturunkan otomatis dari pose tersebut.
+
+## Mengganti sampul musik (opsional)
+
+1. Jalankan `npm run aset:ekspor`; lembar `aset-sumber/bahan/sampul-musik.png` berisi enam sampul bawaan (kolom: Chill, Jazzy, Sleepy; baris: varian 1 dan 2).
+2. Buat versi barumu dengan susunan yang sama di atas latar magenta polos, lalu simpan sebagai `aset-sumber/sampul.png` (JPEG juga diterima).
+3. Jalankan `npm run aset:sampul`. Widget Musik memakai sampul ini bergantian per lagu; bila tidak ada, sampul buatan kode dipakai.
 
 ## Memperbarui data libur tahunan
 

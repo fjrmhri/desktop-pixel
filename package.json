@@ -21,7 +21,8 @@
     "periksa": "npm run lint && npm run test && npm run build && npm run typecheck",
     "aset:musik": "node skrip/daftar-musik.mjs",
     "aset:ekspor": "playwright test tes-e2e/ekspor-aset.spec.ts",
-    "aset:sprite": "node skrip/olah-sprite.mjs"
+    "aset:sprite": "node skrip/olah-sprite.mjs",
+    "aset:sampul": "node skrip/olah-sampul.mjs"
   },
   "dependencies": {
     "@fontsource/silkscreen": "^5.3.0",
