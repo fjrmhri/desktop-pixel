@@ -1,6 +1,9 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import type { SpriteGrid } from '../src/adegan/sprite/format';
+import { SPRITE_KARAKTER } from '../src/adegan/sprite/karakter';
+import { SPRITE_KUCING } from '../src/adegan/sprite/kucing';
 import { test, tungguSiap } from './bantuan';
 
 const KELUARAN = path.join('aset-sumber', 'ai');
@@ -30,6 +33,81 @@ async function tulisPalet(berkas: string) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${kolom * sel}" height="${baris * sel}">${kotak}</svg>`;
   await sharp(Buffer.from(svg)).png().toFile(berkas);
 }
+
+const LEBAR = 1536;
+const TINGGI = 864;
+
+interface Sel {
+  grid: SpriteGrid;
+  animasi: string;
+  frame: number;
+}
+
+async function tulisLembar(berkas: string, sel: Sel[], kolom: number, skala: number) {
+  const baris = Math.ceil(sel.length / kolom);
+  const w = sel[0].grid.lebar * skala;
+  const h = sel[0].grid.tinggi * skala;
+  const jarakX = Math.floor((LEBAR - kolom * w) / (kolom + 1));
+  const jarakY = Math.floor((TINGGI - baris * h) / (baris + 1));
+  const lapisan = await Promise.all(
+    sel.map(async ({ grid, animasi, frame }, i) => {
+      const data = Buffer.alloc(grid.lebar * grid.tinggi * 4);
+      grid.animasi[animasi].frame[frame].forEach((b, y) => {
+        for (let x = 0; x < grid.lebar; x++) {
+          const hex = b[x] === '.' ? '#FF00FF' : grid.palet[b[x]];
+          const j = (y * grid.lebar + x) * 4;
+          data[j] = parseInt(hex.slice(1, 3), 16);
+          data[j + 1] = parseInt(hex.slice(3, 5), 16);
+          data[j + 2] = parseInt(hex.slice(5, 7), 16);
+          data[j + 3] = 255;
+        }
+      });
+      const input = await sharp(data, {
+        raw: { width: grid.lebar, height: grid.tinggi, channels: 4 },
+      })
+        .resize(w, h, { kernel: 'nearest' })
+        .png()
+        .toBuffer();
+      return {
+        input,
+        left: jarakX + (i % kolom) * (w + jarakX),
+        top: jarakY + Math.floor(i / kolom) * (h + jarakY),
+      };
+    }),
+  );
+  await sharp({ create: { width: LEBAR, height: TINGGI, channels: 3, background: '#FF00FF' } })
+    .composite(lapisan)
+    .png()
+    .toFile(berkas);
+}
+
+test('ekspor bahan Nano Banana: pose kunci karakter dan kucing', async () => {
+  mkdirSync(KELUARAN, { recursive: true });
+  const k = SPRITE_KARAKTER;
+  await tulisLembar(
+    path.join(KELUARAN, 'karakter-pose.png'),
+    [
+      { grid: k, animasi: 'kerja', frame: 0 },
+      { grid: k, animasi: 'istirahat', frame: 0 },
+      { grid: k, animasi: 'istirahat', frame: 3 },
+    ],
+    3,
+    8,
+  );
+  const c = SPRITE_KUCING;
+  await tulisLembar(
+    path.join(KELUARAN, 'kucing-pose.png'),
+    [
+      { grid: c, animasi: 'diam', frame: 0 },
+      { grid: c, animasi: 'jalan', frame: 0 },
+      { grid: c, animasi: 'lompat', frame: 1 },
+      { grid: c, animasi: 'duduk', frame: 0 },
+      { grid: c, animasi: 'tidur', frame: 0 },
+    ],
+    3,
+    12,
+  );
+});
 
 test('ekspor bahan Nano Banana: ruangan dan palet', async ({ page }) => {
   mkdirSync(KELUARAN, { recursive: true });
