@@ -1,0 +1,54 @@
+.dok {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  height: 48px;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--kertas);
+  border: 3px solid var(--bingkai);
+  box-shadow: 4px 4px 0 var(--bayangan);
+  transition: opacity 0.4s;
+}
+
+.tombol {
+  position: relative;
+  width: 40px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  cursor: pointer;
+  padding: 0;
+}
+
+.tombol:hover:not(:disabled) {
+  background: var(--kertas-2);
+}
+
+.tombol:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.garis {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: -4px;
+  height: 3px;
+}
+
+.tambah {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: var(--kertas);
+  line-height: 0;
+}

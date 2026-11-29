@@ -10,18 +10,37 @@
     "ambang": { "x": 140, "y": 140, "w": 200, "h": 6 }
   },
   "jalan": { "garisDasarY": 146, "trotoarY": 130 },
-  "lampuGantung": { "x": 240, "kabelAtas": 0, "kapY": 16, "kapW": 20, "kapH": 10, "pusatCahaya": [240, 26] },
+  "lampuGantung": {
+    "x": 240,
+    "kabelAtas": 0,
+    "kapY": 16,
+    "kapW": 20,
+    "kapH": 10,
+    "pusatCahaya": [240, 26]
+  },
   "meja": { "x": 156, "y": 166, "w": 168, "tebalAtas": 8, "bawahY": 214 },
   "laptop": { "layar": { "x": 226, "y": 150, "w": 28, "h": 18 }, "alasY": 168 },
   "lampuMeja": { "x": 164, "y": 148, "w": 12, "h": 22, "pusatCahaya": [170, 152] },
   "mug": { "x": 262, "y": 162, "w": 8, "h": 8 },
   "tanaman": { "x": 310, "y": 148, "w": 14, "h": 22 },
-  "bukuJurnal": { "x": 288, "y": 160, "w": 16, "h": 10, "hotspot": { "x": 285, "y": 156, "w": 22, "h": 16 } },
+  "bukuJurnal": {
+    "x": 288,
+    "y": 160,
+    "w": 16,
+    "h": 10,
+    "hotspot": { "x": 285, "y": 156, "w": 22, "h": 16 }
+  },
   "rakBuku": { "x": 104, "y": 60, "w": 34, "h": 138 },
   "poster": { "x": 344, "y": 56, "w": 28, "h": 36 },
   "jamDinding": { "pusat": [358, 112], "r": 8 },
   "karpet": { "x": 170, "y": 222, "w": 140, "h": 28 },
-  "karakter": { "x": 216, "y": 140, "frameW": 48, "frameH": 72, "hotspot": { "x": 218, "y": 140, "w": 44, "h": 70 } },
+  "karakter": {
+    "x": 216,
+    "y": 140,
+    "frameW": 48,
+    "frameH": 72,
+    "hotspot": { "x": 218, "y": 140, "w": 44, "h": 70 }
+  },
   "kucing": { "frameW": 24, "frameH": 16, "garisDasarY": 258, "minX": 110, "maxX": 360 },
   "pejalanKaki": { "frameW": 18, "frameH": 44, "maks": 4 },
   "lampuJalan": [{ "x": 176 }, { "x": 300 }]

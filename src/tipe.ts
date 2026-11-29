@@ -1,0 +1,21 @@
+export type FaseWaktu = 'pagi' | 'siang' | 'sore' | 'malam';
+export type KategoriCuaca = 'cerah' | 'berawan' | 'hujan' | 'badai';
+export type Intensitas = 'ringan' | 'sedang' | 'lebat';
+export type Pose = 'kerja' | 'istirahat';
+export type ModePomodoro = 'fokus' | 'istirahat' | 'panjang';
+export type IdWidget = 'jam' | 'kalender' | 'tugas' | 'pomodoro' | 'jurnal';
+export type WarnaCatatan = 'kuning' | 'pink' | 'hijau' | 'biru';
+export type WarnaAgenda = 'biru' | 'merah' | 'hijau' | 'kuning';
+export type Suasana = 'senang' | 'semangat' | 'biasa' | 'lelah' | 'sedih';
+
+export interface KeadaanAdegan {
+  fase: FaseWaktu;
+  kategori: KategoriCuaca;
+  intensitas: Intensitas;
+  kabut: boolean;
+  anginKmh: number;
+  pose: Pose;
+  kurangiAnimasi: boolean;
+  beku: boolean;
+  seed: number;
+}

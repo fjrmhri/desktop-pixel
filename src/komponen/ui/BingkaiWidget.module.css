@@ -1,0 +1,93 @@
+.bingkai {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border: 3px solid var(--bingkai);
+  box-shadow: 4px 4px 0 var(--bayangan);
+  background: var(--kertas);
+  color: var(--tinta);
+  overflow: hidden;
+}
+
+.ringkas {
+  position: relative;
+  width: 100%;
+  flex: none;
+  margin-bottom: 10px;
+}
+
+.bar {
+  flex: none;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 0 8px;
+  color: var(--teks-judul);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.bar:active {
+  cursor: grabbing;
+}
+
+.judul {
+  font-family: var(--font-judul);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aksi {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tombolBar {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 2px;
+  cursor: pointer;
+  display: inline-flex;
+}
+
+.tombolBar:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.isi {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+  font-family: var(--font-isi);
+  font-size: 20px;
+}
+
+.pegangan {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(
+    135deg,
+    transparent 50%,
+    var(--bingkai) 50%,
+    var(--bingkai) 60%,
+    transparent 60%,
+    transparent 75%,
+    var(--bingkai) 75%,
+    var(--bingkai) 85%,
+    transparent 85%
+  );
+}

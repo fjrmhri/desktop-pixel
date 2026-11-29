@@ -1,0 +1,26 @@
+.daftar {
+  display: flex;
+  gap: 4px;
+}
+
+.tab {
+  flex: 1;
+  font-family: var(--font-judul);
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 6px 4px;
+  border: 2px solid var(--bingkai);
+  background: var(--kertas-2);
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.aktif {
+  background: var(--tinta);
+  color: var(--kertas);
+}
+
+.tab:disabled:not(.aktif) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

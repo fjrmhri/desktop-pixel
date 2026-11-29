@@ -1,0 +1,47 @@
+.tombol {
+  font-family: var(--font-isi);
+  font-size: 18px;
+  line-height: 1;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.biasa {
+  border: 2px solid var(--bingkai);
+  background: var(--kertas-2);
+  padding: 4px 10px;
+  box-shadow: 2px 2px 0 var(--bayangan);
+}
+
+.biasa:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.ikon {
+  border: 2px solid var(--bingkai);
+  background: var(--kertas-2);
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 2px 2px 0 var(--bayangan);
+}
+
+.ikon:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.tautan {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-decoration: underline;
+  color: var(--tinta-lembut);
+}
+
+.tombol:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

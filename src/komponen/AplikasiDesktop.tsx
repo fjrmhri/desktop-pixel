@@ -1,3 +1,67 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { KonteksViewport, useViewportState } from '@/kait/useViewport';
+import { pasangPelaporGalat } from '@/penyimpanan/penyimpananAman';
+import { useTataLetak } from '@/penyimpanan/tataLetak';
+import { useToast } from '@/penyimpanan/toast';
+import BatasGalat from './ui/BatasGalat';
+import Dok from './ui/Dok';
+import Modal from './ui/Modal';
+import Toast from './ui/Toast';
+import Jam from './widget/Jam';
+import Jurnal from './widget/Jurnal';
+import Kalender from './widget/Kalender';
+import Pomodoro from './widget/Pomodoro';
+import Tugas from './widget/Tugas';
+import gaya from './AplikasiDesktop.module.css';
+
 export default function AplikasiDesktop() {
-  return <main>Desktop Pixel</main>;
+  const viewport = useViewportState();
+  const siapkan = useTataLetak((s) => s.siapkan);
+  const [pengaturanTerbuka, setPengaturanTerbuka] = useState(false);
+
+  useEffect(() => {
+    pasangPelaporGalat((pesan) => useToast.getState().tampilkan(pesan));
+    return () => pasangPelaporGalat(null);
+  }, []);
+
+  useEffect(() => {
+    siapkan(window.innerWidth, window.innerHeight, []);
+  }, [siapkan]);
+
+  const urutanRingkas = [
+    <Jam key="jam" />,
+    <Pomodoro key="pomodoro" />,
+    <Tugas key="tugas" />,
+    <Kalender key="kalender" />,
+    <Jurnal key="jurnal" />,
+  ];
+
+  return (
+    <KonteksViewport.Provider value={viewport}>
+      <div className={gaya.akar} data-ringkas={viewport.ringkas ? '1' : '0'}>
+        <Dok
+          catatanPenuh={false}
+          onCatatanBaru={() => {}}
+          onPengaturan={() => setPengaturanTerbuka(true)}
+        />
+        {viewport.ringkas ? (
+          <div className={gaya.panelRingkas}>
+            {urutanRingkas.map((w) => (
+              <BatasGalat key={w.key}>{w}</BatasGalat>
+            ))}
+          </div>
+        ) : (
+          urutanRingkas.map((w) => <BatasGalat key={w.key}>{w}</BatasGalat>)
+        )}
+        <Toast />
+        {pengaturanTerbuka && (
+          <Modal judul="PENGATURAN" onTutup={() => setPengaturanTerbuka(false)}>
+            …
+          </Modal>
+        )}
+      </div>
+    </KonteksViewport.Provider>
+  );
 }

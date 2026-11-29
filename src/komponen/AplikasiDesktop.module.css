@@ -1,0 +1,18 @@
+.akar {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #110f17;
+}
+
+.panelRingkas {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: min(360px, calc(100vw - 24px));
+  height: calc(100vh - 76px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  z-index: 10;
+}

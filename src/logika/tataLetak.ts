@@ -1,0 +1,221 @@
+import type { IdWidget } from '@/tipe';
+
+export const MARGIN = 16;
+export const JARAK = 12;
+export const TINGGI_DOK = 60;
+export const TINGGI_CIUT = 32;
+export const Z_AWAL = 10;
+export const Z_MAKS = 900;
+export const LEBAR_RINGKAS = 900;
+
+export interface UkuranWidget {
+  lebar: number;
+  tinggi: number;
+  dapatDiubahUkuran: boolean;
+  minLebar: number;
+  minTinggi: number;
+  maksLebar: number;
+  maksTinggi: number;
+}
+
+export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
+  jam: {
+    lebar: 320,
+    tinggi: 180,
+    dapatDiubahUkuran: false,
+    minLebar: 320,
+    minTinggi: 180,
+    maksLebar: 320,
+    maksTinggi: 180,
+  },
+  kalender: {
+    lebar: 320,
+    tinggi: 440,
+    dapatDiubahUkuran: true,
+    minLebar: 300,
+    minTinggi: 360,
+    maksLebar: 480,
+    maksTinggi: 640,
+  },
+  tugas: {
+    lebar: 320,
+    tinggi: 300,
+    dapatDiubahUkuran: true,
+    minLebar: 260,
+    minTinggi: 200,
+    maksLebar: 520,
+    maksTinggi: 640,
+  },
+  pomodoro: {
+    lebar: 340,
+    tinggi: 290,
+    dapatDiubahUkuran: false,
+    minLebar: 340,
+    minTinggi: 290,
+    maksLebar: 340,
+    maksTinggi: 290,
+  },
+  jurnal: {
+    lebar: 340,
+    tinggi: 340,
+    dapatDiubahUkuran: true,
+    minLebar: 300,
+    minTinggi: 260,
+    maksLebar: 560,
+    maksTinggi: 640,
+  },
+  catatan: {
+    lebar: 200,
+    tinggi: 160,
+    dapatDiubahUkuran: true,
+    minLebar: 160,
+    minTinggi: 120,
+    maksLebar: 360,
+    maksTinggi: 360,
+  },
+};
+
+export interface StatusWidget {
+  xRel: number;
+  yRel: number;
+  lebar: number;
+  tinggi: number | null;
+  terlihat: boolean;
+  diciutkan: boolean;
+  z: number;
+}
+
+export interface TataLetak {
+  widget: Record<string, StatusWidget>;
+  zTertinggi: number;
+}
+
+export const URUTAN_KOLOM_KIRI: IdWidget[] = ['jam', 'kalender', 'tugas'];
+export const URUTAN_KOLOM_KANAN: IdWidget[] = ['pomodoro', 'jurnal'];
+export const URUTAN_RINGKAS: (IdWidget | 'catatan')[] = [
+  'jam',
+  'pomodoro',
+  'tugas',
+  'kalender',
+  'jurnal',
+  'catatan',
+];
+
+export function keRelatif(x: number, y: number, lw: number, lt: number) {
+  return { xRel: x / lw, yRel: y / lt };
+}
+
+export function kePiksel(s: Pick<StatusWidget, 'xRel' | 'yRel'>, lw: number, lt: number) {
+  return { x: Math.round(s.xRel * lw), y: Math.round(s.yRel * lt) };
+}
+
+export function jepit(
+  x: number,
+  y: number,
+  lebar: number,
+  tinggi: number,
+  diciutkan: boolean,
+  lw: number,
+  lt: number,
+) {
+  const t = diciutkan ? TINGGI_CIUT : tinggi;
+  const areaY = lt - TINGGI_DOK;
+  const maksX = Math.max(0, lw - lebar);
+  const maksY = Math.max(0, t <= areaY ? areaY - t : areaY - TINGGI_CIUT);
+  return {
+    x: Math.min(Math.max(0, x), maksX),
+    y: Math.min(Math.max(0, y), maksY),
+  };
+}
+
+function buatStatus(
+  x: number,
+  y: number,
+  lebar: number,
+  tinggi: number,
+  lw: number,
+  lt: number,
+  z: number,
+  diciutkan = false,
+): StatusWidget {
+  return { ...keRelatif(x, y, lw, lt), lebar, tinggi, terlihat: true, diciutkan, z };
+}
+
+export function hitungTataLetakDefault(
+  lw: number,
+  lt: number,
+  idCatatan: string[] = [],
+): TataLetak {
+  const widget: Record<string, StatusWidget> = {};
+  const batasBawah = lt - TINGGI_DOK;
+  const pendek = lt < 760;
+  let z = Z_AWAL;
+
+  const susun = (urutan: IdWidget[], xKolom1: number, xKolom2: number) => {
+    let x = xKolom1;
+    let y = MARGIN;
+    let kolom2 = false;
+    for (const id of urutan) {
+      const u = UKURAN_WIDGET[id];
+      const diciutkan = pendek && (id === 'tugas' || id === 'jurnal');
+      const t = diciutkan ? TINGGI_CIUT : u.tinggi;
+      if (!kolom2 && y + t > batasBawah) {
+        kolom2 = true;
+        x = xKolom2;
+        y = MARGIN;
+      }
+      widget[id] = buatStatus(x, y, u.lebar, u.tinggi, lw, lt, z++, diciutkan);
+      y += t + JARAK;
+    }
+  };
+
+  const xKanan = lw - MARGIN - 340;
+  susun(URUTAN_KOLOM_KIRI, MARGIN, MARGIN + 320 + JARAK);
+  susun(URUTAN_KOLOM_KANAN, xKanan, xKanan - JARAK - 340);
+
+  const x1 = Math.min(Math.round(0.62 * lw), xKanan - JARAK - 230);
+  idCatatan.forEach((id, i) => {
+    const u = UKURAN_WIDGET.catatan;
+    let x = x1;
+    let y = 24;
+    let tinggi = u.tinggi;
+    if (i >= 1) {
+      x = x1 + 30 + (i - 1) * 24;
+      y = 200 + (i - 1) * 24;
+      tinggi = 140;
+    }
+    ({ x, y } = jepit(x, y, u.lebar, tinggi, false, lw, lt));
+    widget[`catatan:${id}`] = buatStatus(x, y, u.lebar, tinggi, lw, lt, z++);
+  });
+
+  return { widget, zTertinggi: z - 1 };
+}
+
+export function nomoriUlangZ(widget: Record<string, StatusWidget>): {
+  widget: Record<string, StatusWidget>;
+  zTertinggi: number;
+} {
+  const urut = Object.entries(widget).sort((a, b) => a[1].z - b[1].z);
+  const hasil: Record<string, StatusWidget> = {};
+  urut.forEach(([id, s], i) => {
+    hasil[id] = { ...s, z: Z_AWAL + i };
+  });
+  return { widget: hasil, zTertinggi: Z_AWAL + urut.length };
+}
+
+export function bawaKeDepan(tata: TataLetak, id: string): TataLetak {
+  const s = tata.widget[id];
+  if (!s) return tata;
+  if (s.z === tata.zTertinggi && tata.zTertinggi <= Z_MAKS) return tata;
+  let z = tata.zTertinggi + 1;
+  let widget = { ...tata.widget, [id]: { ...s, z } };
+  let zTertinggi = z;
+  if (zTertinggi > Z_MAKS) {
+    const nomor = nomoriUlangZ(widget);
+    widget = nomor.widget;
+    zTertinggi = nomor.zTertinggi;
+    z = zTertinggi;
+    widget[id] = { ...widget[id], z };
+  }
+  return { widget, zTertinggi };
+}

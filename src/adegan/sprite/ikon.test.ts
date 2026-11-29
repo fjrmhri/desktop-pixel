@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { IKON } from './ikon';
+
+describe('set ikon 16x16', () => {
+  it('memuat semua ikon yang diwajibkan', () => {
+    const wajib = [
+      'jam',
+      'kalender',
+      'tugas',
+      'pomodoro',
+      'jurnal',
+      'catatan',
+      'pengaturan',
+      'layarPenuh',
+      'keluarLayarPenuh',
+      'tutup',
+      'ciutkan',
+      'kiri',
+      'kanan',
+      'tambah',
+      'hapus',
+      'centang',
+      'muatUlang',
+      'fokus',
+      'senang',
+      'semangat',
+      'biasa',
+      'lelah',
+      'sedih',
+    ];
+    for (const n of wajib) expect(IKON[n], n).toBeDefined();
+  });
+
+  it.each(Object.entries(IKON))('%s: 16 baris, tiap baris 16 karakter valid', (_nama, baris) => {
+    expect(baris).toHaveLength(16);
+    for (const b of baris) {
+      expect(b).toHaveLength(16);
+      expect(b).toMatch(/^[.#]+$/);
+    }
+  });
+});
