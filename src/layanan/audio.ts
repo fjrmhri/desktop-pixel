@@ -36,6 +36,22 @@ function siapkanBerkas() {
   berkasSelesai = a;
 }
 
+const pendengarSiap = new Set<(ctx: AudioContext) => void>();
+
+export function ambilKonteks(): AudioContext | null {
+  return konteks && konteks.state === 'running' ? konteks : null;
+}
+
+export function saatAudioSiap(fn: (ctx: AudioContext) => void): () => void {
+  pendengarSiap.add(fn);
+  return () => pendengarSiap.delete(fn);
+}
+
+function beriTahuSiap() {
+  if (!konteks || konteks.state !== 'running') return;
+  for (const fn of pendengarSiap) fn(konteks);
+}
+
 function buka() {
   try {
     const Ctor =
@@ -43,7 +59,8 @@ function buka() {
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return;
     if (!konteks) konteks = new Ctor();
-    if (konteks.state === 'suspended') void konteks.resume();
+    if (konteks.state === 'suspended') void konteks.resume().then(beriTahuSiap);
+    else beriTahuSiap();
     siapkanBerkas();
   } catch {
     /* audio tidak tersedia */

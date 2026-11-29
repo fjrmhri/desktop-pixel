@@ -113,3 +113,7 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.rentang {
+  accent-color: var(--judul-pengaturan);
+}

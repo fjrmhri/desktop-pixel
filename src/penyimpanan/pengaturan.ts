@@ -19,6 +19,8 @@ export interface DataPengaturan {
   mulaiOtomatis: boolean;
   suara: boolean;
   bunyi: 'berkas' | 'chiptune';
+  suasana: boolean;
+  volumeSuasana: number;
   kurangiAnimasi: boolean | null;
   tampilkanDetik: boolean;
 }
@@ -36,6 +38,8 @@ export const PENGATURAN_AWAL: DataPengaturan = {
   mulaiOtomatis: false,
   suara: true,
   bunyi: 'berkas',
+  suasana: false,
+  volumeSuasana: 0.5,
   kurangiAnimasi: null,
   tampilkanDetik: true,
 };

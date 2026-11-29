@@ -27,7 +27,7 @@ interface Tetes {
   jejak: number;
 }
 
-export function buatCuacaJendela(seed: number) {
+export function buatCuacaJendela(seed: number, saatPetir?: () => void) {
   const { kaca } = MANIFEST.jendela;
   const acak = buatAcak(seed);
 
@@ -129,12 +129,14 @@ export function buatCuacaJendela(seed: number) {
             petir.ganda = false;
             petir.bolt = { titik: buatBolt(), sisa: 0.12 };
             petir.kilat = 1;
+            saatPetir?.();
           }
         }
         if (petir.sisa <= 0) {
           petir.sisa = rentang(acak, 6, 18);
           petir.bolt = { titik: buatBolt(), sisa: 0.12 };
           petir.kilat = 1;
+          saatPetir?.();
           if (acak() < 0.3) {
             petir.ganda = true;
             petir.jedaGanda = 0.15 + 0.12;

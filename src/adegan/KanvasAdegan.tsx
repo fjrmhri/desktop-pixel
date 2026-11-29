@@ -12,6 +12,7 @@ interface Props {
   namaKucing: string;
   musik: boolean;
   ekspor?: 'ruangan' | null;
+  onPetir?: () => void;
   onKlikKarakter: () => void;
   onKlikBuku: () => void;
 }
@@ -25,6 +26,7 @@ export default function KanvasAdegan({
   namaKucing,
   musik,
   ekspor = null,
+  onPetir,
   onKlikKarakter,
   onKlikBuku,
 }: Props) {
@@ -35,6 +37,7 @@ export default function KanvasAdegan({
   const musikRef = useRef(musik);
   const klikKarakterRef = useRef(onKlikKarakter);
   const klikBukuRef = useRef(onKlikBuku);
+  const petirRef = useRef(onPetir);
   const skalaRef = useRef(1);
   const [skala, setSkala] = useState<number>(skalaSekarang);
   const [ukuranVp, setUkuranVp] = useState<[number, number]>(() => [
@@ -48,6 +51,7 @@ export default function KanvasAdegan({
     musikRef.current = musik;
     klikKarakterRef.current = onKlikKarakter;
     klikBukuRef.current = onKlikBuku;
+    petirRef.current = onPetir;
     skalaRef.current = skala;
   });
 
@@ -74,6 +78,7 @@ export default function KanvasAdegan({
       klikBuku: () => klikBukuRef.current(),
       skala: () => skalaRef.current,
       ekspor,
+      saatPetir: () => petirRef.current?.(),
     });
     mesin.mulai();
     return () => mesin.hentikan();

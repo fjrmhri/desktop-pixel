@@ -408,6 +408,29 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
             </div>
           </Bagian>
 
+          <Bagian judul="Suara suasana">
+            <Saklar
+              label="Suara hujan & kota"
+              nilai={p.suasana}
+              onUbah={(v) => p.ubah({ suasana: v })}
+            />
+            <Baris label="Volume suasana">
+              <input
+                className={gaya.rentang}
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(p.volumeSuasana * 100)}
+                disabled={!p.suasana}
+                onChange={(e) => p.ubah({ volumeSuasana: Number(e.target.value) / 100 })}
+              />
+            </Baris>
+            <div className={gaya.catatan}>
+              Mengikuti cuaca di jendela: desis dan rintik hujan, guntur saat kilat, serta lalu
+              lintas kota.
+            </div>
+          </Bagian>
+
           <Bagian judul="Tampilan">
             <Saklar
               label="Kurangi animasi"
