@@ -1,0 +1,123 @@
+import type { FaseWaktu, KategoriCuaca, KeadaanAdegan } from '@/tipe';
+import { buatAcak, rentang } from '../acak';
+import { cincin, kotak, type Ctx } from '../gambar';
+import { MANIFEST } from '../manifest';
+import { lampuGantungMenyala, lampuMejaMenyala, type Konteks } from './konteks';
+
+const MULTIPLY: Record<FaseWaktu, string> = {
+  pagi: '#C9C2D6',
+  siang: '#E8E4EE',
+  sore: '#A88AA0',
+  malam: '#4A3F66',
+};
+
+const KEKUATAN: Record<FaseWaktu, number> = { pagi: 1, siang: 1, sore: 1, malam: 0.7 };
+
+const SCREEN: Partial<Record<FaseWaktu, [string, number]>> = {
+  pagi: ['#F0CB87', 0.06],
+  sore: ['#F2A65A', 0.08],
+};
+
+const CUACA: Partial<Record<KategoriCuaca, string>> = {
+  berawan: '#D0D0DA',
+  hujan: '#B8B8C8',
+  badai: '#A0A0B4',
+};
+
+export function terapkanTint(ctx: Ctx, k: KeadaanAdegan) {
+  const { lebar, tinggi } = MANIFEST.stage;
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = KEKUATAN[k.fase];
+  kotak(ctx, 0, 0, lebar, tinggi, MULTIPLY[k.fase]);
+  ctx.globalAlpha = 1;
+  const cuaca = CUACA[k.kategori];
+  if (k.fase !== 'malam' && cuaca) kotak(ctx, 0, 0, lebar, tinggi, cuaca);
+  const sc = SCREEN[k.fase];
+  if (sc) {
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = sc[1];
+    kotak(ctx, 0, 0, lebar, tinggi, sc[0]);
+  }
+  ctx.restore();
+  const { kaca } = MANIFEST.jendela;
+  ctx.clearRect(kaca.x, kaca.y, kaca.w, kaca.h);
+}
+
+export function gambarGlow(
+  ctx: Ctx,
+  k: KeadaanAdegan,
+  bara: [number, number] | null,
+  hisap: boolean,
+) {
+  if (lampuGantungMenyala(k)) {
+    const [cx, cy] = MANIFEST.lampuGantung.pusatCahaya;
+    cincin(ctx, cx, cy, [14, 26, 40, 58], [0.16, 0.11, 0.07, 0.04], '#ECB040');
+  }
+  if (lampuMejaMenyala(k)) {
+    const [cx, cy] = MANIFEST.lampuMeja.pusatCahaya;
+    cincin(ctx, cx, cy, [8, 16, 26, 38], [0.16, 0.11, 0.07, 0.04], '#F0CB87');
+  }
+  const { layar } = MANIFEST.laptop;
+  const lx = layar.x + layar.w / 2;
+  const ly = layar.y + layar.h / 2;
+  if (k.pose === 'kerja') cincin(ctx, lx, ly, [6, 12, 20], [0.16, 0.11, 0.07], '#7E9EA9');
+  else cincin(ctx, lx, ly, [4, 8], [0.08, 0.055], '#7E9EA9');
+  if (bara) cincin(ctx, bara[0], bara[1], [2, 4], [0.5, 0.25], '#ECB040', hisap ? 1 : 0.6);
+}
+
+export function gambarBerkas(ctx: Ctx, k: KeadaanAdegan) {
+  if (k.kategori !== 'cerah' || k.kabut || k.fase === 'malam') return;
+  const geser = k.fase === 'pagi' ? 40 : k.fase === 'sore' ? -40 : 0;
+  const warna = k.fase === 'siang' ? '#FFFFFF' : '#F0CB87';
+  ctx.save();
+  ctx.globalAlpha = k.fase === 'siang' ? 0.05 : 0.07;
+  const { kaca } = MANIFEST.jendela;
+  const y0 = kaca.y + kaca.h;
+  const y1 = 230;
+  const pita: [number, number][] = [
+    [160, 36],
+    [226, 30],
+  ];
+  for (const [x0, lebar] of pita) {
+    for (let y = y0; y < y1; y++) {
+      const dx = (geser * (y - y0)) / (y1 - y0);
+      kotak(ctx, x0 + dx, y, lebar, 1, warna);
+    }
+  }
+  ctx.restore();
+}
+
+export function buatDebu(seed: number) {
+  const acak = buatAcak(seed + 99);
+  const butir = Array.from({ length: 12 }, () => ({
+    x: rentang(acak, 150, 330),
+    y: rentang(acak, 40, 200),
+    fase: rentang(acak, 0, 6.28),
+    v: rentang(acak, 2, 5),
+    a: rentang(acak, 0.25, 0.55),
+  }));
+  return {
+    perbarui({ dt, gerak }: Konteks) {
+      if (!gerak) return;
+      for (const b of butir) {
+        b.y -= b.v * 0.3 * dt;
+        b.fase += dt;
+        b.x += Math.sin(b.fase) * 3 * dt;
+        if (b.y < 40) {
+          b.y = 200;
+          b.x = rentang(acak, 150, 330);
+        }
+      }
+    },
+    gambar(ctx: Ctx, { gerak }: Konteks) {
+      if (!gerak) return;
+      ctx.save();
+      for (const b of butir) {
+        ctx.globalAlpha = b.a;
+        kotak(ctx, b.x, b.y, 1, 1, '#F0CB87');
+      }
+      ctx.restore();
+    },
+  };
+}

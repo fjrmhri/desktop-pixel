@@ -1,0 +1,327 @@
+import { langkahKucing, buatKucing, reaksiKucing, type Kucing } from '@/logika/kucing';
+import type { KeadaanAdegan } from '@/tipe';
+import { buatAcak } from './acak';
+import { buatKanvas } from './gambar';
+import { hitTest, type Sasaran } from './interaksi';
+import { buatCuacaJendela } from './lapisan/cuacaJendela';
+import { buatKarakter } from './lapisan/karakter';
+import { buatKota } from './lapisan/kota';
+import { buatLapisanKucing } from './lapisan/kucing';
+import { gambarBingkaiJendela, gambarLampuGantung } from './lapisan/jendela';
+import { buatLangit } from './lapisan/langit';
+import { buatPejalanKaki } from './lapisan/pejalanKaki';
+import { buatPerabot } from './lapisan/perabot';
+import { buatDebu, gambarBerkas, gambarGlow, terapkanTint } from './lapisan/pencahayaan';
+import { buatRuangan } from './lapisan/ruangan';
+import type { Konteks } from './lapisan/konteks';
+import { MANIFEST } from './manifest';
+
+export interface OpsiMesin {
+  kanvas: HTMLCanvasElement;
+  wrapper: HTMLElement;
+  ambilKeadaan: () => KeadaanAdegan;
+  ambilNamaKucing: () => string;
+  klikKarakter: () => void;
+  klikBuku: () => void;
+  skala: () => number;
+}
+
+export interface Mesin {
+  mulai: () => void;
+  hentikan: () => void;
+}
+
+const INTERVAL_GAMBAR_MS = 33;
+const INTERVAL_STATIS_MS = 60_000;
+const DURASI_TRANSISI = 1.5;
+
+function laporkanGalat(nama: string, e: unknown, sudah: Set<string>) {
+  if (sudah.has(nama)) return;
+  sudah.add(nama);
+  console.error(`Lapisan "${nama}" dinonaktifkan karena galat:`, e);
+}
+
+export function buatMesin(o: OpsiMesin): Mesin {
+  const { stage } = MANIFEST;
+  const ctx = o.kanvas.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+  o.kanvas.width = stage.lebar;
+  o.kanvas.height = stage.tinggi;
+
+  const [luar, ctxLuar] = buatKanvas(stage.lebar, stage.tinggi);
+  const [dalam, ctxDalam] = buatKanvas(stage.lebar, stage.tinggi);
+  const [snapshot, ctxSnapshot] = buatKanvas(stage.lebar, stage.tinggi);
+
+  const keadaanAwal = o.ambilKeadaan();
+  const acak = buatAcak(keadaanAwal.seed);
+  const acakKucing = buatAcak(keadaanAwal.seed + 5);
+  const d = new Date();
+  const tanggalSeed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+
+  const langit = buatLangit();
+  const kota = buatKota();
+  const pejalan = buatPejalanKaki(keadaanAwal.seed);
+  const cuacaJendela = buatCuacaJendela(keadaanAwal.seed);
+  const perabot = buatPerabot();
+  const karakter = buatKarakter(keadaanAwal.seed);
+  const lapKucing = buatLapisanKucing();
+  const debu = buatDebu(keadaanAwal.seed);
+
+  let ruangan: HTMLCanvasElement | null = null;
+  let kucing: Kucing = buatKucing(acakKucing);
+  let hover: Sasaran | null = null;
+  let waktu = 0;
+  let waktuTerakhir = 0;
+  let gambarTerakhir = 0;
+  let idRaf = 0;
+  let berjalan = false;
+  let generasi = 0;
+  let kunciLalu = '';
+  let sisaTransisi = 0;
+  let sudahSiap = false;
+  let kucingLalu = '';
+  let kotor = true;
+  const nonaktif = new Set<string>();
+
+  function aman(nama: string, fn: () => void) {
+    if (nonaktif.has(nama)) return;
+    try {
+      fn();
+    } catch (e) {
+      nonaktif.add(nama);
+      laporkanGalat(nama, e, new Set());
+    }
+  }
+
+  function kunci(k: KeadaanAdegan) {
+    return `${k.fase}|${k.kategori}|${k.kabut}|${k.intensitas}`;
+  }
+
+  function konteks(k: KeadaanAdegan, dt: number): Konteks {
+    const gerak = !(k.kurangiAnimasi || k.beku);
+    return { k, t: gerak ? waktu : 0, dt, gerak, acak, tanggalSeed };
+  }
+
+  function perbarui(k: KeadaanAdegan, dt: number) {
+    const c = konteks(k, dt);
+    waktu += dt;
+    aman('langit', () => langit.perbarui(c));
+    aman('kota', () => kota.perbarui(c));
+    aman('pejalanKaki', () => pejalan.perbarui(c));
+    aman('cuaca', () => cuacaJendela.perbarui(c));
+    aman('karakter', () => karakter.perbarui(c));
+    aman('debu', () => debu.perbarui(c));
+    if (c.gerak || kucing.state === 'reaksi') {
+      kucing = langkahKucing(kucing, dt, acakKucing, MANIFEST.kucing);
+    }
+    if (sisaTransisi > 0) sisaTransisi = Math.max(0, sisaTransisi - dt);
+  }
+
+  function gambarLuar(c: Konteks) {
+    const { kaca } = MANIFEST.jendela;
+    const k = c.k;
+    ctxLuar.clearRect(0, 0, stage.lebar, stage.tinggi);
+    ctxLuar.save();
+    ctxLuar.beginPath();
+    ctxLuar.rect(kaca.x, kaca.y, kaca.w, kaca.h);
+    ctxLuar.clip();
+    aman('langit', () => {
+      langit.gambarLangit(ctxLuar, k);
+      langit.gambarBenda(ctxLuar, c);
+      langit.gambarAwan(ctxLuar, c);
+    });
+    aman('kota', () => {
+      kota.gambar(ctxLuar, k);
+      kota.gambarLampuJalan(ctxLuar, k);
+    });
+    aman('pejalanKaki', () => pejalan.gambar(ctxLuar, c));
+    aman('cuaca', () => {
+      cuacaJendela.gambarHujan(ctxLuar, k);
+      cuacaJendela.gambarPetir(ctxLuar, k);
+      cuacaJendela.gambarKabut(ctxLuar, k);
+    });
+    if (sisaTransisi > 0) {
+      ctxLuar.save();
+      ctxLuar.globalAlpha = sisaTransisi / DURASI_TRANSISI;
+      ctxLuar.drawImage(snapshot, 0, 0);
+      ctxLuar.restore();
+    }
+    aman('kaca', () => cuacaJendela.gambarKaca(ctxLuar, k));
+    ctxLuar.restore();
+  }
+
+  function gambarDalam(c: Konteks) {
+    const k = c.k;
+    ctxDalam.clearRect(0, 0, stage.lebar, stage.tinggi);
+    if (ruangan) ctxDalam.drawImage(ruangan, 0, 0);
+    aman('jendela', () => {
+      gambarBingkaiJendela(ctxDalam);
+      gambarLampuGantung(ctxDalam);
+    });
+    aman('perabot', () => perabot.gambar(ctxDalam, c, hover === 'buku'));
+    aman('karakter', () => karakter.gambar(ctxDalam, c));
+    aman('kucing', () => lapKucing.gambar(ctxDalam, kucing, c.gerak, c.t));
+    aman('tint', () => terapkanTint(ctxDalam, k));
+  }
+
+  function gambarSemua(k: KeadaanAdegan, dt: number) {
+    const key = kunci(k);
+    if (key !== kunciLalu) {
+      if (kunciLalu !== '' && !k.beku && !k.kurangiAnimasi) {
+        ctxSnapshot.clearRect(0, 0, stage.lebar, stage.tinggi);
+        ctxSnapshot.drawImage(luar, 0, 0);
+        sisaTransisi = DURASI_TRANSISI;
+      } else sisaTransisi = 0;
+      kunciLalu = key;
+    }
+    const c = konteks(k, dt);
+    gambarLuar(c);
+    gambarDalam(c);
+
+    ctx.clearRect(0, 0, stage.lebar, stage.tinggi);
+    ctx.drawImage(luar, 0, 0);
+    ctx.drawImage(dalam, 0, 0);
+    aman('asap', () => karakter.gambarAsap(ctx, c));
+    aman('glow', () => {
+      const bara = karakter.anchorBara(k.pose, c.t, c.gerak);
+      gambarGlow(ctx, k, bara, karakter.hisap(k.pose, c.t, c.gerak));
+      gambarBerkas(ctx, k);
+    });
+    aman('debu', () => debu.gambar(ctx, c));
+    const kilat = cuacaJendela.kilatGlobal();
+    if (kilat > 0 && k.kategori === 'badai') {
+      ctx.save();
+      ctx.globalAlpha = 0.5 * kilat;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, stage.lebar, stage.tinggi);
+      ctx.restore();
+    }
+  }
+
+  function perbaruiAtribut() {
+    const ds = o.wrapper.dataset;
+    if (ds.kucing !== kucing.state) ds.kucing = kucing.state;
+    const x = String(Math.round(kucing.x));
+    if (ds.kucingX !== x) ds.kucingX = x;
+  }
+
+  function stageDari(e: PointerEvent | MouseEvent): [number, number] {
+    const rect = o.kanvas.getBoundingClientRect();
+    const skala = o.skala() || 1;
+    return [(e.clientX - rect.left) / skala, (e.clientY - rect.top) / skala];
+  }
+
+  function saatGerak(e: PointerEvent) {
+    const [x, y] = stageDari(e);
+    const baru = hitTest(x, y, kucing.x);
+    if (baru === hover) return;
+    hover = baru;
+    o.kanvas.style.cursor = baru ? 'pointer' : 'default';
+    const nama = o.ambilNamaKucing();
+    const judul =
+      baru === 'karakter'
+        ? 'Klik untuk ganti pose'
+        : baru === 'buku'
+          ? 'Buka jurnal'
+          : baru === 'kucing'
+            ? nama
+            : '';
+    if (judul) o.kanvas.title = judul;
+    else o.kanvas.removeAttribute('title');
+    kotor = true;
+  }
+
+  function saatKeluar() {
+    if (hover === null) return;
+    hover = null;
+    o.kanvas.style.cursor = 'default';
+    o.kanvas.removeAttribute('title');
+    kotor = true;
+  }
+
+  function saatKlik(e: MouseEvent) {
+    const [x, y] = stageDari(e);
+    const sasaran = hitTest(x, y, kucing.x);
+    if (sasaran === 'kucing') {
+      kucing = reaksiKucing(kucing);
+      kotor = true;
+    } else if (sasaran === 'buku') o.klikBuku();
+    else if (sasaran === 'karakter') o.klikKarakter();
+  }
+
+  function bingkai(sekarang: number) {
+    if (!berjalan) return;
+    idRaf = requestAnimationFrame(bingkai);
+    const dt = Math.min(0.1, Math.max(0, (sekarang - waktuTerakhir) / 1000));
+    waktuTerakhir = sekarang;
+    const k = o.ambilKeadaan();
+    const bergerak = !(k.kurangiAnimasi || k.beku);
+    perbarui(k, dt);
+
+    const lewat = sekarang - gambarTerakhir;
+    const key = kunci(k) + k.pose;
+    const berubah = key !== kunciStatis || kucing.state === 'reaksi' || kotor;
+    if (bergerak ? lewat >= INTERVAL_GAMBAR_MS - 1 : berubah || lewat >= INTERVAL_STATIS_MS) {
+      gambarSemua(k, lewat / 1000);
+      kunciStatis = key;
+      kotor = false;
+      gambarTerakhir = sekarang;
+      perbaruiAtribut();
+      if (!sudahSiap) {
+        sudahSiap = true;
+        o.wrapper.dataset.siap = '1';
+      }
+    }
+    const tandaKucing = kucing.state + Math.round(kucing.x);
+    if (tandaKucing !== kucingLalu) {
+      kucingLalu = tandaKucing;
+      perbaruiAtribut();
+    }
+  }
+
+  let kunciStatis = '';
+
+  async function muatAset() {
+    let gambar: HTMLImageElement | null = null;
+    try {
+      const res = await fetch('/aset/daftar-aset.json', { cache: 'no-store' });
+      const daftar = (await res.json()) as { ruangan: string | null };
+      if (daftar.ruangan) {
+        gambar = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('gagal memuat ruangan'));
+          img.src = `/aset/${daftar.ruangan}`;
+        });
+      }
+    } catch (e) {
+      console.warn('Ruangan dari gambar tidak dapat dimuat, memakai ruangan prosedural:', e);
+      gambar = null;
+    }
+    ruangan = buatRuangan(gambar);
+    o.wrapper.dataset.ruangan = gambar ? 'gambar' : 'prosedural';
+  }
+
+  return {
+    mulai() {
+      if (berjalan) return;
+      berjalan = true;
+      const g = ++generasi;
+      o.kanvas.addEventListener('pointermove', saatGerak);
+      o.kanvas.addEventListener('pointerleave', saatKeluar);
+      o.kanvas.addEventListener('click', saatKlik);
+      void muatAset().then(() => {
+        if (!berjalan || g !== generasi) return;
+        waktuTerakhir = performance.now();
+        idRaf = requestAnimationFrame(bingkai);
+      });
+    },
+    hentikan() {
+      berjalan = false;
+      cancelAnimationFrame(idRaf);
+      o.kanvas.removeEventListener('pointermove', saatGerak);
+      o.kanvas.removeEventListener('pointerleave', saatKeluar);
+      o.kanvas.removeEventListener('click', saatKlik);
+    },
+  };
+}

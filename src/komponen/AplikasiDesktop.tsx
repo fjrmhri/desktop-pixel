@@ -1,8 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import KanvasAdegan from '@/adegan/KanvasAdegan';
+import { useDebug } from '@/kait/useDebug';
+import { useKeadaanAdegan } from '@/kait/useKeadaanAdegan';
 import { KonteksViewport, useViewportState } from '@/kait/useViewport';
 import { pasangPelaporGalat } from '@/penyimpanan/penyimpananAman';
+import { usePomodoro } from '@/penyimpanan/pomodoro';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import { useToast } from '@/penyimpanan/toast';
 import BatasGalat from './ui/BatasGalat';
@@ -19,6 +23,9 @@ import gaya from './AplikasiDesktop.module.css';
 export default function AplikasiDesktop() {
   const viewport = useViewportState();
   const siapkan = useTataLetak((s) => s.siapkan);
+  const debug = useDebug();
+  const keadaan = useKeadaanAdegan();
+  const setOverridePose = usePomodoro((s) => s.setOverridePose);
   const [pengaturanTerbuka, setPengaturanTerbuka] = useState(false);
 
   useEffect(() => {
@@ -38,15 +45,33 @@ export default function AplikasiDesktop() {
     <Jurnal key="jurnal" />,
   ];
 
+  function klikKarakter() {
+    setOverridePose(keadaan.pose === 'kerja' ? 'istirahat' : 'kerja');
+  }
+
+  function klikBuku() {
+    const t = useTataLetak.getState();
+    t.ubah('jurnal', { terlihat: true, diciutkan: false });
+    t.depan('jurnal');
+  }
+
   return (
     <KonteksViewport.Provider value={viewport}>
       <div className={gaya.akar} data-ringkas={viewport.ringkas ? '1' : '0'}>
-        <Dok
-          catatanPenuh={false}
-          onCatatanBaru={() => {}}
-          onPengaturan={() => setPengaturanTerbuka(true)}
+        <KanvasAdegan
+          keadaan={keadaan}
+          namaKucing="Oyen"
+          onKlikKarakter={klikKarakter}
+          onKlikBuku={klikBuku}
         />
-        {viewport.ringkas ? (
+        {!debug.sembunyikanWidget && (
+          <Dok
+            catatanPenuh={false}
+            onCatatanBaru={() => {}}
+            onPengaturan={() => setPengaturanTerbuka(true)}
+          />
+        )}
+        {debug.sembunyikanWidget ? null : viewport.ringkas ? (
           <div className={gaya.panelRingkas}>
             {urutanRingkas.map((w) => (
               <BatasGalat key={w.key}>{w}</BatasGalat>
