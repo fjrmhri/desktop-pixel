@@ -19,6 +19,8 @@ export function useKeadaanAdegan(): KeadaanAdegan {
   const debug = useDebug();
   const sekarang = useJam(60_000);
   const override = usePomodoro((s) => s.overridePose);
+  const berjalan = usePomodoro((s) => s.berjalan);
+  const modePomodoro = usePomodoro((s) => s.mode);
   const data = useCuacaStore((s) => s.data);
   const pratinjauFase = usePratinjau((s) => s.fase);
   const pratinjauCuaca = usePratinjau((s) => s.cuaca);
@@ -41,7 +43,7 @@ export function useKeadaanAdegan(): KeadaanAdegan {
         pratinjauCuaca,
         debug,
         sekarang,
-        pose: tentukanPose({ berjalan: false, mode: 'fokus', override }),
+        pose: tentukanPose({ berjalan, mode: modePomodoro, override }),
         kurangiSistem,
         kurangiPengaturan,
         seedSesi,
@@ -53,6 +55,8 @@ export function useKeadaanAdegan(): KeadaanAdegan {
       debug,
       sekarang,
       override,
+      berjalan,
+      modePomodoro,
       kurangiSistem,
       kurangiPengaturan,
       seedSesi,

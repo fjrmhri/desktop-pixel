@@ -1,0 +1,85 @@
+.isi {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.waktu {
+  text-align: center;
+  font-family: var(--font-judul);
+  font-size: 60px;
+  line-height: 1;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.progres {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 2px;
+}
+
+.segmen {
+  height: 10px;
+  background: var(--kertas-garis);
+  border: 1px solid var(--bingkai);
+}
+
+.penuh {
+  background: var(--judul-pomodoro);
+}
+
+.tombol {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.tombol button {
+  min-width: 96px;
+  font-family: var(--font-judul);
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 6px 10px;
+}
+
+.tugas {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pilih {
+  width: 100%;
+  font-family: var(--font-isi);
+  font-size: 18px;
+  border: 2px solid var(--bingkai);
+  background: #fffaf0;
+  color: var(--tinta);
+  border-radius: 0;
+  padding: 2px 4px;
+}
+
+.kaki {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 18px;
+  color: var(--tinta-lembut);
+}
+
+.uji {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 16px;
+  color: var(--tinta-lembut);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.uji:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

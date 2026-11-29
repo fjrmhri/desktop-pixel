@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import KanvasAdegan from '@/adegan/KanvasAdegan';
 import { useDebug } from '@/kait/useDebug';
 import { useKeadaanAdegan } from '@/kait/useKeadaanAdegan';
+import { usePomodoroLatar } from '@/kait/usePomodoroLatar';
 import { KonteksViewport, useViewportState } from '@/kait/useViewport';
 import { mulaiPenjadwalCuaca } from '@/layanan/penjadwalCuaca';
 import { pasangPelaporGalat } from '@/penyimpanan/penyimpananAman';
@@ -30,6 +31,7 @@ export default function AplikasiDesktop() {
   const siapkan = useTataLetak((s) => s.siapkan);
   const debug = useDebug();
   const keadaan = useKeadaanAdegan();
+  usePomodoroLatar();
   const setOverridePose = usePomodoro((s) => s.setOverridePose);
   const namaKucing = usePengaturan((s) => s.namaKucing);
   const daftarCatatan = useCatatan((s) => s.daftar);
