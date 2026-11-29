@@ -8,6 +8,7 @@ import { usePomodoroLatar } from '@/kait/usePomodoroLatar';
 import { KonteksViewport, useViewportState } from '@/kait/useViewport';
 import { isiDataContohJikaPerlu } from '@/layanan/dataContoh';
 import { hentikanPemutar, muatDaftarMusik } from '@/layanan/pemutarMusik';
+import { aturSuasana, guntur, hentikanSuasana } from '@/layanan/suasana';
 import { mulaiPenjadwalCuaca } from '@/layanan/penjadwalCuaca';
 import { pasangPelaporGalat } from '@/penyimpanan/penyimpananAman';
 import { MAKS_CATATAN, useCatatan } from '@/penyimpanan/catatan';
@@ -36,6 +37,29 @@ export default function AplikasiDesktop() {
   const debug = useDebug();
   const keadaan = useKeadaanAdegan();
   usePomodoroLatar();
+  const suasanaAktif = usePengaturan((s) => s.suasana);
+  const volumeSuasana = usePengaturan((s) => s.volumeSuasana);
+
+  useEffect(() => {
+    aturSuasana({
+      aktif: suasanaAktif && !keadaan.beku,
+      volume: volumeSuasana,
+      kategori: keadaan.kategori,
+      intensitas: keadaan.intensitas,
+      fase: keadaan.fase,
+      anginKmh: keadaan.anginKmh,
+    });
+  }, [
+    suasanaAktif,
+    volumeSuasana,
+    keadaan.beku,
+    keadaan.kategori,
+    keadaan.intensitas,
+    keadaan.fase,
+    keadaan.anginKmh,
+  ]);
+
+  useEffect(() => () => hentikanSuasana(), []);
   const setOverridePose = usePomodoro((s) => s.setOverridePose);
   const namaKucing = usePengaturan((s) => s.namaKucing);
   const daftarCatatan = useCatatan((s) => s.daftar);
@@ -117,6 +141,7 @@ export default function AplikasiDesktop() {
           keadaan={keadaan}
           namaKucing={namaKucing}
           musik={musikMemutar}
+          onPetir={guntur}
           ekspor={debug.ekspor}
           onKlikKarakter={klikKarakter}
           onKlikBuku={klikBuku}

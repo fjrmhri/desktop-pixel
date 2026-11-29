@@ -34,6 +34,7 @@ export interface OpsiMesin {
   klikBuku: () => void;
   skala: () => number;
   ekspor?: 'ruangan' | null;
+  saatPetir?: () => void;
 }
 
 export interface Mesin {
@@ -71,7 +72,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
   const langit = buatLangit();
   const kota = buatKota();
   const pejalan = buatPejalanKaki(keadaanAwal.seed);
-  const cuacaJendela = buatCuacaJendela(keadaanAwal.seed);
+  const cuacaJendela = buatCuacaJendela(keadaanAwal.seed, () => o.saatPetir?.());
   const perabot = buatPerabot();
   const karakter = buatKarakter(keadaanAwal.seed);
   const lapKucing = buatLapisanKucing();
