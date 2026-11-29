@@ -1,5 +1,98 @@
 # Desktop Pixel
 
-Wallpaper desktop pixel art interaktif: kamar bergaya pixel art dengan jendela yang menampilkan cuaca dan fase waktu nyata, widget produktivitas, dan kucing peliharaan.
+Wallpaper desktop pixel art interaktif. Sebuah kamar bergaya pixel art dengan karakter yang bekerja di depan laptop, jendela besar yang menampilkan **cuaca dan fase waktu nyata** lokasimu, widget produktivitas yang bisa digeser, dan kucing peliharaan bernama Oyen.
 
-Dokumentasi lengkap menyusul.
+![Tangkapan layar Desktop Pixel](dokumentasi/tangkapan-layar.png)
+
+## Fitur
+
+- **Adegan pixel art** di satu kanvas 480×270 yang diskalakan penuh layar: dinding bata, meja, laptop, rak buku, lampu bercincin cahaya, karpet, dan jendela ke jalan kota.
+- **Cuaca dan waktu nyata** dari [Open-Meteo](https://open-meteo.com/): cerah, berawan, hujan (ringan/sedang/lebat), badai petir, dan kabut. Fase pagi, siang, sore, dan malam mengikuti matahari terbit/terbenam lokasimu. Pejalan kaki lewat di jalan (berpayung saat hujan), hujan dan tetes di kaca, kilat, awan, bintang, dan bulan.
+- **Karakter berganti pose**: mengetik saat fokus Pomodoro, merokok dan bersandar saat istirahat. Klik karakter untuk mengganti pose secara manual.
+- **Widget**: Jam (dengan sapaan dan cuaca), Kalender (libur nasional dan cuti bersama 2026–2027, agenda per tanggal), Tugas, Catatan tempel (sampai 12), Pomodoro (dengan tugas fokus dan mode uji 10 detik), dan Jurnal harian dengan suasana hati.
+- **Kucing Oyen** berkeliaran, duduk, tidur, dan bereaksi ("MIAW!") saat diklik. Klik buku jurnal di meja untuk membuka Jurnal.
+- Semua data tersimpan di browser (localStorage), bisa **diekspor dan diimpor** sebagai berkas JSON.
+- Tanpa backend, tanpa akun, tanpa variabel lingkungan.
+
+## Menjalankan secara lokal
+
+Butuh Node.js 22.12 atau lebih baru.
+
+```bash
+npm install
+npm run dev
+```
+
+Buka `http://localhost:3000`.
+
+| Perintah                                        | Fungsi                                                                |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| `npm run dev`                                   | server pengembangan                                                   |
+| `npm run periksa`                               | lint, unit test, build, dan typecheck                                 |
+| `npm run test`                                  | unit test (Vitest)                                                    |
+| `npm run test:e2e`                              | uji E2E (Playwright, Chromium; build dan start otomatis di port 3100) |
+| `npx playwright test tes-e2e/tangkapan.spec.ts` | membuat tangkapan layar adegan dan layout di `tes-e2e/hasil/`         |
+| `npm run aset:ruangan`                          | mengolah gambar ruangan opsional (lihat di bawah)                     |
+| `npm run format`                                | merapikan kode dengan Prettier                                        |
+
+Pertama kali memakai Playwright, pasang browser dengan `npx playwright install chromium`.
+
+### Pratinjau adegan lewat URL
+
+Tambahkan `?debug=1` lalu parameter berikut:
+
+```
+/?debug=1&fase=malam&cuaca=hujan&intensitas=lebat&pose=istirahat&widget=0&seed=1&beku=1
+```
+
+| Parameter    | Nilai                                         |
+| ------------ | --------------------------------------------- |
+| `fase`       | `pagi`, `siang`, `sore`, `malam`              |
+| `cuaca`      | `cerah`, `berawan`, `hujan`, `badai`, `kabut` |
+| `intensitas` | `ringan`, `sedang`, `lebat`                   |
+| `pose`       | `kerja`, `istirahat`                          |
+| `widget`     | `0` menyembunyikan semua widget dan dok       |
+| `seed`       | bilangan bulat untuk PRNG                     |
+| `beku`       | `1` membekukan animasi                        |
+
+Pratinjau fase dan cuaca juga tersedia di Pengaturan → Tampilan.
+
+## Deploy ke Vercel
+
+1. Push repo ini ke GitHub.
+2. Di Vercel pilih **Add New → Project**, lalu impor repo tersebut.
+3. Biarkan semua pengaturan bawaan (framework Next.js terdeteksi otomatis) dan tekan **Deploy**. Tidak ada variabel lingkungan yang perlu diisi.
+
+## Memakai sebagai wallpaper
+
+Buka aplikasi di browser, lalu tekan tombol layar penuh di dok (atau F11). Aplikasi wallpaper berbasis web seperti Lively Wallpaper bisa memuat alamat deploy-mu sebagai wallpaper, tetapi cara ini belum diuji.
+
+## Mengganti gambar ruangan (opsional)
+
+Ruangan digambar prosedural oleh kode. Untuk memakai gambar buatanmu sendiri:
+
+1. Simpan gambar sebagai `aset-sumber/ruangan-asli.png` (folder ini tidak ikut di-commit). Warnai area yang harus transparan dengan magenta murni; area kaca jendela otomatis dibuat transparan.
+2. Jalankan `npm run aset:ruangan`. Skrip mengecilkan gambar ke 480×270, mengkuantisasi ke palet adegan, dan menulis `public/aset/ruangan.png` serta memperbarui `public/aset/daftar-aset.json`.
+3. Sesuaikan koordinat perabot dan titik klik di `src/adegan/manifest.json` bila tata letak gambarmu berbeda. Hanya angka di manifest yang perlu diubah, bukan kode.
+
+Untuk kembali ke ruangan prosedural, set isi `public/aset/daftar-aset.json` menjadi `{ "ruangan": null }`.
+
+## Memperbarui data libur tahunan
+
+Data libur nasional dan cuti bersama ada di `src/data/liburNasional.ts` (`DATA_LIBUR`). Pemerintah biasanya menerbitkan SKB 3 Menteri untuk tahun berikutnya sekitar bulan September. Untuk menambah tahun baru:
+
+1. Tambahkan kunci tahun baru ke `DATA_LIBUR` dengan satu baris per hari: `['MM-DD', 'Nama hari libur', 'libur' | 'cuti']`.
+2. Perbarui jumlah yang diharapkan dan contoh hari dalam minggu di `src/logika/libur.test.ts`.
+3. Jalankan `npm run test`.
+
+Footer kalender otomatis menampilkan "Data libur {tahun} belum tersedia" bila tahun berjalan belum ada di data.
+
+## Kredit
+
+- Data cuaca dan pencarian kota: [Open-Meteo.com](https://open-meteo.com/), lisensi CC BY 4.0.
+- Gaya visual terinspirasi karya pixel art Kirokaze.
+- Font: Silkscreen dan VT323 melalui paket `@fontsource`.
+
+## Lisensi
+
+MIT. Lihat berkas [LICENSE](LICENSE).

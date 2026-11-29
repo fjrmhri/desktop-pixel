@@ -28,6 +28,8 @@ test('tangkapan adegan dan layout', async ({ page }) => {
     [800, 1000],
   ];
   for (const [w, h] of ukuran) {
+    await page.goto('/?debug=1&widget=0&beku=1');
+    await page.evaluate(() => localStorage.clear());
     await page.setViewportSize({ width: w, height: h });
     await page.goto('/?debug=1&cuaca=hujan&fase=malam&beku=1&seed=1');
     await tungguSiap(page);

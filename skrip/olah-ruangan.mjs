@@ -9,7 +9,9 @@ const keluaran = path.join(akar, 'public', 'aset', 'ruangan.png');
 const daftar = path.join(akar, 'public', 'aset', 'daftar-aset.json');
 
 if (!existsSync(sumber)) {
-  console.error('Tidak ada aset-sumber/ruangan-asli.png. Letakkan gambar sumber di sana lalu ulangi.');
+  console.error(
+    'Tidak ada aset-sumber/ruangan-asli.png. Letakkan gambar sumber di sana lalu ulangi.',
+  );
   process.exit(1);
 }
 
@@ -57,6 +59,8 @@ for (let y = 0; y < tinggi; y++) {
   }
 }
 
-await sharp(data, { raw: { width: lebar, height: tinggi, channels: 4 } }).png().toFile(keluaran);
+await sharp(data, { raw: { width: lebar, height: tinggi, channels: 4 } })
+  .png()
+  .toFile(keluaran);
 writeFileSync(daftar, JSON.stringify({ ruangan: 'ruangan.png' }) + '\n');
 console.log(`Selesai: ${transparan} piksel transparan, ${dipakai.size} warna terpakai.`);
