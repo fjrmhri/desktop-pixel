@@ -1,4 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { expect, klikStage, test, tungguSiap } from './bantuan';
+
+const daftarAset = JSON.parse(readFileSync('public/aset/daftar-aset.json', 'utf8')) as {
+  ruangan: string | null;
+};
 
 test('asap: adegan, widget, dan dok tampil', async ({ page }) => {
   await page.goto('/?debug=1&cuaca=cerah&fase=siang&seed=1&beku=1');
@@ -8,7 +13,7 @@ test('asap: adegan, widget, dan dok tampil', async ({ page }) => {
   const wadah = page.locator('[data-siap]');
   await expect(wadah).toHaveAttribute('data-fase', 'siang');
   await expect(wadah).toHaveAttribute('data-cuaca', 'cerah');
-  await expect(wadah).toHaveAttribute('data-ruangan', 'prosedural');
+  await expect(wadah).toHaveAttribute('data-ruangan', daftarAset.ruangan ? 'gambar' : 'prosedural');
   for (const id of ['jam', 'kalender', 'tugas', 'pomodoro', 'jurnal', 'musik']) {
     await expect(page.locator(`[data-widget="${id}"]`)).toBeVisible();
   }

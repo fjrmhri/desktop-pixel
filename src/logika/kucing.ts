@@ -120,7 +120,7 @@ function pilihBerikutnya(k: Kucing, d: DuniaKucing, acak: Acak): Kucing {
   if (r < 0.45) return jalanKe(k, titikAcakLantai(k, d, acak), null);
   if (r < 0.6) return { ...k, state: 'duduk', sisa: rentang(acak, 5, 10), waktu: 0 };
   if (r < 0.75) {
-    if (acak() < 0.6) return jalanKe(k, { x: d.kasur[0], y: d.kasur[1] }, 'tidurKasur');
+    if (acak() < 0.35) return jalanKe(k, { x: d.kasur[0], y: d.kasur[1] }, 'tidurKasur');
     return mulaiTidur(k, acak);
   }
   return jalanKe(k, { x: d.titikNaik[0], y: d.titikNaik[1] }, 'naikMeja');
@@ -164,8 +164,10 @@ export function langkahKucing(k: Kucing, dt: number, acak: Acak, d: DuniaKucing)
     let x = k.x + (dx / jarak) * gerak;
     let y = k.y + (dy / jarak) * gerak;
     if (k.lantai === 'lantai') {
-      x = batasi(x, d.lantai.minX, d.lantai.maxX);
-      y = batasi(y, d.lantai.minY, d.lantai.maxY);
+      if (k.rencana === null) {
+        x = batasi(x, d.lantai.minX, d.lantai.maxX);
+        y = batasi(y, d.lantai.minY, d.lantai.maxY);
+      }
     } else {
       x = batasi(x, d.meja.minX, d.meja.maxX);
       y = d.meja.y;

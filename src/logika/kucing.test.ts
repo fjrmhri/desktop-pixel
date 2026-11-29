@@ -53,12 +53,13 @@ describe('mesin keadaan kucing', () => {
         semua.add(k.state);
         if (k.state === 'lompat') continue;
         if (k.lantai === 'lantai') {
+          const diKasur = k.x === dunia.kasur[0] && k.y === dunia.kasur[1];
+          if (k.state === 'tidur' && diKasur) pernahKasur = true;
+          if (k.rencana !== null || diKasur) continue;
           expect(k.x).toBeGreaterThanOrEqual(dunia.lantai.minX);
           expect(k.x).toBeLessThanOrEqual(dunia.lantai.maxX);
           expect(k.y).toBeGreaterThanOrEqual(dunia.lantai.minY);
           expect(k.y).toBeLessThanOrEqual(dunia.lantai.maxY);
-          if (k.state === 'tidur' && k.x === dunia.kasur[0] && k.y === dunia.kasur[1])
-            pernahKasur = true;
         } else {
           pernahMeja = true;
           expect(k.y).toBe(dunia.meja.y);
@@ -70,6 +71,19 @@ describe('mesin keadaan kucing', () => {
     expect(semua).toEqual(new Set(['diam', 'jalan', 'duduk', 'tidur', 'lompat']));
     expect(pernahMeja).toBe(true);
     expect(pernahKasur).toBe(true);
+  });
+
+  it('titik tujuan di luar zona lantai (kasur) tetap tercapai', () => {
+    const acak = buatAcak(2);
+    const luar: DuniaKucing = { ...dunia, kasur: [437, 206] };
+    let k: Kucing = {
+      ...buatKucing(acak, { x: 300, y: 236 }),
+      state: 'jalan',
+      target: { x: 437, y: 206 },
+      rencana: 'tidurKasur',
+    };
+    for (let i = 0; i < 400 && k.state === 'jalan'; i++) k = langkahKucing(k, 0.05, acak, luar);
+    expect(k).toMatchObject({ state: 'tidur', x: 437, y: 206 });
   });
 
   it('bergerak paling cepat 18 px/dtk', () => {
