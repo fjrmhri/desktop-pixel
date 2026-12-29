@@ -1,18 +1,16 @@
 .masukan {
   width: 100%;
-  font-family: var(--font-isi);
-  font-size: 20px;
-  line-height: 1;
-  padding: 4px 6px;
-  border: 2px solid var(--bingkai);
+  padding: 8px 12px;
+  border: 0;
   background: var(--masukan);
   color: var(--tinta);
-  border-radius: 0;
+  line-height: 1.2;
+  clip-path: var(--sudut-kecil);
 }
 
 .masukan::placeholder {
   color: var(--tinta-lembut);
-  opacity: 0.7;
+  opacity: 0.85;
 }
 
 .masukan:disabled {

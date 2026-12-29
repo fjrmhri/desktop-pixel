@@ -1,11 +1,12 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { expect, test, tungguSiap } from './bantuan';
+import { bukaPanel, bukaPengaturan, expect, test, tungguSiap } from './bantuan';
 
 test('cadangan: ekspor, hapus semua data, impor kembali', async ({ page }) => {
   await page.goto('/');
   await tungguSiap(page);
+  await bukaPanel(page, 'Tugas');
 
   const tugas = page.locator('[data-widget="tugas"]');
   const kolom = page.getByPlaceholder('Tulis tugas, lalu Enter');
@@ -13,8 +14,7 @@ test('cadangan: ekspor, hapus semua data, impor kembali', async ({ page }) => {
   await kolom.press('Enter');
   await expect(tugas.getByText('Tugas cadangan uji')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Pengaturan' }).click();
-  const dialog = page.getByRole('dialog', { name: 'PENGATURAN' });
+  const dialog = await bukaPengaturan(page, 'Data');
   await expect(dialog).toBeVisible();
 
   const unduhan = page.waitForEvent('download');
@@ -33,12 +33,12 @@ test('cadangan: ekspor, hapus semua data, impor kembali', async ({ page }) => {
     konfirmasi.getByRole('button', { name: 'Hapus sekarang' }).click(),
   ]);
   await tungguSiap(page);
+  await bukaPanel(page, 'Tugas');
   await expect(page.locator('[data-widget="tugas"]').getByText('Tugas cadangan uji')).toHaveCount(
     0,
   );
 
-  await page.getByRole('button', { name: 'Pengaturan' }).click();
-  const dialog2 = page.getByRole('dialog', { name: 'PENGATURAN' });
+  const dialog2 = await bukaPengaturan(page, 'Data');
   await dialog2.getByLabel('Berkas cadangan').setInputFiles(jalur);
   const impor = page.getByRole('dialog', { name: 'IMPOR CADANGAN' });
   await expect(impor.getByText('Data saat ini akan diganti. Lanjutkan?')).toBeVisible();
@@ -53,7 +53,7 @@ test('cadangan: ekspor, hapus semua data, impor kembali', async ({ page }) => {
 test('cadangan: file tidak valid ditolak dengan toast', async ({ page }) => {
   await page.goto('/');
   await tungguSiap(page);
-  await page.getByRole('button', { name: 'Pengaturan' }).click();
+  await bukaPengaturan(page, 'Data');
   await page.getByLabel('Berkas cadangan').setInputFiles({
     name: 'rusak.json',
     mimeType: 'application/json',

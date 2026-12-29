@@ -1,68 +1,53 @@
 .tombol {
-  font-family: var(--font-isi);
-  font-size: 18px;
-  line-height: 1;
+  line-height: 1.1;
   color: var(--tinta);
+  border: 0;
   cursor: pointer;
 }
 
-.biasa {
-  border: 2px solid var(--bingkai);
+.biasa,
+.utama {
+  padding: 8px 14px 10px;
   background: var(--kertas-2);
-  padding: 4px 10px;
-  box-shadow: 2px 2px 0 var(--bayangan);
-}
-
-.biasa:hover:not(:disabled),
-.ikon:hover:not(:disabled) {
-  background: var(--kertas-garis);
+  box-shadow: inset 0 -3px 0 var(--kertas-garis);
+  clip-path: var(--sudut-kecil);
 }
 
 .utama {
-  border: 2px solid var(--bingkai);
-  background: var(--utama);
-  color: var(--utama-teks);
-  padding: 4px 10px;
-  box-shadow:
-    2px 2px 0 var(--bayangan),
-    inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  background: var(--aksen);
+  color: var(--aksen-teks);
+  box-shadow: inset 0 -3px 0 rgba(60, 20, 16, 0.25);
+}
+
+.biasa:hover:not(:disabled) {
+  background: var(--kertas-garis);
 }
 
 .utama:hover:not(:disabled) {
-  filter: brightness(1.12);
+  filter: brightness(1.08);
 }
 
+.biasa:active:not(:disabled),
 .utama:active:not(:disabled) {
-  transform: translate(1px, 1px);
-  box-shadow: none;
-}
-
-.biasa:active:not(:disabled) {
-  transform: translate(1px, 1px);
+  padding: 10px 14px 8px;
   box-shadow: none;
 }
 
 .ikon {
-  border: 2px solid var(--bingkai);
-  background: var(--kertas-2);
-  padding: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 2px 2px 0 var(--bayangan);
-}
-
-.ikon:active:not(:disabled) {
-  transform: translate(1px, 1px);
-  box-shadow: none;
-}
-
-.tautan {
-  border: 0;
-  background: none;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  text-decoration: underline;
+  background: none;
   color: var(--tinta-lembut);
+  clip-path: var(--sudut-kecil);
+}
+
+.ikon:hover:not(:disabled) {
+  background: var(--kertas-2);
+  color: var(--tinta);
 }
 
 .tombol:disabled {

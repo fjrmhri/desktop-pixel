@@ -143,6 +143,113 @@ export function perabot(k) {
   k.elips(437, 204, 21, 6, hex('#d98a62'));
   k.elips(437, 203, 17, 4, hex('#6d3c44'));
   k.elips(437, 204, 16, 3, hex('#f0d9b4'));
+  sudutNyaman(k);
+}
+
+const WOL = ['#a8804f', '#cda570', '#ecd0a0', '#fbeccb'].map(hex);
+const WOL_BATA = ['#7c3530', '#a84d3c', '#cf6f50', '#e99a72'].map(hex);
+const WOL_LUMUT = ['#4c5a3a', '#6b7c4c', '#92a268', '#bcc68c'].map(hex);
+
+function lilin(k, x, dasar, t) {
+  k.kotak(x, dasar - t, 5, t, hex('#f6e4c2'));
+  k.kotak(x, dasar - t, 1, t, hex('#fff6de'));
+  k.kotak(x + 4, dasar - t, 1, t, hex('#d3b286'));
+  k.kotak(x + 3, dasar - t, 1, 3, hex('#fff6de'));
+  k.titik(x + 2, dasar - t - 1, hex('#4a2f2a'));
+}
+
+/** Pouf rajut berisi buku dan cokelat hangat, keranjang wol, lilin, dan kue di meja. */
+function sudutNyaman(k) {
+  // Pouf
+  bayang(k, 387, 253, 25, 6);
+  k.elips(387, 242, 20, 12, (x, y, dx, dy) => {
+    if (dx * dx + dy * dy > 0.9) return hex('#5a3a34');
+    const rusuk = Math.abs(((dx * 5.5 * (1.15 - Math.abs(dy) * 0.25) + 20.5) % 1) - 0.5);
+    const rajut = (x + (y >> 1)) % 2 ? 0.06 : 0;
+    const n = 0.82 - dy * 0.38 - dx * 0.2 - (rusuk > 0.36 ? 0.3 : 0) - rajut;
+    return WOL[jepit(Math.floor(n * 4), 0, 3)];
+  });
+  k.elips(387, 235, 17, 5, WOL_BATA[0]);
+  k.elips(387, 234, 17, 5, (x, y, dx, dy) => {
+    if (dx * dx + dy * dy > 0.86) return WOL_BATA[3];
+    return (x >> 1) % 5 === 0 || y % 4 === 0 ? WOL_BATA[3] : WOL_BATA[(x + y) % 2 ? 2 : 1];
+  });
+  // Buku terbuka
+  k.kotak(373, 232, 17, 4, hex('#5a3a34'));
+  k.kotak(374, 230, 7, 5, hex('#fff3d8'));
+  k.kotak(382, 230, 7, 5, hex('#f3dfb8'));
+  k.kotak(381, 231, 1, 4, hex('#c9a878'));
+  for (const y of [231, 233]) {
+    k.kotak(375, y, 5, 1, hex('#cdb08a'));
+    k.kotak(383, y, 5, 1, hex('#bb9c76'));
+  }
+  // Cokelat hangat
+  k.kotak(393, 226, 7, 8, hex('#6f8f86'));
+  k.kotak(393, 226, 1, 8, hex('#a5c2b2'));
+  k.kotak(399, 227, 1, 7, hex('#48655f'));
+  k.kotak(394, 226, 5, 1, hex('#6a3a2a'));
+  k.kotak(395, 225, 2, 2, hex('#fff6e8'));
+  k.kotak(400, 228, 2, 1, hex('#6f8f86'));
+  k.kotak(401, 229, 1, 3, hex('#6f8f86'));
+  k.kotak(400, 232, 2, 1, hex('#48655f'));
+  // Keranjang selimut dan benang
+  bayang(k, 130, 243, 20, 5);
+  bulat(k, 122, 221, 6, 6, WOL_BATA);
+  bulat(k, 139, 222, 6, 5, WOL_LUMUT);
+  bulat(k, 131, 219, 6, 6, WOL);
+  for (const [x, y, c] of [
+    [119, 219, WOL_BATA[0]],
+    [128, 217, WOL[0]],
+    [136, 221, WOL_LUMUT[0]],
+  ]) {
+    k.garis(x, y, x + 5, y + 4, c);
+    k.garis(x + 1, y - 2, x + 7, y + 2, c);
+  }
+  for (let j = 0; j < 18; j++) {
+    const s = 15 - Math.floor(j / 5);
+    for (let i = -s; i <= s; i++) {
+      const anyam = (Math.floor((i + 40) / 3) + Math.floor(j / 2)) % 2;
+      k.titik(
+        130 + i,
+        225 + j,
+        Math.abs(i) === s ? TINTA : hex(anyam ? '#b98451' : i < 0 ? '#d9a86c' : '#8f5f38'),
+      );
+    }
+  }
+  k.kotak(114, 224, 33, 2, hex('#edc48a'));
+  k.kotak(119, 243, 23, 1, TINTA);
+  // Ujung selimut menjuntai
+  for (let j = 0; j < 12; j++)
+    for (let i = 0; i < 9; i++)
+      k.titik(
+        137 + i,
+        224 + j,
+        j === 11 && i % 2 ? hex('#5a3a34') : WOL[j % 5 === 3 ? 0 : (i + j) % 3 ? 3 : 2],
+      );
+  for (let i = 0; i < 9; i += 2) k.kotak(137 + i, 236, 1, 2, WOL[3]);
+  // Lilin lantai dan lilin meja
+  bayang(k, 336, 218, 11, 3);
+  lilin(k, 328, 218, 11);
+  lilin(k, 334, 219, 7);
+  lilin(k, 340, 218, 9);
+  k.kotak(180, 161, 8, 7, hex('#b9774f'));
+  k.kotak(180, 161, 1, 7, hex('#e3a878'));
+  k.kotak(187, 161, 1, 7, hex('#7d4a38'));
+  k.kotak(181, 161, 6, 1, hex('#ffeec4'));
+  k.titik(184, 160, hex('#4a2f2a'));
+  // Piring kue
+  k.kotak(272, 167, 12, 1, hex('#fff6e8'));
+  k.kotak(273, 168, 10, 1, hex('#bfa695'));
+  for (const [x, y] of [
+    [273, 164],
+    [279, 164],
+    [276, 161],
+  ]) {
+    k.kotak(x, y, 4, 3, hex('#d49a5c'));
+    k.kotak(x, y, 4, 1, hex('#efc284'));
+    k.titik(x + 1, y + 1, hex('#5e3528'));
+    k.titik(x + 3, y + 2, hex('#5e3528'));
+  }
 }
 
 /** Lantai papan (Jepang) dengan garis menuju titik hilang. */

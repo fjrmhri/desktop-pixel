@@ -1,10 +1,12 @@
-import { expect, test, tungguSiap } from './bantuan';
+import { bukaPanel, expect, test, tungguSiap } from './bantuan';
 
 test.use({ dataContoh: true });
 
 test('data contoh muncul sekali pada pembukaan pertama', async ({ page }) => {
   await page.goto('/');
   await tungguSiap(page);
+  await bukaPanel(page, 'Tugas');
+  await bukaPanel(page, 'Kalender');
   const tugas = page.locator('[data-widget="tugas"]');
   await expect(tugas.getByText('Rapikan meja kerja')).toBeVisible();
   await expect(tugas.getByText('1/3 beres')).toBeVisible();

@@ -1,37 +1,47 @@
 .isi {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   min-height: 100%;
 }
 
-.kepala {
-  display: flex;
-  flex-direction: column;
-  font-size: 20px;
-  line-height: 1;
+.tombolRiwayat.tombolRiwayat {
+  margin-right: 4px;
+  padding: 5px 10px 7px;
+  font-size: 18px;
 }
 
-.tanggal {
-  color: var(--tinta-lembut);
+.tombolRiwayat[aria-pressed='true'] {
+  background: var(--aksen);
+  color: var(--aksen-teks);
 }
 
 .navigasi {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+}
+
+.tanggal {
+  flex: 1;
+  border: 0;
+  padding: 4px;
+  background: none;
+  line-height: 1;
+  cursor: pointer;
 }
 
 .suasana {
   display: flex;
-  gap: 6px;
+  justify-content: space-between;
 }
 
 .wajah {
-  border: 2px solid transparent;
+  border: 0;
+  padding: 6px 9px;
   background: none;
-  padding: 2px;
   color: var(--tinta-lembut);
+  clip-path: var(--sudut-kecil);
   cursor: pointer;
 }
 
@@ -39,30 +49,37 @@
   color: var(--tinta);
 }
 
-.aktif {
-  border-color: var(--bingkai);
-  background: var(--kertas-2);
-  color: var(--aksen);
+.aktif,
+.aktif:hover {
+  background: var(--aksen);
+  color: var(--aksen-teks);
 }
 
+/** Halaman buku bergaris. */
 .teks {
   flex: 1;
-  min-height: 80px;
+  min-height: 110px;
   resize: none;
-  border: 2px solid var(--bingkai);
-  background: var(--masukan);
-  font-family: var(--font-isi);
-  font-size: 20px;
-  line-height: 1.1;
-  color: var(--tinta);
-  padding: 6px;
-  border-radius: 0;
+  border: 0;
+  padding: 6px 14px;
+  background-color: var(--masukan);
+  background-image: linear-gradient(transparent 24px, var(--kertas-2) 24px);
+  background-size: 100% 26px;
+  background-position: 0 6px;
+  background-attachment: local;
+  line-height: 26px;
+  clip-path: var(--sudut-kecil);
+}
+
+.teks::placeholder {
+  color: var(--tinta-lembut);
 }
 
 .status {
   display: flex;
   justify-content: space-between;
-  font-size: 16px;
+  font-size: 18px;
+  line-height: 1;
   color: var(--tinta-lembut);
 }
 
@@ -71,12 +88,11 @@
 }
 
 .riwayat {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .kosong {
@@ -87,12 +103,12 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
-  text-align: left;
+  gap: 10px;
   border: 0;
-  border-bottom: 2px solid var(--kertas-garis);
+  border-bottom: 2px dashed var(--kertas-garis);
+  padding: 8px 4px;
   background: none;
-  padding: 3px 0;
+  text-align: left;
   cursor: pointer;
 }
 
@@ -102,7 +118,7 @@
 
 .tglRiwayat {
   flex: none;
-  min-width: 96px;
+  min-width: 90px;
 }
 
 .ikonRiwayat {

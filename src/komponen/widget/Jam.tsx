@@ -17,10 +17,10 @@ import { ukuranProps } from './ukuran';
 import gaya from './Jam.module.css';
 
 const WARNA_CUACA: Partial<Record<NamaIkon, string>> = {
-  cerah: '#e8a33a',
-  bulan: '#d9b45c',
-  hujan: '#4d8fc0',
-  badai: '#8a6cc0',
+  cerah: '#ffc861',
+  bulan: '#ffe09a',
+  hujan: '#a9d3e6',
+  badai: '#d3bdf0',
 };
 
 export default function Jam() {
@@ -57,21 +57,19 @@ export default function Jam() {
   }
 
   return (
-    <BingkaiWidget id="jam" judul="JAM" warnaJudul="var(--judul-jam)" {...ukuranProps('jam')}>
+    <BingkaiWidget id="jam" judul="Jam" warnaJudul="var(--judul-jam)" polos {...ukuranProps('jam')}>
       <div className={gaya.isi}>
+        <div className={gaya.sapaan}>{sapaan(d, nama)}</div>
         <div className={gaya.waktu} aria-label={`${dua(d.getHours())}:${dua(d.getMinutes())}`}>
           <span>{dua(d.getHours())}</span>
-          <span className={gaya.titikDua} style={{ opacity: d.getSeconds() % 2 === 0 ? 1 : 0.2 }}>
-            :
-          </span>
+          <span>:</span>
           <span>{dua(d.getMinutes())}</span>
-          {tampilkanDetik && <span className={gaya.detik}>:{dua(d.getSeconds())}</span>}
+          {tampilkanDetik && <span className={gaya.detik}>{dua(d.getSeconds())}</span>}
         </div>
         <div className={gaya.tanggal}>{formatTanggalPanjang(d)}</div>
-        <div className={gaya.sapaan}>{sapaan(d, nama)}</div>
         <div className={gaya.cuaca} title={tooltip}>
           {label && (
-            <span style={{ color: WARNA_CUACA[ikonCuaca] ?? 'var(--tinta-lembut)' }}>
+            <span style={{ color: WARNA_CUACA[ikonCuaca] ?? '#fff1d8' }}>
               <Ikon nama={ikonCuaca} skala={1.5} />
             </span>
           )}

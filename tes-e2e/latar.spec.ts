@@ -1,28 +1,35 @@
-import { expect, klikStage, test, tungguSiap } from './bantuan';
+import { bukaPanel, expect, klikStage, test, tungguSiap } from './bantuan';
 
-test('panel latar di dok: pilih gambar, tutup dengan Escape', async ({ page }) => {
+test('panel Suasana di dok: pilih latar, waktu, dan cuaca, tutup dengan Escape', async ({
+  page,
+}) => {
   await page.goto('/?debug=1&seed=2');
   await tungguSiap(page);
-  const pemicu = page.getByRole('button', { name: 'Ganti latar' });
+  const pemicu = page.getByRole('button', { name: 'Suasana', exact: true });
   await pemicu.click();
   const panel = page.getByRole('group', { name: 'Pilih latar' });
   await panel.getByRole('button', { name: 'Pesisir Amalfi' }).click();
   await expect(page.locator('[data-siap]')).toHaveAttribute('data-latar', 'amalfi');
+  await page.getByRole('button', { name: 'Malam', exact: true }).click();
+  await expect(page.locator('[data-siap]')).toHaveAttribute('data-fase', 'malam');
+  await page.getByRole('button', { name: 'Hujan lebat' }).click();
+  await expect(page.locator('[data-siap]')).toHaveAttribute('data-cuaca', 'hujan');
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
   await expect(pemicu).toBeFocused();
 });
 
-test('sembunyikan semua widget lewat dok dan tombol H, tersimpan', async ({ page }) => {
+test('sembunyikan semua panel lewat dok dan tombol H, tersimpan', async ({ page }) => {
   await page.goto('/?debug=1&seed=2');
   await tungguSiap(page);
-  await page.getByRole('button', { name: 'Sembunyikan widget' }).click();
+  await page.getByRole('button', { name: 'Sembunyikan panel' }).click();
   await expect(page.locator('[data-widget]')).toHaveCount(0);
   await page.reload();
   await tungguSiap(page);
   await expect(page.locator('[data-widget]')).toHaveCount(0);
   await page.keyboard.press('h');
   await expect(page.locator('[data-widget="jam"]')).toBeVisible();
+  await bukaPanel(page, 'Tugas');
   await page.getByPlaceholder('Tulis tugas, lalu Enter').pressSequentially('halo');
   await expect(page.locator('[data-widget="jam"]')).toBeVisible();
 });
@@ -44,12 +51,13 @@ test('tombol latar berikutnya mengganti latar, tersimpan, dan posisi karakter te
   await tungguSiap(page);
   const wadah = page.locator('[data-siap]');
   await expect(wadah).toHaveAttribute('data-latar', 'fuji');
-  await page.getByRole('button', { name: 'Ganti latar' }).click();
+  await page.getByRole('button', { name: 'Suasana', exact: true }).click();
   for (const id of ['kyoto', 'amalfi', 'venesia', 'kamar', 'fuji', 'kyoto']) {
     await page.getByRole('button', { name: 'Latar berikutnya' }).click();
     await expect(wadah).toHaveAttribute('data-latar', id);
   }
   const pose = await wadah.getAttribute('data-pose');
+  await page.keyboard.press('Escape');
   await klikStage(page, 240, 175);
   await expect(wadah).not.toHaveAttribute('data-pose', pose!);
   await page.reload();

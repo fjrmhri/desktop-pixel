@@ -9,6 +9,8 @@ const HOODIE = ['#17203a', '#20304f', '#2d466c', '#3e6189', '#5f8bae'];
 const KULIT = ['#8a4a3c', '#b96f52', '#dd9a72', '#f3bf95'];
 const TEAL = ['#1c4350', '#2f6d78', '#4c9aa0', '#86cfc8', '#d3f5e8'];
 const JOK = ['#2a1428', '#43203b', '#5d2a4b', '#7c3658', '#a64c65', '#d87a78'];
+const WOL = ['#8f6844', '#c1966a', '#e6c696', '#fae6c0'];
+const BATA = ['#7a3a34', '#a9503f', '#cd6f52', '#e59872'];
 const LOGAM = ['#1b1a2b', '#2d2d45', '#474a68', '#747c9a'];
 const JEANS = ['#141a33', '#1e294a', '#2b3a63', '#3c5080'];
 
@@ -64,6 +66,25 @@ function sandaran(l) {
   l.kotak(24, 38, 1, 11, JOK[4]);
   l.kotak(21, 55, 6, 2, '#e9b65c');
   l.kotak(21, 56, 6, 1, '#a9713a');
+  selimut(l);
+}
+
+/** Selimut rajut yang disampirkan di sandaran kursi. */
+function selimut(l) {
+  l.isi((x, y, ix, iy) => {
+    const kiri = 10 + (iy < 34 ? 2 : 0);
+    const kanan = 37 - (iy < 34 ? 2 : 0);
+    if (ix < kiri || ix > kanan || iy < 32) return null;
+    const bawah = 51 - Math.round((ix - 10) * 0.16) + (ix % 9 === 4 ? 1 : 0);
+    if (iy > bawah + 2) return null;
+    if (iy > bawah) return ix % 2 ? null : WOL[iy > bawah + 1 ? 1 : 2];
+    const j = iy - 32;
+    const garis = j % 9;
+    const ramp = garis === 5 || garis === 7 || (garis === 6 && ix % 4 < 2) ? BATA : WOL;
+    const lipat = Math.sin(ix * 0.75) * 0.14;
+    const rajut = (ix + (iy >> 1)) % 2 ? 0 : -0.13;
+    return nada(ramp, 0.86 - j / 60 - Math.abs(ix - 20) / 46 + lipat + rajut);
+  });
 }
 
 function badan(l, napas) {

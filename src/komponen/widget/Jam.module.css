@@ -1,43 +1,49 @@
 .isi {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
+  color: #fff1d8;
+  line-height: 1;
+  text-shadow:
+    -2px 0 0 #4a2a30,
+    2px 0 0 #4a2a30,
+    0 -2px 0 #4a2a30,
+    0 2px 0 #4a2a30,
+    2px 2px 0 #4a2a30,
+    -2px 2px 0 #4a2a30,
+    0 5px 0 rgba(48, 24, 26, 0.55);
+  user-select: none;
 }
 
 .waktu {
   display: flex;
   align-items: baseline;
-  font-family: var(--font-judul);
-  font-size: clamp(36px, min(17.5cqw, 34cqh), 96px);
-  line-height: 1;
-  color: var(--tinta);
-  font-variant-numeric: tabular-nums;
-}
-
-.titikDua {
-  margin: 0 2px;
+  font-size: clamp(80px, min(33cqw, 58cqh), 156px);
 }
 
 .detik {
-  margin-left: 6px;
-  font-size: clamp(14px, 6cqw, 30px);
-  color: var(--tinta-lembut);
+  margin-left: 10px;
+  font-size: 0.32em;
+  color: #ffd79a;
 }
 
-.tanggal {
-  font-size: clamp(18px, 6.8cqw, 28px);
-  margin-top: 4px;
+.sapaan,
+.tanggal,
+.cuaca {
+  font-size: clamp(22px, 7cqw, 32px);
 }
 
 .sapaan {
-  font-size: clamp(18px, 6.8cqw, 28px);
-  color: var(--tinta-lembut);
+  color: #ffd79a;
 }
 
 .cuaca {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: clamp(18px, 6.8cqw, 28px);
-  min-height: 24px;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.cuaca svg {
+  filter: drop-shadow(2px 0 0 #4a2a30) drop-shadow(-2px 0 0 #4a2a30) drop-shadow(0 2px 0 #4a2a30);
 }

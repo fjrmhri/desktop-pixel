@@ -138,7 +138,7 @@ export default function Tugas() {
   return (
     <BingkaiWidget
       id="tugas"
-      judul="TUGAS"
+      judul="Tugas"
       warnaJudul="var(--judul-tugas)"
       {...ukuranProps('tugas')}
     >

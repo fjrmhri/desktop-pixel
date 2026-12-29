@@ -5,6 +5,8 @@ describe('set ikon 16x16', () => {
   it('memuat semua ikon yang diwajibkan', () => {
     const wajib = [
       'jam',
+      'cangkir',
+      'suasana',
       'kalender',
       'tugas',
       'pomodoro',

@@ -4,6 +4,7 @@ import { PALET } from '../palet';
 import { bangunSprite } from '../sprite/format';
 import { SPRITE_BUKU_JURNAL } from '../sprite/bukuJurnal';
 import type { Konteks } from './konteks';
+import { gambarUap } from './nyaman';
 
 const WARNA_KODE = [PALET.tealTerang, PALET.emas, PALET.daun2, PALET.cahaya, PALET.teal3];
 
@@ -64,23 +65,12 @@ export function buatPerabot() {
     }
   }
 
-  function uapMug(ctx: Ctx, { k, t }: Konteks) {
-    if (k.fase !== 'pagi') return;
-    const { x, y, w } = MANIFEST.mug;
-    ctx.save();
-    for (let i = 0; i < 3; i++) {
-      const f = (t * 0.6 + i / 3) % 1;
-      ctx.globalAlpha = (1 - f) * 0.6;
-      kotak(ctx, x + w / 2 - 1 + Math.sin(f * 6 + i) * 1.5, y - 2 - f * 8, 1, 2, '#F0E6CF');
-    }
-    ctx.restore();
-  }
-
   return {
     gambar(ctx: Ctx, c: Konteks, hoverBuku: boolean, diKamar: boolean) {
       if (diKamar) jamDinding(ctx);
       layar(ctx, c);
-      uapMug(ctx, c);
+      const { mug } = MANIFEST;
+      gambarUap(ctx, mug.x + mug.w / 2 - 1, mug.y - 1, c.t);
       const b = MANIFEST.bukuJurnal;
       ctx.drawImage(buku.frame('diam', 0), b.x, b.y);
       if (hoverBuku) {

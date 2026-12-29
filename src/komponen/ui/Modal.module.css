@@ -2,56 +2,78 @@
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(17, 15, 23, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
+  background: rgba(42, 22, 26, 0.5);
+}
+
+/** Laci samping: adegan tetap terlihat agar perubahan langsung terasa. */
+.samping {
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 20px;
+  background: none;
 }
 
 .kotak {
-  max-height: calc(100vh - 24px);
+  position: relative;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--bingkai-piksel);
-  animation: muncul 0.16s steps(4);
-  background: var(--kertas);
-  color: var(--tinta);
+  max-height: calc(100vh - 24px);
+  animation: muncul 0.24s steps(5);
+  outline: none;
+}
+
+.samping .kotak {
+  max-height: none;
 }
 
 .bar {
-  height: 32px;
-  border-bottom: 3px solid var(--bingkai);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.22);
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 6px;
-  color: var(--teks-judul);
+  padding: 16px 16px 8px 22px;
 }
 
 .judul {
-  font-family: var(--font-judul);
-  font-size: 13px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  font-size: 28px;
+  line-height: 1;
 }
 
 .tutup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
   border: 0;
+  padding: 0;
   background: none;
-  padding: 2px;
-  color: inherit;
+  color: var(--tinta-lembut);
+  clip-path: var(--sudut-kecil);
   cursor: pointer;
 }
 
-.isi {
-  padding: 12px;
-  overflow: auto;
-  min-height: 0;
+.tutup:hover {
+  background: var(--kertas-2);
+  color: var(--tinta);
 }
 
-.rapat {
-  padding: 0;
-  overflow: hidden;
+.isi {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 22px 22px;
+  overflow: auto;
+}
+
+.isi p {
+  margin: 0 0 14px;
+}
+
+@media (max-width: 600px) {
+  .samping {
+    padding: 12px;
+  }
 }

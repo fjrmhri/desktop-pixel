@@ -7,17 +7,18 @@ import { kedipLampu, pendar } from './pendar';
 import { lampuGantungMenyala, lampuMejaMenyala, type Konteks } from './konteks';
 
 const MULTIPLY: Record<FaseWaktu, string> = {
-  pagi: '#C9C2D6',
-  siang: '#E8E4EE',
-  sore: '#A88AA0',
-  malam: '#4A3F66',
+  pagi: '#DCC8C4',
+  siang: '#F4E9DE',
+  sore: '#BE9490',
+  malam: '#6A4C5E',
 };
 
 const KEKUATAN: Record<FaseWaktu, number> = { pagi: 1, siang: 1, sore: 1, malam: 0.7 };
 
 const SCREEN: Partial<Record<FaseWaktu, [string, number]>> = {
   pagi: ['#F0CB87', 0.06],
-  sore: ['#F2A65A', 0.08],
+  sore: ['#F2A65A', 0.1],
+  malam: ['#8A4A2A', 0.08],
 };
 
 const CUACA: Partial<Record<KategoriCuaca, string>> = {
@@ -74,7 +75,8 @@ export function gambarGlow(
   }
   if (lampuMejaMenyala(k)) {
     const [cx, cy] = MANIFEST.lampuMeja.pusatCahaya;
-    pendar(ctx, cx, cy, 44, '#F0B860', 0.42);
+    pendar(ctx, cx, cy, 64, '#F0A050', 0.34);
+    pendar(ctx, cx, cy, 40, '#F0B860', 0.4);
     pendar(ctx, cx, cy, 16, '#FFE0A0', 0.45);
   }
   const { layar } = MANIFEST.laptop;

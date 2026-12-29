@@ -99,7 +99,7 @@ function mulaiTidur(k: Kucing, acak: Acak): Kucing {
   return {
     ...k,
     state: 'tidur',
-    sisa: rentang(acak, 10, 25),
+    sisa: rentang(acak, 25, 60),
     waktu: 0,
     target: null,
     rencana: null,
@@ -117,10 +117,10 @@ function pilihBerikutnya(k: Kucing, d: DuniaKucing, acak: Acak): Kucing {
     if (r < 0.75) return { ...k, state: 'duduk', sisa: rentang(acak, 5, 10), waktu: 0 };
     return mulaiTidur(k, acak);
   }
-  if (r < 0.45) return jalanKe(k, titikAcakLantai(k, d, acak), null);
-  if (r < 0.6) return { ...k, state: 'duduk', sisa: rentang(acak, 5, 10), waktu: 0 };
-  if (r < 0.75) {
-    if (acak() < 0.35) return jalanKe(k, { x: d.kasur[0], y: d.kasur[1] }, 'tidurKasur');
+  if (r < 0.32) return jalanKe(k, titikAcakLantai(k, d, acak), null);
+  if (r < 0.52) return { ...k, state: 'duduk', sisa: rentang(acak, 5, 10), waktu: 0 };
+  if (r < 0.82) {
+    if (acak() < 0.6) return jalanKe(k, { x: d.kasur[0], y: d.kasur[1] }, 'tidurKasur');
     return mulaiTidur(k, acak);
   }
   return jalanKe(k, { x: d.titikNaik[0], y: d.titikNaik[1] }, 'naikMeja');

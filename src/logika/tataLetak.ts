@@ -1,9 +1,9 @@
 import type { IdWidget } from '@/tipe';
 
-export const MARGIN = 16;
+export const MARGIN = 32;
 export const JARAK = 12;
-export const TINGGI_DOK = 60;
-export const TINGGI_CIUT = 32;
+export const TINGGI_DOK = 100;
+export const TINGGI_CIUT = 56;
 export const Z_AWAL = 10;
 export const Z_MAKS = 900;
 export const LEBAR_RINGKAS = 900;
@@ -20,8 +20,8 @@ export interface UkuranWidget {
 
 export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
   jam: {
-    lebar: 320,
-    tinggi: 180,
+    lebar: 360,
+    tinggi: 210,
     dapatDiubahUkuran: true,
     minLebar: 260,
     minTinggi: 150,
@@ -29,17 +29,17 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
     maksTinggi: 260,
   },
   kalender: {
-    lebar: 320,
-    tinggi: 440,
+    lebar: 340,
+    tinggi: 500,
     dapatDiubahUkuran: true,
     minLebar: 300,
-    minTinggi: 360,
+    minTinggi: 400,
     maksLebar: 480,
     maksTinggi: 640,
   },
   tugas: {
-    lebar: 320,
-    tinggi: 300,
+    lebar: 340,
+    tinggi: 340,
     dapatDiubahUkuran: true,
     minLebar: 260,
     minTinggi: 200,
@@ -48,34 +48,34 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
   },
   pomodoro: {
     lebar: 340,
-    tinggi: 290,
+    tinggi: 320,
     dapatDiubahUkuran: true,
     minLebar: 300,
-    minTinggi: 270,
+    minTinggi: 290,
     maksLebar: 460,
     maksTinggi: 400,
   },
   jurnal: {
     lebar: 340,
-    tinggi: 340,
+    tinggi: 336,
     dapatDiubahUkuran: true,
     minLebar: 300,
-    minTinggi: 260,
+    minTinggi: 300,
     maksLebar: 560,
     maksTinggi: 640,
   },
   musik: {
     lebar: 340,
-    tinggi: 190,
+    tinggi: 264,
     dapatDiubahUkuran: true,
     minLebar: 300,
-    minTinggi: 170,
+    minTinggi: 250,
     maksLebar: 480,
-    maksTinggi: 300,
+    maksTinggi: 340,
   },
   catatan: {
-    lebar: 200,
-    tinggi: 160,
+    lebar: 220,
+    tinggi: 180,
     dapatDiubahUkuran: true,
     minLebar: 160,
     minTinggi: 120,
@@ -146,11 +146,12 @@ function buatStatus(
   lw: number,
   lt: number,
   z: number,
-  diciutkan = false,
+  terlihat = true,
 ): StatusWidget {
-  return { ...keRelatif(x, y, lw, lt), lebar, tinggi, terlihat: true, diciutkan, z };
+  return { ...keRelatif(x, y, lw, lt), lebar, tinggi, terlihat, diciutkan: false, z };
 }
 
+/** Hanya jam yang tampil sejak awal; panel lain punya tempat sendiri dan dibuka lewat dok. */
 export function hitungTataLetakDefault(
   lw: number,
   lt: number,
@@ -158,42 +159,36 @@ export function hitungTataLetakDefault(
 ): TataLetak {
   const widget: Record<string, StatusWidget> = {};
   const batasBawah = lt - TINGGI_DOK;
-  const pendek = lt < 760;
   let z = Z_AWAL;
 
   const susun = (urutan: IdWidget[], xKolom1: number, xKolom2: number) => {
     let x = xKolom1;
     let y = MARGIN;
-    let kolom2 = false;
     for (const id of urutan) {
       const u = UKURAN_WIDGET[id];
-      let diciutkan = pendek && (id === 'tugas' || id === 'jurnal');
-      if (id === 'musik' && y + u.tinggi > batasBawah) diciutkan = true;
-      const t = diciutkan ? TINGGI_CIUT : u.tinggi;
-      if (!kolom2 && y + t > batasBawah) {
-        kolom2 = true;
+      if (x === xKolom1 && y + u.tinggi > batasBawah) {
         x = xKolom2;
         y = MARGIN;
       }
-      widget[id] = buatStatus(x, y, u.lebar, u.tinggi, lw, lt, z++, diciutkan);
-      y += t + JARAK;
+      const aman = jepit(x, y, u.lebar, u.tinggi, false, lw, lt);
+      widget[id] = buatStatus(aman.x, aman.y, u.lebar, u.tinggi, lw, lt, z++, id === 'jam');
+      y += u.tinggi + JARAK;
     }
   };
 
   const xKanan = lw - MARGIN - 340;
-  susun(URUTAN_KOLOM_KIRI, MARGIN, MARGIN + 320 + JARAK);
+  susun(URUTAN_KOLOM_KIRI, MARGIN, MARGIN + 360 + JARAK);
   susun(URUTAN_KOLOM_KANAN, xKanan, xKanan - JARAK - 340);
 
-  const x1 = Math.min(Math.round(0.62 * lw), xKanan - JARAK - 230);
+  const x1 = Math.min(Math.round(0.62 * lw), xKanan - JARAK - 250);
   idCatatan.forEach((id, i) => {
     const u = UKURAN_WIDGET.catatan;
     let x = x1;
-    let y = 24;
-    let tinggi = u.tinggi;
+    let y = MARGIN;
+    const tinggi = u.tinggi;
     if (i >= 1) {
       x = x1 + 30 + (i - 1) * 24;
-      y = 200 + (i - 1) * 24;
-      tinggi = 140;
+      y = MARGIN + 192 + (i - 1) * 24;
     }
     ({ x, y } = jepit(x, y, u.lebar, tinggi, false, lw, lt));
     widget[`catatan:${id}`] = buatStatus(x, y, u.lebar, tinggi, lw, lt, z++);

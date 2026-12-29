@@ -29,7 +29,7 @@ import Musik from './widget/Musik';
 import Pengaturan from './widget/Pengaturan';
 import Pomodoro from './widget/Pomodoro';
 import Tugas from './widget/Tugas';
-import { UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
+import { TINGGI_DOK, UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
 
 function alihWidget() {
@@ -128,7 +128,7 @@ export default function AplikasiDesktop() {
     const lt = window.innerHeight;
     const { x, y } = jepit(
       (lw - u.lebar) / 2 + 24 * jumlah,
-      (lt - 60 - u.tinggi) / 2 + 24 * jumlah,
+      (lt - TINGGI_DOK - u.tinggi) / 2 + 24 * jumlah,
       u.lebar,
       u.tinggi,
       false,

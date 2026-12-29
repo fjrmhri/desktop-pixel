@@ -8,6 +8,7 @@ import KILAU from '../latar/kilau.json';
 import { buatAyunan, pisahTopeng } from './ayunan';
 import { buatCahayaLantai } from './cahayaLantai';
 import { buatLangitLuas } from './langitLuas';
+import { buatNyaman } from './nyaman';
 import { buatPartikel } from './partikel';
 import { buatPenghuni } from './penghuni';
 import type { Konteks } from './konteks';
@@ -45,6 +46,8 @@ export interface Pemandangan {
   /** Cahaya lentera di lantai; digambar setelah tint. */
   gambarCahaya: (ctx: Ctx, c: Konteks) => void;
   gambarSinar: (ctx: Ctx, c: Konteks) => void;
+  /** Lampu tali, lilin, uap, dan kunang-kunang; digambar paling akhir. */
+  gambarNyaman: (ctx: Ctx, c: Konteks) => void;
   perbarui: (c: Konteks) => void;
   gambar: (ctx: Ctx, c: Konteks) => void;
 }
@@ -59,6 +62,7 @@ export async function muatPemandangan(id: IdPemandangan, seed: number): Promise<
   const [air, penutup, daun] = pisahTopeng(topeng);
   const ayunan = buatAyunan(konfig, air, daun);
   const penghuni = buatPenghuni(id, seed, penutup);
+  const nyaman = buatNyaman(konfig, seed);
   const cahayaLantai = buatCahayaLantai(konfig);
   const acak = buatAcak(seed + 17);
   const kilau = (KILAU as unknown as Record<IdPemandangan, [number, number][]>)[id].map(
@@ -102,6 +106,7 @@ export async function muatPemandangan(id: IdPemandangan, seed: number): Promise<
     konfig,
     gambarTeras(ctx, c) {
       ctx.drawImage(depan, 0, 0);
+      nyaman.gambarTali(ctx, c);
       ayunan.gambarGantung(ctx, gantung, c);
     },
     gambarCahaya(ctx, c) {
@@ -110,6 +115,7 @@ export async function muatPemandangan(id: IdPemandangan, seed: number): Promise<
     gambarSinar(ctx, c) {
       cahayaLantai.gambar(ctx, c.k);
     },
+    gambarNyaman: nyaman.gambar,
     perbarui(c) {
       langit.perbarui(c);
       penghuni.perbarui(c);

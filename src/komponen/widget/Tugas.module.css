@@ -1,18 +1,17 @@
 .isi {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   min-height: 100%;
 }
 
 .daftar {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .daftar[hidden] {
@@ -25,8 +24,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px;
+  gap: 8px;
+  padding: 8px 20px;
   color: var(--tinta-lembut);
   text-align: center;
 }
@@ -34,36 +33,45 @@
 .baris {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px 4px;
+  gap: 10px;
+  padding: 7px 4px;
 }
 
-.baris:hover {
-  background: var(--kertas-2);
+.baris + .baris {
+  border-top: 2px dashed var(--kertas-garis);
 }
 
-.baris:hover .hapus,
-.baris:focus-within .hapus {
+.baris:hover .aksi,
+.baris:focus-within .aksi,
+.aktifFokus.aktifFokus {
   opacity: 1;
 }
 
 .centang {
   flex: none;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--bingkai);
-  background: var(--masukan);
-  color: var(--judul-tugas);
-  padding: 0;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 0;
+  padding: 0;
+  background: var(--masukan);
+  color: var(--kertas);
+  box-shadow: inset 0 0 0 3px var(--kertas-garis);
+  clip-path: var(--sudut-kecil);
   cursor: pointer;
+}
+
+.centang[aria-checked='true'] {
+  background: var(--judul-tugas);
+  box-shadow: none;
 }
 
 .teks {
   flex: 1;
   min-width: 0;
+  line-height: 1.2;
   overflow-wrap: anywhere;
   cursor: default;
 }
@@ -76,18 +84,26 @@
 .aksi {
   flex: none;
   border: 0;
+  padding: 2px;
   background: none;
-  padding: 0;
   color: var(--tinta-lembut);
+  opacity: 0;
   cursor: pointer;
 }
 
+.aksi:hover,
 .aktifFokus {
-  color: var(--judul-pomodoro);
+  color: var(--aksen);
 }
 
 .hapus {
-  opacity: 0;
+  margin-left: -6px;
+}
+
+@media (hover: none) {
+  .aksi {
+    opacity: 1;
+  }
 }
 
 .footer {
@@ -95,7 +111,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-top: 2px solid var(--kertas-garis);
-  padding-top: 6px;
+  min-height: 38px;
   color: var(--tinta-lembut);
 }

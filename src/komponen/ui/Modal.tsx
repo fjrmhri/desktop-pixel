@@ -6,10 +6,9 @@ import gaya from './Modal.module.css';
 
 interface Props {
   judul: string;
-  warnaJudul?: string;
   lebar?: number;
-  /** Isi mengatur jarak dan gulirannya sendiri. */
-  rapat?: boolean;
+  /** Laci di sisi kanan tanpa menutupi adegan. */
+  samping?: boolean;
   onTutup: () => void;
   children: ReactNode;
 }
@@ -17,14 +16,7 @@ interface Props {
 const FOKUSABEL =
   'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
-export default function Modal({
-  judul,
-  warnaJudul = 'var(--judul-pengaturan)',
-  lebar = 520,
-  rapat = false,
-  onTutup,
-  children,
-}: Props) {
+export default function Modal({ judul, lebar = 520, samping = false, onTutup, children }: Props) {
   const kotak = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,7 +33,9 @@ export default function Modal({
       return;
     }
     if (e.key !== 'Tab' || !kotak.current) return;
-    const daftar = Array.from(kotak.current.querySelectorAll<HTMLElement>(FOKUSABEL));
+    const daftar = Array.from(kotak.current.querySelectorAll<HTMLElement>(FOKUSABEL)).filter(
+      (el) => el.getClientRects().length > 0,
+    );
     if (daftar.length === 0) {
       e.preventDefault();
       return;
@@ -59,23 +53,29 @@ export default function Modal({
   }
 
   return (
-    <div className={gaya.overlay} onKeyDown={tekan}>
+    <div
+      className={samping ? `${gaya.overlay} ${gaya.samping}` : gaya.overlay}
+      onKeyDown={tekan}
+      onPointerDown={(e) => {
+        if (samping && e.target === e.currentTarget) onTutup();
+      }}
+    >
       <div
         ref={kotak}
-        className={gaya.kotak}
+        className={`${gaya.kotak} kertas`}
         role="dialog"
         aria-modal="true"
         aria-label={judul}
         tabIndex={-1}
         style={{ width: `min(${lebar}px, calc(100vw - 24px))` }}
       >
-        <div className={gaya.bar} style={{ background: warnaJudul }}>
+        <div className={gaya.bar}>
           <span className={gaya.judul}>{judul}</span>
           <button type="button" className={gaya.tutup} aria-label="Tutup" onClick={onTutup}>
             <Ikon nama="tutup" />
           </button>
         </div>
-        <div className={rapat ? `${gaya.isi} ${gaya.rapat}` : gaya.isi}>{children}</div>
+        <div className={gaya.isi}>{children}</div>
       </div>
     </div>
   );

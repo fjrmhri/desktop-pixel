@@ -1,6 +1,6 @@
 import { expect, test, tungguSiap } from './bantuan';
 
-test('suara suasana: aktif dari pengaturan, tersimpan, berjalan tanpa galat saat badai', async ({
+test('suara suasana: aktif dari panel Suasana, tersimpan, berjalan tanpa galat saat badai', async ({
   page,
 }) => {
   const galat: string[] = [];
@@ -22,11 +22,11 @@ test('suara suasana: aktif dari pengaturan, tersimpan, berjalan tanpa galat saat
   await page.goto('/?debug=1&cuaca=badai&intensitas=lebat&fase=malam&seed=2');
   await tungguSiap(page);
 
-  await page.getByRole('button', { name: 'Pengaturan' }).click();
-  const dialog = page.getByRole('dialog', { name: 'PENGATURAN' });
-  const saklar = dialog.getByRole('switch', { name: 'Suara hujan & kota' });
+  const pemicu = page.getByRole('button', { name: 'Suasana', exact: true });
+  await pemicu.click();
+  const saklar = page.getByRole('switch', { name: 'Suara hujan & kota' });
   await expect(saklar).not.toBeChecked();
-  const volume = dialog.getByLabel('Volume suasana');
+  const volume = page.getByLabel('Volume suasana');
   await expect(volume).toBeDisabled();
   await saklar.check();
   await expect(volume).toBeEnabled();
@@ -40,10 +40,9 @@ test('suara suasana: aktif dari pengaturan, tersimpan, berjalan tanpa galat saat
 
   await page.reload();
   await tungguSiap(page);
-  await page.getByRole('button', { name: 'Pengaturan' }).click();
-  const lagi = page.getByRole('dialog', { name: 'PENGATURAN' });
-  await expect(lagi.getByRole('switch', { name: 'Suara hujan & kota' })).toBeChecked();
-  await expect(lagi.getByLabel('Volume suasana')).toHaveValue('30');
+  await pemicu.click();
+  await expect(page.getByRole('switch', { name: 'Suara hujan & kota' })).toBeChecked();
+  await expect(page.getByLabel('Volume suasana')).toHaveValue('30');
   await page.keyboard.press('Escape');
   await page.mouse.click(960, 900);
   await page.waitForTimeout(1500);

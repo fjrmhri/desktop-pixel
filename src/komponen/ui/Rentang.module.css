@@ -1,15 +1,15 @@
 .rentang {
   appearance: none;
+  width: 100%;
   min-width: 0;
-  height: 16px;
+  height: 18px;
   margin: 0;
   background: none;
   cursor: pointer;
 }
 
 .rentang::-webkit-slider-runnable-track {
-  height: 8px;
-  border: 2px solid var(--bingkai);
+  height: 6px;
   background: linear-gradient(
     90deg,
     var(--isi-rentang, var(--aksen)) var(--terisi),
@@ -18,8 +18,7 @@
 }
 
 .rentang::-moz-range-track {
-  height: 4px;
-  border: 2px solid var(--bingkai);
+  height: 6px;
   background: linear-gradient(
     90deg,
     var(--isi-rentang, var(--aksen)) var(--terisi),
@@ -29,23 +28,32 @@
 
 .rentang::-webkit-slider-thumb {
   appearance: none;
-  width: 10px;
-  height: 16px;
-  margin-top: -6px;
-  border: 2px solid var(--bingkai);
-  background: var(--masukan);
+  width: 12px;
+  height: 15px;
+  margin-top: -5px;
+  background: var(--tinta);
+  clip-path: polygon(
+    3px 0,
+    9px 0,
+    9px 3px,
+    12px 3px,
+    12px 12px,
+    9px 12px,
+    9px 15px,
+    3px 15px,
+    3px 12px,
+    0 12px,
+    0 3px,
+    3px 3px
+  );
 }
 
 .rentang::-moz-range-thumb {
-  width: 6px;
-  height: 12px;
-  border: 2px solid var(--bingkai);
+  width: 12px;
+  height: 15px;
+  border: 0;
   border-radius: 0;
-  background: var(--masukan);
-}
-
-.rentang:hover:not(:disabled)::-webkit-slider-thumb {
-  background: var(--fokus);
+  background: var(--tinta);
 }
 
 .rentang:disabled {

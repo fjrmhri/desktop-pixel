@@ -36,6 +36,8 @@ export interface KonfigLatar {
   bulan: [number, number];
   lentera: Lentera[];
   partikel: JenisPartikel;
+  /** Mulut cangkir atau teko yang mengepul. */
+  uap: [number, number][];
 }
 
 export const DAFTAR_LATAR: IdLatar[] = ['fuji', 'kyoto', 'amalfi', 'venesia', 'kamar'];
@@ -63,6 +65,11 @@ export const KONFIG_LATAR: Record<Exclude<IdLatar, 'kamar'>, KonfigLatar> = {
       { x: 384, y: 24, warna: '#FF8A4A' },
     ],
     partikel: 'kelopak',
+    uap: [
+      [72, 194],
+      [83, 199],
+      [45, 199],
+    ],
   },
   kyoto: {
     bukaan: BUKAAN,
@@ -77,6 +84,7 @@ export const KONFIG_LATAR: Record<Exclude<IdLatar, 'kamar'>, KonfigLatar> = {
       { x: 20, y: 198, warna: '#FFD79A', diam: true },
     ],
     partikel: 'daun',
+    uap: [],
   },
   amalfi: {
     bukaan: BUKAAN,
@@ -87,6 +95,7 @@ export const KONFIG_LATAR: Record<Exclude<IdLatar, 'kamar'>, KonfigLatar> = {
     bulan: [214, 40],
     lentera: [],
     partikel: 'camar',
+    uap: [],
   },
   venesia: {
     bukaan: BUKAAN,
@@ -100,6 +109,7 @@ export const KONFIG_LATAR: Record<Exclude<IdLatar, 'kamar'>, KonfigLatar> = {
       { x: 388, y: 30, warna: '#FFB98A' },
     ],
     partikel: 'camar',
+    uap: [[56, 211]],
   },
 };
 

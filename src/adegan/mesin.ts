@@ -263,6 +263,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
       );
       if (!pemandangan) gambarBerkas(ctx, k);
     });
+    aman('nyaman', () => pemandangan?.gambarNyaman(ctx, c));
     aman('debu', () => debu.gambar(ctx, c));
     const kilat = cuacaJendela.kilatGlobal();
     if (kilat > 0 && k.kategori === 'badai') {

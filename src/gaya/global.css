@@ -1,66 +1,119 @@
 :root {
-  --kertas: #f0e6cf;
-  --kertas-2: #e3d6b8;
-  --kertas-garis: #cdbf9e;
-  --tinta: #211937;
-  --tinta-lembut: #524455;
-  --bingkai: #110f17;
-  --bayangan: rgba(17, 15, 23, 0.45);
-  --masukan: #fffaf0;
-  --aksen: #2f6480;
-  --aktif: #211937;
-  --aktif-teks: #f0e6cf;
-  --utama: #c0483e;
-  --utama-teks: #fff6e4;
-  --bingkai-piksel:
-    0 -3px 0 var(--bingkai), 0 3px 0 var(--bingkai), -3px 0 0 var(--bingkai),
-    3px 0 0 var(--bingkai), 3px 9px 0 var(--bayangan), 9px 3px 0 var(--bayangan),
-    6px 6px 0 var(--bayangan);
-  --fokus: #f0cb87;
-  --teks-judul: #f0e6cf;
-  --judul-jam: #6a4c8c;
-  --judul-kalender: #3e6a8e;
-  --judul-tugas: #5e8c5a;
-  --judul-pomodoro: #c8564b;
-  --judul-jurnal: #835d40;
-  --judul-pengaturan: #395b70;
-  --judul-musik: #4c7887;
-  --catatan-kuning: #f2d16b;
-  --catatan-pink: #f4a6b7;
-  --catatan-hijau: #a8d5a2;
-  --catatan-biru: #9ec5e8;
-  --agenda-biru: #3e6a8e;
-  --agenda-merah: #c8564b;
-  --agenda-hijau: #5e8c5a;
-  --agenda-kuning: #d0a24e;
-  --merah-libur: #c8564b;
-  --jingga-cuti: #d9822b;
-  --font-judul: 'Silkscreen', monospace;
-  --font-isi: 'VT323', monospace;
+  --kertas: #fbeeda;
+  --kertas-2: #f2dcc0;
+  --kertas-garis: #e0c19c;
+  --masukan: #fff8ea;
+  --tinta: #4a2f2c;
+  --tinta-lembut: #86604f;
+  --bingkai: #6b4438;
+  --kilap: #fffaf0;
+  --bayangan: rgba(48, 24, 26, 0.3);
+  --aksen: #b4573a;
+  --aksen-teks: #fff6e4;
+  --fokus: #c98a2e;
+  --merah-libur: #bd4a3c;
+  --jingga-cuti: #a8661a;
+  --judul-jam: #8a6196;
+  --judul-kalender: #4d7a8c;
+  --judul-tugas: #67804a;
+  --judul-pomodoro: #b4573a;
+  --judul-jurnal: #94683f;
+  --judul-musik: #3f7f78;
+  --catatan-kuning: #f8dd94;
+  --catatan-pink: #f6bfb4;
+  --catatan-hijau: #c9d9a4;
+  --catatan-biru: #b9d3dc;
+  --agenda-biru: #4d7a8c;
+  --agenda-merah: #c2583f;
+  --agenda-hijau: #67804a;
+  --agenda-kuning: #d29a3c;
+  --font: 'Jersey 15', 'Trebuchet MS', sans-serif;
+
+  /* Sudut membulat bertangga: besar untuk panel, kecil untuk tombol dan kolom isian. */
+  --sudut: polygon(
+    0 12px,
+    3px 12px,
+    3px 6px,
+    6px 6px,
+    6px 3px,
+    12px 3px,
+    12px 0,
+    calc(100% - 12px) 0,
+    calc(100% - 12px) 3px,
+    calc(100% - 6px) 3px,
+    calc(100% - 6px) 6px,
+    calc(100% - 3px) 6px,
+    calc(100% - 3px) 12px,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 3px) calc(100% - 12px),
+    calc(100% - 3px) calc(100% - 6px),
+    calc(100% - 6px) calc(100% - 6px),
+    calc(100% - 6px) calc(100% - 3px),
+    calc(100% - 12px) calc(100% - 3px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    12px calc(100% - 3px),
+    6px calc(100% - 3px),
+    6px calc(100% - 6px),
+    3px calc(100% - 6px),
+    3px calc(100% - 12px),
+    0 calc(100% - 12px)
+  );
+  --sudut-kecil: polygon(
+    0 6px,
+    3px 6px,
+    3px 3px,
+    6px 3px,
+    6px 0,
+    calc(100% - 6px) 0,
+    calc(100% - 6px) 3px,
+    calc(100% - 3px) 3px,
+    calc(100% - 3px) 6px,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 6px) calc(100% - 3px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    6px calc(100% - 3px),
+    3px calc(100% - 3px),
+    3px calc(100% - 6px),
+    0 calc(100% - 6px)
+  );
 }
 
 [data-tema='gelap'] {
-  --kertas: #282140;
-  --kertas-2: #372e55;
-  --kertas-garis: #4d4270;
-  --tinta: #f4ead6;
-  --tinta-lembut: #bdb0cc;
-  --bingkai: #0c0912;
-  --masukan: #1a152b;
-  --aksen: #7cc4d4;
-  --aktif: #f0cb87;
-  --aktif-teks: #211937;
-  --utama: #d9604f;
-  --utama-teks: #1c0f16;
-  --merah-libur: #ff9486;
-  --jingga-cuti: #ffb45c;
+  --kertas: #3b2630;
+  --kertas-2: #4e333c;
+  --kertas-garis: #6e4a4e;
+  --masukan: #2e1c26;
+  --tinta: #fbe7cc;
+  --tinta-lembut: #d6ae98;
+  --bingkai: #23141c;
+  --kilap: #5b3d45;
+  --aksen: #efa75f;
+  --aksen-teks: #3a1f1c;
+  --fokus: #ffd68a;
+  --merah-libur: #ff9d86;
+  --jingga-cuti: #f7bd68;
+  --judul-jam: #c9a0d4;
+  --judul-kalender: #8fc0cf;
+  --judul-tugas: #a9c47e;
+  --judul-pomodoro: #f0906a;
+  --judul-jurnal: #dba873;
+  --judul-musik: #86c7ba;
 }
 
-/** Permukaan berwarna terang (catatan tempel) selalu memakai tinta gelap. */
+/** Catatan tempel berwarna terang di kedua tema. */
 [data-tema] [data-terang] {
-  --tinta: #211937;
-  --tinta-lembut: #524455;
-  --kertas-garis: rgba(33, 25, 55, 0.22);
+  --tinta: #4a2f2c;
+  --tinta-lembut: #7a5546;
+  --bingkai: #6b4438;
+  --kilap: rgba(255, 255, 255, 0.5);
+  --kertas-garis: rgba(74, 47, 44, 0.2);
+  --kertas-2: rgba(255, 255, 255, 0.4);
 }
 
 *,
@@ -76,12 +129,12 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #110f17;
-  color: #211937;
-  font-family: var(--font-isi);
+  background: #2a1a22;
+  color: #4a2f2c;
+  font-family: var(--font);
   font-size: 20px;
-  line-height: 1.1;
-  -webkit-font-smoothing: none;
+  line-height: 1.2;
+  font-synthesis: none;
 }
 
 button,
@@ -94,20 +147,25 @@ textarea {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--tinta-lembut) transparent;
+  scrollbar-color: var(--kertas-garis) transparent;
 }
 
 select {
   appearance: none;
+  width: 100%;
+  padding: 6px 30px 6px 12px;
+  border: 0;
+  background-color: var(--masukan);
   background-image:
-    linear-gradient(45deg, transparent 50%, var(--tinta) 50%),
-    linear-gradient(-45deg, transparent 50%, var(--tinta) 50%);
+    linear-gradient(45deg, transparent 50%, var(--tinta-lembut) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--tinta-lembut) 50%);
   background-position:
-    right 14px center,
-    right 8px center;
+    right 17px center,
+    right 11px center;
   background-size: 6px 6px;
   background-repeat: no-repeat;
-  padding-right: 26px !important;
+  clip-path: var(--sudut-kecil);
+  cursor: pointer;
 }
 
 option {
@@ -115,9 +173,37 @@ option {
   color: var(--tinta);
 }
 
+/** Lembar kertas bersudut piksel; dipakai panel, dok, dan pesan. */
+.kertas {
+  isolation: isolate;
+  color: var(--tinta);
+  filter: drop-shadow(0 6px 0 var(--bayangan));
+}
+
+.kertas::before,
+.kertas::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.kertas::before {
+  inset: 0;
+  background: var(--bingkai);
+  clip-path: var(--sudut);
+}
+
+.kertas::after {
+  inset: 3px;
+  background: linear-gradient(var(--kilap) 3px, var(--warna-kertas, var(--kertas)) 3px);
+  clip-path: var(--sudut);
+}
+
 @keyframes muncul {
   from {
     opacity: 0;
+    translate: 0 9px;
   }
 }
 
@@ -127,8 +213,8 @@ option {
 }
 
 :focus-visible {
-  outline: 2px dashed var(--fokus);
-  outline-offset: 2px;
+  outline: 3px solid var(--fokus);
+  outline-offset: -3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
