@@ -5,6 +5,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-bottom: var(--taskbar);
   background: rgba(42, 22, 26, 0.5);
 }
 
@@ -12,7 +13,7 @@
 .samping {
   align-items: stretch;
   justify-content: flex-end;
-  padding: 20px;
+  padding: 20px 20px calc(20px + var(--taskbar));
   background: none;
 }
 
@@ -20,7 +21,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 24px);
+  max-height: calc(100vh - 24px - var(--taskbar));
   animation: muncul 0.24s steps(5);
   outline: none;
 }
@@ -74,6 +75,6 @@
 
 @media (max-width: 600px) {
   .samping {
-    padding: 12px;
+    padding: 12px 12px calc(12px + var(--taskbar));
   }
 }

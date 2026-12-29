@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { DAFTAR_LATAR, NAMA_LATAR } from '@/adegan/latar/daftar';
+import { useViewport } from '@/kait/useViewport';
 import { PILIHAN_JEDA_LATAR } from '@/logika/gantiLatar';
+import type { JarakTaskbar, PosisiDok } from '@/logika/tataLetak';
 import Masukan from '@/komponen/ui/Masukan';
 import Modal from '@/komponen/ui/Modal';
 import Saklar from '@/komponen/ui/Saklar';
@@ -114,6 +116,20 @@ const PILIHAN_TEMA: { id: TemaPanel; label: string }[] = [
   { id: 'otomatis', label: 'Otomatis' },
   { id: 'terang', label: 'Terang' },
   { id: 'gelap', label: 'Gelap' },
+];
+
+const PILIHAN_DOK: { id: PosisiDok; label: string }[] = [
+  { id: 'kanan', label: 'Samping kanan' },
+  { id: 'atas', label: 'Atas' },
+  { id: 'bawah', label: 'Bawah' },
+];
+
+const PILIHAN_TASKBAR: { id: JarakTaskbar; label: string }[] = [
+  { id: 'otomatis', label: 'Otomatis' },
+  { id: '0', label: 'Tanpa jarak' },
+  { id: '48', label: '48 piksel' },
+  { id: '72', label: '72 piksel' },
+  { id: '96', label: '96 piksel' },
 ];
 
 function PilihLatar() {
@@ -268,6 +284,7 @@ function Data({
   onHapus: () => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const viewport = useViewport();
 
   async function saatPilihFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -280,7 +297,7 @@ function Data({
 
   function aturUlangTata() {
     const ids = useCatatan.getState().daftar.map((c) => c.id);
-    useTataLetak.getState().aturUlang(window.innerWidth, window.innerHeight, ids);
+    useTataLetak.getState().aturUlang(viewport, ids);
     useToast.getState().tampilkan('Tata letak diatur ulang.');
     onTutup();
   }
@@ -367,6 +384,20 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
               label="Kurangi animasi"
               nilai={p.kurangiAnimasi ?? sistemKurangi}
               onUbah={(v) => p.ubah({ kurangiAnimasi: v })}
+            />
+          </Bagian>
+          <Bagian judul="Dok">
+            <Pilih
+              label="Posisi dok"
+              nilai={p.posisiDok}
+              pilihan={PILIHAN_DOK}
+              onUbah={(v) => p.ubah({ posisiDok: v || 'kanan' })}
+            />
+            <Pilih
+              label="Jarak dari taskbar"
+              nilai={p.jarakTaskbar}
+              pilihan={PILIHAN_TASKBAR}
+              onUbah={(v) => p.ubah({ jarakTaskbar: v || 'otomatis' })}
             />
           </Bagian>
           <Bagian judul="Panggilan">

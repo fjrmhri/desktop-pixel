@@ -1,0 +1,124 @@
+.isi {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+}
+
+.streak {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.1;
+}
+
+.streak > strong {
+  font-size: 56px;
+  font-weight: normal;
+  line-height: 0.9;
+}
+
+.streak small {
+  display: block;
+  font-size: 18px;
+  color: var(--tinta-lembut);
+}
+
+.area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grafik {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kepala {
+  display: flex;
+  justify-content: space-between;
+  line-height: 1;
+}
+
+.kepala > span {
+  color: var(--tinta-lembut);
+}
+
+.kepala > strong {
+  font-weight: normal;
+}
+
+.batang {
+  position: relative;
+  flex: 1;
+  min-height: 54px;
+  display: flex;
+  padding-top: 18px;
+  border-bottom: 2px solid var(--kertas-garis);
+}
+
+.puncak {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 18px;
+  border-bottom: 2px dashed var(--kertas-garis);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--tinta-lembut);
+  pointer-events: none;
+}
+
+.kolom {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.kolom[data-terpilih='true'] {
+  background: var(--kertas-2);
+}
+
+.kolom > span {
+  width: calc(100% - 3px);
+  max-width: 24px;
+}
+
+.sumbu {
+  display: flex;
+  font-size: 16px;
+  line-height: 1;
+  min-height: 1em;
+  color: var(--tinta-lembut);
+}
+
+.sumbu > span {
+  flex: 1 1 0;
+  width: 0;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.sumbu > span:last-child:not(:nth-child(7)) {
+  justify-content: flex-end;
+}
+
+.sumbu > [data-terpilih='true'] {
+  color: var(--tinta);
+}
+
+.rinci {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--tinta-lembut);
+}
