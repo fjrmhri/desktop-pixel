@@ -117,3 +117,46 @@
 .rentang {
   accent-color: var(--judul-pengaturan);
 }
+
+.latar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.latar label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border: 2px solid var(--kertas-garis);
+  background: #fffaf0;
+  cursor: pointer;
+}
+
+.latar label:hover {
+  background: var(--kertas-2);
+}
+
+.latar label[data-aktif='1'] {
+  border-color: var(--bingkai);
+  box-shadow: inset 0 0 0 2px var(--judul-pengaturan);
+}
+
+.latar label:focus-within {
+  outline: 2px solid var(--judul-pengaturan);
+  outline-offset: 2px;
+}
+
+.latar input {
+  position: absolute;
+  opacity: 0;
+}
+
+.gambarLatar {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background-size: cover;
+  image-rendering: pixelated;
+}

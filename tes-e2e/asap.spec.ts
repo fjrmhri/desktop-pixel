@@ -6,7 +6,7 @@ const daftarAset = JSON.parse(readFileSync('public/aset/daftar-aset.json', 'utf8
 };
 
 test('asap: adegan, widget, dan dok tampil', async ({ page }) => {
-  await page.goto('/?debug=1&cuaca=cerah&fase=siang&seed=1&beku=1');
+  await page.goto('/?debug=1&cuaca=cerah&fase=siang&seed=1&beku=1&latar=kamar');
   await tungguSiap(page);
   await expect(page).toHaveTitle('Desktop Pixel');
   await expect(page.locator('[data-siap] canvas')).toBeVisible();

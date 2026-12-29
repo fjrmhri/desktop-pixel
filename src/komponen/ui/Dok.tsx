@@ -21,10 +21,11 @@ const JEDA_PUDAR_MS = 8000;
 interface Props {
   catatanPenuh: boolean;
   onCatatanBaru: () => void;
+  onGantiLatar: () => void;
   onPengaturan: () => void;
 }
 
-export default function Dok({ catatanPenuh, onCatatanBaru, onPengaturan }: Props) {
+export default function Dok({ catatanPenuh, onCatatanBaru, onGantiLatar, onPengaturan }: Props) {
   const widget = useTataLetak((s) => s.widget);
   const ubah = useTataLetak((s) => s.ubah);
   const depan = useTataLetak((s) => s.depan);
@@ -104,6 +105,15 @@ export default function Dok({ catatanPenuh, onCatatanBaru, onPengaturan }: Props
         <span className={gaya.tambah}>
           <Ikon nama="tambah" />
         </span>
+      </button>
+      <button
+        type="button"
+        className={gaya.tombol}
+        aria-label="Ganti latar"
+        title="Ganti latar"
+        onClick={onGantiLatar}
+      >
+        <Ikon nama="latar" skala={2} />
       </button>
       <button
         type="button"

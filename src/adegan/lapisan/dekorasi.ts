@@ -137,8 +137,8 @@ export function buatDekorasi(seed: number) {
       for (const [x, y] of neon) kotak(ctx, D.neon.x + x, D.neon.y + y, 1, 1, PALET.teal1);
     },
 
-    gambarAtas(ctx: Ctx, { k, t, gerak }: Konteks, musik: boolean) {
-      const nyala = lampuMejaMenyala(k);
+    gambarAtas(ctx: Ctx, { k, t, gerak }: Konteks, musik: boolean, diKamar: boolean) {
+      const nyala = diKamar && lampuMejaMenyala(k);
       if (nyala) {
         const [lx, ly] = D.lampuLantai.pusatCahaya;
         cincin(ctx, lx, ly, [6, 12, 20, 30], [0.16, 0.11, 0.07, 0.04], '#F0CB87');

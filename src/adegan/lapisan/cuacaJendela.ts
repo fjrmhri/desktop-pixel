@@ -2,6 +2,7 @@ import type { KeadaanAdegan } from '@/tipe';
 import { buatAcak, rentang } from '../acak';
 import { kotak, type Ctx } from '../gambar';
 import { MANIFEST } from '../manifest';
+import type { Kotak } from '../latar/daftar';
 import type { Konteks } from './konteks';
 
 const JUMLAH_HUJAN: Record<KeadaanAdegan['intensitas'], number> = {
@@ -17,6 +18,8 @@ const JUMLAH_TETES: Record<KeadaanAdegan['intensitas'], number> = {
 
 const adaHujan = (k: KeadaanAdegan) => k.kategori === 'hujan' || k.kategori === 'badai';
 
+const LUAS_JENDELA = MANIFEST.jendela.kaca.w * MANIFEST.jendela.kaca.h;
+
 interface Tetes {
   x: number;
   y: number;
@@ -27,11 +30,12 @@ interface Tetes {
   jejak: number;
 }
 
-export function buatCuacaJendela(seed: number, saatPetir?: () => void) {
-  const { kaca } = MANIFEST.jendela;
+export function buatCuacaJendela(seed: number, saatPetir?: () => void, area: Kotak | null = null) {
+  const kaca = area ?? MANIFEST.jendela.kaca;
+  const rapat = Math.max(1, Math.round((kaca.w * kaca.h) / LUAS_JENDELA));
   const acak = buatAcak(seed);
 
-  const hujan = Array.from({ length: 160 }, () => ({
+  const hujan = Array.from({ length: 160 * rapat }, () => ({
     x: rentang(acak, kaca.x - 24, kaca.x + kaca.w + 8),
     y: rentang(acak, kaca.y - 10, kaca.y + kaca.h),
     v: rentang(acak, 140, 200),
@@ -78,7 +82,7 @@ export function buatCuacaJendela(seed: number, saatPetir?: () => void) {
       if (!gerak) return;
       if (adaHujan(k)) {
         const miring = Math.tan((sudut(k) * Math.PI) / 180);
-        const n = JUMLAH_HUJAN[k.intensitas];
+        const n = JUMLAH_HUJAN[k.intensitas] * rapat;
         for (let i = 0; i < n; i++) {
           const h = hujan[i];
           h.y += h.v * dt;
@@ -154,7 +158,7 @@ export function buatCuacaJendela(seed: number, saatPetir?: () => void) {
       ctx.save();
       ctx.globalAlpha = 0.7;
       const warna = k.fase === 'malam' ? '#7E9EA9' : '#80A6AD';
-      const n = JUMLAH_HUJAN[k.intensitas];
+      const n = JUMLAH_HUJAN[k.intensitas] * rapat;
       for (let i = 0; i < n; i++) {
         const h = hujan[i];
         if (h.y < kaca.y || h.y > kaca.y + kaca.h - 3 || h.x < kaca.x || h.x > kaca.x + kaca.w)
