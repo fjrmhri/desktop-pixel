@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { latarSah } from '@/adegan/latar/daftar';
 import type { JedaLatar } from '@/logika/gantiLatar';
+import type { JarakTaskbar, PosisiDok } from '@/logika/tataLetak';
 import type { IdLatar } from '@/tipe';
 import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
@@ -34,6 +35,8 @@ export interface DataPengaturan {
   tema: TemaPanel;
   redupkanLatar: boolean;
   widgetTersembunyi: boolean;
+  posisiDok: PosisiDok;
+  jarakTaskbar: JarakTaskbar;
 }
 
 interface StorePengaturan extends DataPengaturan {
@@ -59,6 +62,8 @@ export const PENGATURAN_AWAL: DataPengaturan = {
   tema: 'otomatis',
   redupkanLatar: true,
   widgetTersembunyi: false,
+  posisiDok: 'kanan',
+  jarakTaskbar: 'otomatis',
 };
 
 export const usePengaturan = create<StorePengaturan>()(
