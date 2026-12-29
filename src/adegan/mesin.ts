@@ -220,7 +220,9 @@ export function buatMesin(o: OpsiMesin): Mesin {
       }
       ctxTopeng.clearRect(0, 0, stage.lebar, stage.tinggi);
       ctxTopeng.drawImage(dalam, 0, 0);
+      pemandangan.gambarTeduh(ctxDalam, c);
       terapkanTint(ctxDalam, k, topeng);
+      pemandangan.gambarTepi(ctxDalam, topeng, c);
     });
     aman('cahayaLantai', () => pemandangan?.gambarCahaya(ctxDalam, c));
   }

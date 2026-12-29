@@ -8,6 +8,7 @@ import KILAU from '../latar/kilau.json';
 import { buatAyunan, pisahTopeng } from './ayunan';
 import { buatCahayaLantai } from './cahayaLantai';
 import { buatLangitLuas } from './langitLuas';
+import { buatNaungan } from './naungan';
 import { buatNyaman } from './nyaman';
 import { buatPartikel } from './partikel';
 import { buatPenghuni } from './penghuni';
@@ -46,6 +47,9 @@ export interface Pemandangan {
   /** Cahaya lentera di lantai; digambar setelah tint. */
   gambarCahaya: (ctx: Ctx, c: Konteks) => void;
   gambarSinar: (ctx: Ctx, c: Konteks) => void;
+  /** Bayangan atap balkon; hasilnya harus dipotong ke siluet teras. */
+  gambarTeduh: (ctx: Ctx, c: Konteks) => void;
+  gambarTepi: (ctx: Ctx, siluet: HTMLCanvasElement, c: Konteks) => void;
   /** Lampu tali, lilin, uap, dan kunang-kunang; digambar paling akhir. */
   gambarNyaman: (ctx: Ctx, c: Konteks) => void;
   perbarui: (c: Konteks) => void;
@@ -59,11 +63,12 @@ export async function muatPemandangan(id: IdPemandangan, seed: number): Promise<
   );
   const langit = buatLangitLuas(konfig);
   const partikel = buatPartikel(konfig, seed);
-  const [air, penutup, daun] = pisahTopeng(topeng);
+  const [air, penutup, daun, lantai] = pisahTopeng(topeng);
   const ayunan = buatAyunan(konfig, air, daun);
   const penghuni = buatPenghuni(id, seed, penutup);
   const nyaman = buatNyaman(konfig, seed);
-  const cahayaLantai = buatCahayaLantai(konfig);
+  const cahayaLantai = buatCahayaLantai(konfig, lantai);
+  const naungan = buatNaungan(cahayaLantai.ambil);
   const acak = buatAcak(seed + 17);
   const kilau = (KILAU as unknown as Record<IdPemandangan, [number, number][]>)[id].map(
     ([x, y]) => ({ x, y, fase: rentang(acak, 0, 6.28), v: rentang(acak, 0.8, 2.2) }),
@@ -115,6 +120,12 @@ export async function muatPemandangan(id: IdPemandangan, seed: number): Promise<
     gambarSinar(ctx, c) {
       cahayaLantai.gambar(ctx, c.k);
     },
+    gambarTeduh(ctx, c) {
+      naungan.gambarTeduh(ctx, c.k);
+    },
+    gambarTepi(ctx, siluet, c) {
+      naungan.gambarTepi(ctx, siluet, c.k);
+    },
     gambarNyaman: nyaman.gambar,
     perbarui(c) {
       langit.perbarui(c);
@@ -132,6 +143,7 @@ export async function muatPemandangan(id: IdPemandangan, seed: number): Promise<
       penghuni.gambar(ctx, c);
       ayunan.gambarDaun(ctx, gambar, c);
       partikel.gambar(ctx, c);
+      naungan.gambarLuar(ctx, c.k);
     },
   };
 }

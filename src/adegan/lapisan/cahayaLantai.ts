@@ -3,10 +3,11 @@ import { buatKanvas, kotak, type Ctx } from '../gambar';
 import type { KonfigLatar } from '../latar/daftar';
 import { MANIFEST } from '../manifest';
 import type { Konteks } from './konteks';
-import { kedipLampu, pendar } from './pendar';
+import { BAYER, kedipLampu, pendar } from './pendar';
 
 const Y0 = 203;
-const PANJANG_BAYANG = 27;
+const PANJANG_BAYANG = 26;
+const PUDAR = 14;
 
 const SINAR = {
   pagi: ['#FFE2B4', 0.3],
@@ -14,16 +15,8 @@ const SINAR = {
   sore: ['#FFA45E', 0.42],
 } as const;
 
-/** Bayangan kaki meja, rak, dan kasur: lantai baru terlihat mulai baris ini. */
-function batasPerabot(x: number): number {
-  if (x >= 154 && x < 326) return 215;
-  if (x >= 335 && x < 379) return 206;
-  if (x >= 413 && x < 461) return 215;
-  return Y0;
-}
-
-/** Sinar matahari dari arah pemandangan beserta bayangan pagar dan meja di lantai teras. */
-export function buatCahayaLantai(konfig: KonfigLatar) {
+/** Sinar matahari dari arah pemandangan di tepi balkon beserta bayangan pagar; atap menahan sisanya. */
+export function buatCahayaLantai(konfig: KonfigLatar, lantai: HTMLCanvasElement) {
   const cache = new Map<string, HTMLCanvasElement>();
   const { lebar, tinggi } = MANIFEST.stage;
 
@@ -32,34 +25,40 @@ export function buatCahayaLantai(konfig: KonfigLatar) {
     const [mx] = konfig.matahari[fase];
     const { awal, jarak, lebar: tebal } = konfig.pagar;
     const [warna] = SINAR[fase];
-    for (let y = Y0; y < tinggi; y++) {
+    for (let y = Y0; y < Y0 + PANJANG_BAYANG; y++) {
       const f = y - Y0;
       const sebar = 1 + f * 0.011;
-      const pudar = f < 34 ? 1 : 1 - (f - 34) / 40;
+      const pudar = Math.min(1, (PANJANG_BAYANG - f) / PUDAR);
       for (let x = 0; x < lebar; x++) {
-        if (y < batasPerabot(x)) continue;
         const asal = mx + (x - mx) / sebar;
         if (asal > 154 && asal < 326) continue;
-        if (f < PANJANG_BAYANG) {
-          const sisa = (((asal - awal) % jarak) + jarak) % jarak;
-          if (sisa < tebal) continue;
-          if (f > PANJANG_BAYANG - 5) continue;
-        }
-        if (pudar < 1 && ((x + y) % 2 ? pudar < 0.66 : pudar < 0.33)) continue;
+        const sisa = (((asal - awal) % jarak) + jarak) % jarak;
+        if (sisa < tebal) continue;
+        if (pudar < (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16) continue;
         kotak(ctx, x, y, 1, 1, warna);
       }
     }
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(lantai, 0, 0);
     return kanvas;
   }
 
+  /** Lantai yang terkena sinar; null bila matahari tertutup atau malam. */
+  function ambil(k: KeadaanAdegan): HTMLCanvasElement | null {
+    if (k.fase === 'malam' || k.kategori !== 'cerah' || k.kabut) return null;
+    let gambar = cache.get(k.fase);
+    if (!gambar) {
+      gambar = lukis(k.fase);
+      cache.set(k.fase, gambar);
+    }
+    return gambar;
+  }
+
   return {
+    ambil,
     gambar(ctx: Ctx, k: KeadaanAdegan) {
-      if (k.fase === 'malam' || k.kategori !== 'cerah' || k.kabut) return;
-      let gambar = cache.get(k.fase);
-      if (!gambar) {
-        gambar = lukis(k.fase);
-        cache.set(k.fase, gambar);
-      }
+      const gambar = ambil(k);
+      if (!gambar || k.fase === 'malam') return;
       ctx.save();
       ctx.globalCompositeOperation = 'soft-light';
       ctx.globalAlpha = Math.min(1, SINAR[k.fase][1] * 2);

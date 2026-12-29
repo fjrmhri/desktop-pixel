@@ -18,6 +18,7 @@ export const lampuGantungMenyala = (k: KeadaanAdegan) =>
 
 export const lampuMejaMenyala = (k: KeadaanAdegan) =>
   k.redup ||
+  k.latar !== 'kamar' ||
   k.fase === 'sore' ||
   k.fase === 'malam' ||
   k.kategori === 'hujan' ||

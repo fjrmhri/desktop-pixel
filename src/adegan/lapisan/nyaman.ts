@@ -132,6 +132,11 @@ export function buatNyaman(konfig: KonfigLatar, seed: number) {
       const nyala = lampuMejaMenyala(k);
       const malam = k.fase === 'malam';
       ctx.drawImage(tepi, 0, 0);
+      if (k.fase !== 'malam' && k.kategori === 'cerah' && !k.kabut) {
+        const [x, y] = konfig.matahari[k.fase];
+        pendar(ctx, x, y, 34, '#FFE0A0', 0.6);
+        pendar(ctx, x, y, 15, '#FFF0C8', 0.6);
+      }
       if (nyala)
         for (const b of bohlam) {
           const y = yTali(b.x, t);

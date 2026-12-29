@@ -33,6 +33,7 @@ function papanKayu(k, x, y, w, h, nada = 2) {
 
 /** Meja dan sudut santai sesuai latar, serta laptop. Posisinya sama di semua latar. */
 export function perabot(k, meja, sudut) {
+  k.lantai = k.rgb.slice();
   k.isi(150, 211, 332, 219, (x, y) => {
     const i = y * LEBAR + x;
     if (!k.a[i] || (y > 215 && (x + y) % 2)) return null;

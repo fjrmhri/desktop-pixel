@@ -14,10 +14,16 @@ export function pisahTopeng(gambar: HTMLImageElement): HTMLCanvasElement[] {
   const [, sumber] = buatKanvas(lebar, tinggi);
   sumber.drawImage(gambar, 0, 0);
   const asal = sumber.getImageData(0, 0, lebar, tinggi).data;
-  return [0, 1, 2].map((saluran) => {
+  const lolos = [
+    (i: number) => asal[i] > 127,
+    (i: number) => asal[i + 1] > 127,
+    (i: number) => asal[i + 2] > 127,
+    (i: number) => asal[i] > 31 && asal[i] < 128,
+  ];
+  return lolos.map((uji) => {
     const [kanvas, ctx] = buatKanvas(lebar, tinggi);
     const data = ctx.createImageData(lebar, tinggi);
-    for (let i = 0; i < asal.length; i += 4) if (asal[i + saluran] > 127) data.data[i + 3] = 255;
+    for (let i = 0; i < asal.length; i += 4) if (uji(i)) data.data[i + 3] = 255;
     ctx.putImageData(data, 0, 0);
     return kanvas;
   });

@@ -49,14 +49,19 @@ function rgbaDepan(k) {
   return out;
 }
 
-/** Merah: air. Hijau: benda di depan penghuni bergerak. Biru: dedaunan yang ikut angin. */
-function topeng(k, { air }) {
+/** Merah: air (255) atau lantai teras yang tidak tertutup benda (64). Hijau: benda di depan penghuni bergerak. Biru: dedaunan yang ikut angin. */
+function topeng(k, { air }, kDepan) {
   const out = new Uint8ClampedArray(LEBAR * TINGGI * 4);
   for (let y = 0; y < TINGGI; y++)
     for (let x = 0; x < LEBAR; x++) {
       const i = y * LEBAR + x;
       const basah = air && y >= air.y0 && y < air.y1 && air.topeng(x, y);
-      out.set([basah ? 255 : 0, k.tanda[i] & 1 ? 255 : 0, k.tanda[i] & 2 ? 255 : 0, 255], i * 4);
+      const lantai =
+        y >= 203 && [0, 1, 2].every((c) => kDepan.rgb[i * 3 + c] === kDepan.lantai[i * 3 + c]);
+      out.set(
+        [lantai ? 64 : basah ? 255 : 0, k.tanda[i] & 1 ? 255 : 0, k.tanda[i] & 2 ? 255 : 0, 255],
+        i * 4,
+      );
     }
   return out;
 }
@@ -125,8 +130,8 @@ for (const id of pilihan.length ? pilihan : Object.keys(PEMBUAT)) {
   await gambar(gantung)
     .png(png)
     .toFile(path.join(KELUAR, `${id}-gantung.png`));
-  await gambar(topeng(kanvas, opsi))
-    .png({ palette: true, colours: 8, dither: 0, effort: 10 })
+  await gambar(topeng(kanvas, opsi, kDepan))
+    .png({ palette: true, colours: 16, dither: 0, effort: 10 })
     .toFile(path.join(KELUAR, `${id}-topeng.png`));
   const teras = tumpuk(depan, gantung);
   for (const fase of NAMA_FASE) {

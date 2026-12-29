@@ -60,12 +60,20 @@ const REDUP: Partial<Record<FaseWaktu, string>> = {
   sore: '#B4A0AC',
 };
 
+/** Teras sudah teduh oleh atap balkon, jadi peredupannya lebih ringan. */
+const REDUP_TERAS: typeof REDUP = {
+  pagi: '#BEB2C4',
+  siang: '#B2A8C2',
+  sore: '#D0C2CC',
+};
+
 /** Digambar sebelum cahaya lampu agar lampu tetap menyala terang. */
 export function terapkanRedup(ctx: Ctx, k: KeadaanAdegan) {
-  const warna = REDUP[k.fase];
+  const warna = (k.latar === 'kamar' ? REDUP : REDUP_TERAS)[k.fase];
   if (!k.redup || !warna) return;
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = k.latar === 'kamar' || k.kategori === 'cerah' ? 1 : 0.5;
   kotak(ctx, 0, 0, MANIFEST.stage.lebar, MANIFEST.stage.tinggi, warna);
   ctx.restore();
 }
