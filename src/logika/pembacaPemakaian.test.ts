@@ -43,7 +43,7 @@ function claude(id: string, keluar: number, tambahan = {}) {
     message: {
       id,
       model: 'claude-opus-5-6',
-      content: [{ type: 'text', text: 'RAHASIA' }],
+      content: [{ type: 'text', text: 'RAHASIA\u2028' }],
       usage: {
         input_tokens: 10,
         output_tokens: keluar,
