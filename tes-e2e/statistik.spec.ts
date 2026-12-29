@@ -68,7 +68,7 @@ test('statistik: data versi lama tetap utuh dan ikut cadangan', async ({ page })
   await page.goto('/');
   await tungguSiap(page);
   const tugas = page.locator('[data-widget="tugas"]');
-  expect(Math.round((await tugas.boundingBox())!.x)).toBe(Math.round(0.4 * 1920));
+  expect(Math.round((await tugas.boundingBox())!.x)).toBe(Math.round(0.4 * (1920 - 104)));
   const panel = page.locator(PANEL);
   await expect(panel).toHaveCount(0);
   await bukaPanel(page, 'Statistik');
