@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { DAFTAR_LATAR, NAMA_LATAR } from '@/adegan/latar/daftar';
+import type { PosisiDok } from '@/logika/tataLetak';
 import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { usePratinjau, type PratinjauCuaca } from '@/penyimpanan/pratinjau';
 import type { FaseWaktu } from '@/tipe';
@@ -11,6 +12,7 @@ import Tombol from './Tombol';
 import gaya from './PanelSuasana.module.css';
 
 interface Props {
+  dok: PosisiDok;
   onBerikutnya: () => void;
   onTutup: () => void;
 }
@@ -64,7 +66,7 @@ function Pilihan<T extends string>({
 }
 
 /** Panel di atas dok untuk meracik suasana: tempat, waktu, cuaca, dan suara. */
-export default function PanelSuasana({ onBerikutnya, onTutup }: Props) {
+export default function PanelSuasana({ dok, onBerikutnya, onTutup }: Props) {
   const { latar, suasana, volumeSuasana, ubah } = usePengaturan();
   const { fase, cuaca, setFase, setCuaca } = usePratinjau();
   const panel = useRef<HTMLDivElement>(null);
@@ -89,7 +91,7 @@ export default function PanelSuasana({ onBerikutnya, onTutup }: Props) {
   }, [onTutup]);
 
   return (
-    <div ref={panel} className={`${gaya.panel} kertas`}>
+    <div ref={panel} className={`${gaya.panel} kertas`} data-dok={dok}>
       <div className={gaya.kepala}>
         <h2>Suasana</h2>
         <Tombol onClick={onBerikutnya}>Latar berikutnya</Tombol>
