@@ -1,7 +1,7 @@
 import { CUACA_TIDAK_DIKETAHUI, labelPratinjau, type InfoCuaca } from '@/data/labelCuaca';
 import type { DataCuaca } from '@/layanan/openMeteo';
 import type { PratinjauCuaca } from '@/penyimpanan/pratinjau';
-import type { FaseWaktu, KeadaanAdegan, Pose } from '@/tipe';
+import type { FaseWaktu, IdLatar, KeadaanAdegan, Pose } from '@/tipe';
 import type { ParamDebug } from './debug';
 import { petakanKodeCuaca } from './cuaca';
 import { hitungFaseWaktu } from './waktu';
@@ -12,6 +12,7 @@ export interface MasukanKeadaan {
   pratinjauCuaca: PratinjauCuaca | null;
   debug: ParamDebug;
   sekarang: number;
+  latar: IdLatar;
   pose: Pose;
   kurangiSistem: boolean;
   kurangiPengaturan: boolean | null;
@@ -74,6 +75,7 @@ export function gabungkanKeadaan(m: MasukanKeadaan): KeadaanAdegan {
     intensitas: cuaca.intensitas,
     kabut: cuaca.kabut,
     anginKmh: paksa ? 0 : (m.data?.anginKmh ?? 0),
+    latar: m.debug.ekspor === 'ruangan' ? 'kamar' : (m.debug.latar ?? m.latar),
     pose: m.debug.pose ?? m.pose,
     kurangiAnimasi: m.kurangiPengaturan ?? m.kurangiSistem,
     beku: m.debug.beku,

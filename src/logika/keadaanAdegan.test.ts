@@ -24,6 +24,7 @@ const dasar: MasukanKeadaan = {
   pratinjauCuaca: null,
   debug: bacaDebug(''),
   sekarang,
+  latar: 'fuji',
   pose: 'kerja',
   kurangiSistem: false,
   kurangiPengaturan: null,
@@ -31,6 +32,14 @@ const dasar: MasukanKeadaan = {
 };
 
 describe('gabungkanKeadaan', () => {
+  it('latar dari pengaturan, dikalahkan debug, dan ekspor ruangan memakai kamar', () => {
+    expect(gabungkanKeadaan(dasar).latar).toBe('fuji');
+    const debug = bacaDebug('?debug=1&latar=venesia');
+    expect(gabungkanKeadaan({ ...dasar, debug }).latar).toBe('venesia');
+    const ekspor = bacaDebug('?debug=1&latar=venesia&ekspor=ruangan');
+    expect(gabungkanKeadaan({ ...dasar, debug: ekspor }).latar).toBe('kamar');
+  });
+
   it('tanpa data: berawan sedang, fase dari jam perangkat', () => {
     const k = gabungkanKeadaan(dasar);
     expect(k).toMatchObject({

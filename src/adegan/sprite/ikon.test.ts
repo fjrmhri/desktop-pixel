@@ -34,6 +34,7 @@ describe('set ikon 16x16', () => {
       'berikut',
       'acak',
       'volume',
+      'latar',
     ];
     for (const n of wajib) expect(IKON[n], n).toBeDefined();
   });

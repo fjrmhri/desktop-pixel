@@ -1,4 +1,5 @@
 import type { KeadaanAdegan } from '@/tipe';
+import { NAMA_LATAR } from './latar/daftar';
 
 export const KEADAAN_AWAL: KeadaanAdegan = {
   fase: 'malam',
@@ -6,6 +7,7 @@ export const KEADAAN_AWAL: KeadaanAdegan = {
   intensitas: 'sedang',
   kabut: false,
   anginKmh: 0,
+  latar: 'fuji',
   pose: 'kerja',
   kurangiAnimasi: false,
   beku: false,
@@ -28,7 +30,7 @@ export function cuacaSingkat(k: Pick<KeadaanAdegan, 'kategori' | 'intensitas' | 
 
 export function labelAria(k: KeadaanAdegan): string {
   const aktivitas = k.pose === 'kerja' ? 'bekerja' : 'beristirahat';
-  return `Kamar pixel art, ${k.fase}, ${cuacaSingkat(k)}; karakter sedang ${aktivitas}`;
+  return `Adegan pixel art ${NAMA_LATAR[k.latar]}, ${k.fase}, ${cuacaSingkat(k)}; karakter sedang ${aktivitas}`;
 }
 
 export function kategoriData(k: Pick<KeadaanAdegan, 'kategori' | 'kabut'>): string {

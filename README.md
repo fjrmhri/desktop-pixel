@@ -1,12 +1,13 @@
 # Desktop Pixel
 
-Wallpaper desktop pixel art interaktif. Sebuah kamar bergaya pixel art dengan karakter yang bekerja di depan laptop, jendela besar yang menampilkan **cuaca dan fase waktu nyata** lokasimu, widget produktivitas yang bisa digeser, dan kucing peliharaan bernama Oyen.
+Wallpaper desktop pixel art interaktif. Karakter bekerja di depan laptop dengan **latar yang bisa diganti** (Gunung Fuji, Gang Kyoto, Pesisir Amalfi, Kanal Venesia, atau kamar kota), pemandangan yang mengikuti **cuaca dan fase waktu nyata** lokasimu, widget produktivitas yang bisa digeser, dan kucing peliharaan bernama Oyen.
 
 ![Tangkapan layar Desktop Pixel](dokumentasi/tangkapan-layar.png)
 
 ## Fitur
 
-- **Adegan pixel art** di satu kanvas 480×270 yang diskalakan penuh layar: dinding bata, meja, laptop, rak buku, lampu bercincin cahaya, karpet, jendela ke jalan kota, lampu tali, neon kucing, lampu lantai, tanaman, rak dinding, bingkai foto, lemari dengan radio, dan kasur kucing. Kota di luar jendela punya antena, tandon air, papan neon, dan lima jenis pejalan kaki dengan payung warna-warni saat hujan.
+- **Lima latar** dengan posisi meja, kursi, dan karakter yang sama. Ganti lewat tombol **Ganti latar** di dok, pilih langsung di Pengaturan → Latar, atau aktifkan ganti otomatis (15 menit, 1 jam, atau 1 hari). Setiap latar punya versi pagi, siang, sore, dan malam, serta kelopak sakura, daun mapel, atau camar yang bergerak.
+- **Adegan pixel art** di satu kanvas 480×270 yang diskalakan penuh layar. Latar kamar kota berisi dinding bata, meja, laptop, rak buku, lampu bercincin cahaya, karpet, jendela ke jalan kota, lampu tali, neon kucing, lampu lantai, tanaman, rak dinding, bingkai foto, lemari dengan radio, dan kasur kucing. Kota di luar jendela punya antena, tandon air, papan neon, dan lima jenis pejalan kaki dengan payung warna-warni saat hujan.
 - **Cuaca dan waktu nyata** dari [Open-Meteo](https://open-meteo.com/): cerah, berawan, hujan (ringan/sedang/lebat), badai petir, dan kabut. Fase pagi, siang, sore, dan malam mengikuti matahari terbit/terbenam lokasimu. Pejalan kaki lewat di jalan (berpayung saat hujan), hujan dan tetes di kaca, kilat, awan, bintang, dan bulan.
 - **Karakter berganti pose**: mengetik saat fokus Pomodoro, merokok dan bersandar saat istirahat. Klik karakter untuk mengganti pose secara manual.
 - **Widget**: Jam (dengan sapaan dan cuaca), Kalender (libur nasional dan cuti bersama 2026–2027, agenda per tanggal), Tugas, Catatan tempel (sampai 12), Pomodoro (dengan tugas fokus dan mode uji 10 detik), Jurnal harian dengan suasana hati, dan Musik. Semua widget bisa digeser dan diubah ukurannya dalam batas tertentu; isi Jam, Pomodoro, dan Kalender ikut membesar.
@@ -37,6 +38,7 @@ Buka `http://localhost:3000`.
 | `npx playwright test tes-e2e/tangkapan.spec.ts` | membuat tangkapan layar adegan dan layout di `tes-e2e/hasil/`                                       |
 | `npm run aset:ruangan`                          | mengolah gambar ruangan opsional (lihat di bawah)                                                   |
 | `npm run aset:musik`                            | membuat ulang daftar musik dari `public/musik/` (otomatis saat `dev`/`build`)                       |
+| `npm run aset:latar`                            | menggambar ulang PNG latar di `public/aset/latar/` dari kode di `skrip/latar/`                      |
 | `npm run aset:sprite`                           | mengubah gambar pose karakter dan kucing menjadi grid sprite (lihat di bawah)                       |
 | `npm run aset:sampul`                           | mengubah gambar enam sampul musik menjadi PNG 64×64 di `public/aset/sampul/`                        |
 | `npm run aset:ekspor`                           | mengekspor ruangan, pose sprite, dan palet sebagai bahan peningkatan gambar ke `aset-sumber/bahan/` |
@@ -57,6 +59,7 @@ Tambahkan `?debug=1` lalu parameter berikut:
 | `fase`       | `pagi`, `siang`, `sore`, `malam`              |
 | `cuaca`      | `cerah`, `berawan`, `hujan`, `badai`, `kabut` |
 | `intensitas` | `ringan`, `sedang`, `lebat`                   |
+| `latar`      | `fuji`, `kyoto`, `amalfi`, `venesia`, `kamar` |
 | `pose`       | `kerja`, `istirahat`                          |
 | `widget`     | `0` menyembunyikan semua widget dan dok       |
 | `seed`       | bilangan bulat untuk PRNG                     |
@@ -80,6 +83,10 @@ Buka aplikasi di browser, lalu tekan tombol layar penuh di dok (atau F11). Aplik
 - Bunyi selesai Pomodoro dibaca dari `public/suara/selesai.mp3`. Bila berkas tidak ada, aplikasi memakai nada chiptune bawaan.
 - Tanpa berkas musik, widget Musik menampilkan "Musik belum tersedia" dan aplikasi tetap berjalan normal.
 - Pastikan lisensi setiap lagu dan bunyi mengizinkan distribusi ulang sebelum mengunggahnya ke repo publik.
+
+## Mengubah atau menambah latar
+
+Pemandangan digambar oleh kode di `skrip/latar/` (satu berkas per latar, `depan.mjs` untuk meja dan perabot yang sama di semua latar). Jalankan `npm run aset:latar`, atau `npm run aset:latar -- kyoto` untuk satu latar, lalu periksa hasilnya di `public/aset/latar/`. Nama, posisi matahari, bulan, dan lentera ada di `src/adegan/latar/daftar.ts`.
 
 ## Mengganti gambar ruangan (opsional)
 

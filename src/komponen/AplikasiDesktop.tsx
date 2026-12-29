@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import KanvasAdegan from '@/adegan/KanvasAdegan';
 import { useDebug } from '@/kait/useDebug';
+import { useGantiLatar } from '@/kait/useGantiLatar';
 import { useKeadaanAdegan } from '@/kait/useKeadaanAdegan';
 import { usePomodoroLatar } from '@/kait/usePomodoroLatar';
 import { KonteksViewport, useViewportState } from '@/kait/useViewport';
@@ -37,6 +38,7 @@ export default function AplikasiDesktop() {
   const debug = useDebug();
   const keadaan = useKeadaanAdegan();
   usePomodoroLatar();
+  const gantiLatar = useGantiLatar(!keadaan.beku);
   const suasanaAktif = usePengaturan((s) => s.suasana);
   const volumeSuasana = usePengaturan((s) => s.volumeSuasana);
 
@@ -150,6 +152,7 @@ export default function AplikasiDesktop() {
           <Dok
             catatanPenuh={daftarCatatan.length >= MAKS_CATATAN}
             onCatatanBaru={catatanBaru}
+            onGantiLatar={gantiLatar}
             onPengaturan={() => setPengaturanTerbuka(true)}
           />
         )}

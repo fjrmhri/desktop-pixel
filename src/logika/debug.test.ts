@@ -11,13 +11,14 @@ describe('bacaDebug', () => {
 
   it('membaca semua parameter', () => {
     const d = bacaDebug(
-      '?debug=1&fase=malam&cuaca=hujan&intensitas=lebat&pose=istirahat&widget=0&seed=3&beku=1',
+      '?debug=1&fase=malam&cuaca=hujan&intensitas=lebat&pose=istirahat&widget=0&seed=3&beku=1&latar=kyoto',
     );
     expect(d).toEqual({
       aktif: true,
       fase: 'malam',
       cuaca: 'hujan',
       intensitas: 'lebat',
+      latar: 'kyoto',
       pose: 'istirahat',
       sembunyikanWidget: true,
       seed: 3,
@@ -27,7 +28,8 @@ describe('bacaDebug', () => {
   });
 
   it('nilai tidak valid diabaikan dan intensitas default sedang', () => {
-    const d = bacaDebug('?debug=1&fase=subuh&cuaca=salju&seed=abc&pose=tidur');
+    const d = bacaDebug('?debug=1&fase=subuh&cuaca=salju&seed=abc&pose=tidur&latar=paris');
+    expect(d.latar).toBeNull();
     expect(d.fase).toBeNull();
     expect(d.cuaca).toBeNull();
     expect(d.seed).toBeNull();
