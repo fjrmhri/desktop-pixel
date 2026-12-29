@@ -71,3 +71,18 @@ export async function klikStage(page: Page, x: number, y: number) {
   const skala = Number(await page.locator('[data-siap]').getAttribute('data-skala'));
   await page.mouse.click(kotak.x + x * skala, kotak.y + y * skala);
 }
+
+/** Membuka panel dari dok bila belum tampil. */
+export async function bukaPanel(page: Page, nama: string) {
+  const tombol = page
+    .getByRole('navigation', { name: 'Dok' })
+    .getByRole('button', { name: nama, exact: true });
+  if ((await tombol.getAttribute('aria-pressed')) !== 'true') await tombol.click();
+}
+
+export async function bukaPengaturan(page: Page, halaman?: string) {
+  await page.getByRole('button', { name: 'Pengaturan' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Pengaturan' });
+  if (halaman) await dialog.getByRole('tab', { name: halaman }).click();
+  return dialog;
+}

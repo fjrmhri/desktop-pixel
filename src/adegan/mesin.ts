@@ -19,7 +19,13 @@ import { buatLangit } from './lapisan/langit';
 import { muatPemandangan, type Pemandangan } from './lapisan/pemandangan';
 import { buatPejalanKaki } from './lapisan/pejalanKaki';
 import { buatPerabot } from './lapisan/perabot';
-import { buatDebu, gambarBerkas, gambarGlow, terapkanTint } from './lapisan/pencahayaan';
+import {
+  buatDebu,
+  gambarBerkas,
+  gambarGlow,
+  terapkanRedup,
+  terapkanTint,
+} from './lapisan/pencahayaan';
 import { buatRuangan } from './lapisan/ruangan';
 import type { Konteks } from './lapisan/konteks';
 import { muatDaftarAset } from '@/layanan/daftarAset';
@@ -118,7 +124,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
   }
 
   function kunci(k: KeadaanAdegan) {
-    return `${k.fase}|${k.kategori}|${k.kabut}|${k.intensitas}`;
+    return `${k.fase}|${k.kategori}|${k.kabut}|${k.intensitas}|${k.redup}`;
   }
 
   function konteks(k: KeadaanAdegan, dt: number): Konteks {
@@ -189,8 +195,10 @@ export function buatMesin(o: OpsiMesin): Mesin {
   function gambarDalam(c: Konteks) {
     const k = c.k;
     ctxDalam.clearRect(0, 0, stage.lebar, stage.tinggi);
-    if (pemandangan) ctxDalam.drawImage(pemandangan.depan, 0, 0);
-    else {
+    if (pemandangan) {
+      const p = pemandangan;
+      aman('teras', () => p.gambarTeras(ctxDalam, c));
+    } else {
       if (ruangan) ctxDalam.drawImage(ruangan, 0, 0);
       aman('jendela', () => {
         gambarBingkaiJendela(ctxDalam);
@@ -199,6 +207,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
         gambarLampuGantung(ctxDalam);
       });
     }
+    aman('sinar', () => pemandangan?.gambarSinar(ctxDalam, c));
     aman('perabot', () => perabot.gambar(ctxDalam, c, hover === 'buku', !pemandangan));
     const kucingDiMeja = kucing.lantai === 'meja' && kucing.state !== 'lompat';
     if (kucingDiMeja) aman('kucing', () => lapKucing.gambar(ctxDalam, kucing, c.gerak, c.t));
@@ -211,8 +220,11 @@ export function buatMesin(o: OpsiMesin): Mesin {
       }
       ctxTopeng.clearRect(0, 0, stage.lebar, stage.tinggi);
       ctxTopeng.drawImage(dalam, 0, 0);
+      pemandangan.gambarTeduh(ctxDalam, c);
       terapkanTint(ctxDalam, k, topeng);
+      pemandangan.gambarTepi(ctxDalam, topeng, c);
     });
+    aman('cahayaLantai', () => pemandangan?.gambarCahaya(ctxDalam, c));
   }
 
   function gambarEksporRuangan() {
@@ -245,13 +257,22 @@ export function buatMesin(o: OpsiMesin): Mesin {
     ctx.clearRect(0, 0, stage.lebar, stage.tinggi);
     ctx.drawImage(luar, 0, 0);
     ctx.drawImage(dalam, 0, 0);
+    aman('redup', () => terapkanRedup(ctx, k));
     aman('asap', () => karakter.gambarAsap(ctx, c));
     aman('dekorasi', () => dekorasi.gambarAtas(ctx, c, o.ambilMusik(), !pemandangan));
     aman('glow', () => {
       const bara = karakter.anchorBara(k.pose, c.t, c.gerak);
-      gambarGlow(ctx, k, bara, karakter.hisap(k.pose, c.t, c.gerak), pemandangan?.konfig.lentera);
+      gambarGlow(
+        ctx,
+        k,
+        bara,
+        karakter.hisap(k.pose, c.t, c.gerak),
+        pemandangan?.konfig.lentera,
+        c.t,
+      );
       if (!pemandangan) gambarBerkas(ctx, k);
     });
+    aman('nyaman', () => pemandangan?.gambarNyaman(ctx, c));
     aman('debu', () => debu.gambar(ctx, c));
     const kilat = cuacaJendela.kilatGlobal();
     if (kilat > 0 && k.kategori === 'badai') {

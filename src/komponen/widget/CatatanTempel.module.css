@@ -4,29 +4,18 @@
   height: 100%;
   resize: none;
   border: 0;
-  outline: none;
-  background-color: transparent;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 23px,
-    var(--kertas-garis) 23px,
-    var(--kertas-garis) 24px
-  );
-  background-attachment: local;
-  font-family: var(--font-isi);
-  font-size: 20px;
-  line-height: 24px;
-  color: var(--tinta);
   padding: 0;
+  outline: none;
+  background: none;
+  line-height: 24px;
 }
 
 .warna {
-  width: 14px;
-  height: 14px;
-  margin-right: 4px;
-  border: 2px solid var(--bingkai);
-  background: var(--kertas);
+  width: 28px;
+  height: 28px;
+  border: 0;
   padding: 0;
+  background: conic-gradient(#f8dd94 25%, #f6bfb4 0 50%, #c9d9a4 0 75%, #b9d3dc 0) center / 15px
+    15px no-repeat;
   cursor: pointer;
 }

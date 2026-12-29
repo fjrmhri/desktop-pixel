@@ -69,11 +69,11 @@ export function buatKarakter(seed: number) {
           timerTipis = 0.25;
           tambah(ujung[0], ujung[1] - 1, rentang(acak, 2, 3));
         }
-        if (idx === 3 && indeksLalu !== 3) {
-          const kepala = posisiAnchor('istirahat', idx, 'kepala');
+        if (idx !== indeksLalu) {
+          const kepala = posisiAnchor('istirahat', idx, 'embus');
           if (kepala)
             for (let i = 0; i < 6; i++)
-              tambah(kepala[0] + rentang(acak, -3, 3), kepala[1] - i, rentang(acak, 2, 3));
+              tambah(kepala[0] + rentang(acak, 4, 12), kepala[1] - i, rentang(acak, 2, 3));
         }
       }
       indeksLalu = idx;
@@ -134,7 +134,7 @@ export function buatKarakter(seed: number) {
     hisap(pose: Pose, t: number, gerak: boolean): boolean {
       if (pose !== 'istirahat') return false;
       const idx = indeks(pose, t, gerak);
-      return idx === 1 || idx === 2;
+      return posisiAnchor(pose, idx, 'hisap') !== null;
     },
   };
 }

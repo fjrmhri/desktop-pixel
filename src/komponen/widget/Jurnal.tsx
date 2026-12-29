@@ -119,21 +119,26 @@ export default function Jurnal() {
   const [terpilih, setTerpilih] = useState(hariIni);
   const [lihatRiwayat, setLihatRiwayat] = useState(false);
 
-  const judul = nama.trim() ? `JURNAL ${nama.trim().toUpperCase()}` : 'JURNAL';
+  const judul = nama.trim() ? `Jurnal ${nama.trim()}` : 'Jurnal';
   const daftar = riwayat(entri);
 
   return (
     <BingkaiWidget
       id="jurnal"
-      judul="JURNAL"
+      judul={judul}
       warnaJudul="var(--judul-jurnal)"
       {...ukuranProps('jurnal')}
+      aksiTambahan={
+        <Tombol
+          className={gaya.tombolRiwayat}
+          onClick={() => setLihatRiwayat(!lihatRiwayat)}
+          aria-pressed={lihatRiwayat}
+        >
+          Riwayat
+        </Tombol>
+      }
     >
       <div className={gaya.isi}>
-        <div className={gaya.kepala}>
-          <strong>{judul}</strong>
-          <span className={gaya.tanggal}>{formatTanggalPanjang(uraiTanggal(terpilih))}</span>
-        </div>
         <div className={gaya.navigasi}>
           <Tombol
             varian="ikon"
@@ -142,6 +147,14 @@ export default function Jurnal() {
           >
             <Ikon nama="kiri" />
           </Tombol>
+          <button
+            type="button"
+            className={gaya.tanggal}
+            title="Kembali ke hari ini"
+            onClick={() => setTerpilih(hariIni)}
+          >
+            {formatTanggalPanjang(uraiTanggal(terpilih))}
+          </button>
           <Tombol
             varian="ikon"
             aria-label="Hari berikutnya"
@@ -149,10 +162,6 @@ export default function Jurnal() {
             onClick={() => setTerpilih(tambahHari(terpilih, 1))}
           >
             <Ikon nama="kanan" />
-          </Tombol>
-          <Tombol onClick={() => setTerpilih(hariIni)}>Hari ini</Tombol>
-          <Tombol onClick={() => setLihatRiwayat(!lihatRiwayat)} aria-pressed={lihatRiwayat}>
-            Riwayat
           </Tombol>
         </div>
 

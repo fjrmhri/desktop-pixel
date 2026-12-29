@@ -6,7 +6,6 @@ test('jurnal: klik buku di adegan membuka jurnal, teks tersimpan setelah reload'
   await page.goto('/?debug=1&seed=1');
   await tungguSiap(page);
   const jurnal = page.locator('[data-widget="jurnal"]');
-  await page.getByRole('button', { name: 'Jurnal', exact: true }).click();
   await expect(jurnal).toHaveCount(0);
 
   await klikStage(page, 296, 164);

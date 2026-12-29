@@ -3,6 +3,7 @@ import { buatAcak, bulat, rentang, type Acak } from '../acak';
 import { buatKanvas, cakram, campur, gelapkan, hexKeRgb, kotak, type Ctx } from '../gambar';
 import type { KonfigLatar } from '../latar/daftar';
 import type { Konteks } from './konteks';
+import { pendar } from './pendar';
 import { WARNA_LANGIT } from './langit';
 
 type Empat = [string, string, string, string];
@@ -143,6 +144,21 @@ export function buatLangitLuas(konfig: KonfigLatar) {
     return kanvas;
   }
 
+  /** Bintang jatuh singkat kira-kira tiap 11 detik. */
+  function gambarMeteor(ctx: Ctx, t: number) {
+    const ke = Math.floor(t / 11);
+    const f = ((t % 11) - 8) / 0.8;
+    if (ke === 0 || f < 0 || f > 1) return;
+    const x0 = bukaan.w * (0.2 + 0.6 * ((ke * 0.618) % 1));
+    const y0 = 16 + 26 * ((ke * 0.381) % 1);
+    ctx.save();
+    for (let i = 0; i < 16; i++) {
+      ctx.globalAlpha = (1 - i / 16) * Math.sin(f * Math.PI);
+      kotak(ctx, x0 - f * 70 + i * 1.6, y0 + f * 30 - i * 0.7, i < 3 ? 2 : 1, 1, '#FFFFFF');
+    }
+    ctx.restore();
+  }
+
   return {
     perbarui({ dt, gerak }: Konteks) {
       if (!gerak) return;
@@ -162,16 +178,8 @@ export function buatLangitLuas(konfig: KonfigLatar) {
         if (k.kategori !== 'cerah') return;
         const [x, y] = konfig.matahari[k.fase];
         const warna = k.fase === 'siang' ? '#FFF6CF' : k.fase === 'pagi' ? '#FFF0C2' : '#FFE08A';
-        ctx.save();
-        for (const [r, a] of [
-          [34, 0.1],
-          [25, 0.14],
-          [17, 0.24],
-        ]) {
-          ctx.globalAlpha = a;
-          cakram(ctx, x, y, r, warna);
-        }
-        ctx.restore();
+        pendar(ctx, x, y, 62, warna, 0.55);
+        pendar(ctx, x, y, 26, warna, 0.6);
         cakram(ctx, x, y, k.fase === 'siang' ? 9 : 12, warna);
         return;
       }
@@ -189,14 +197,9 @@ export function buatLangitLuas(konfig: KonfigLatar) {
         }
       }
       const [x, y] = konfig.bulan;
-      for (const [r, a] of [
-        [24, 0.06],
-        [16, 0.1],
-      ]) {
-        ctx.globalAlpha = a;
-        cakram(ctx, x, y, r, '#DCE6FF');
-      }
       ctx.restore();
+      gambarMeteor(ctx, t);
+      pendar(ctx, x, y, 46, '#BFD0FF', 0.5);
       cakram(ctx, x, y, 9, '#F4EFD8');
       cakram(ctx, x - 3, y - 2, 2, '#D8D0BC');
       cakram(ctx, x + 3, y + 3, 1, '#D8D0BC');

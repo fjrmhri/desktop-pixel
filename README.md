@@ -6,14 +6,17 @@ Wallpaper desktop pixel art interaktif. Karakter bekerja di depan laptop dengan 
 
 ## Fitur
 
-- **Lima latar** dengan posisi meja, kursi, dan karakter yang sama. Ganti lewat tombol **Ganti latar** di dok, pilih langsung di Pengaturan → Latar, atau aktifkan ganti otomatis (15 menit, 1 jam, atau 1 hari). Setiap latar punya versi pagi, siang, sore, dan malam, serta kelopak sakura, daun mapel, atau camar yang bergerak.
+- **Lima latar** dengan posisi meja, kursi, dan karakter yang sama. Pilih lewat panel **Suasana** di dok, atau aktifkan ganti otomatis di Pengaturan → Tampilan (15 menit, 1 jam, atau 1 hari). Keempat latar pemandangan punya lampu tali, lilin, dan sudut santai yang khas: zabuton dan bola temari di Fuji, bangku tatami dan hibachi di Kyoto, keranjang piknik di Amalfi, bangku beledu dan biola di Venesia. Teras diteduhi atap balkon: bagian dalam gelap, cahaya datang dari pemandangan, dan sinar matahari hanya masuk di dekat pagar. Meja, benda di atasnya, meja kecil, dan karpet mengikuti budaya tempatnya: hinoki dan shoji di Fuji, tansu berlak merah di Kyoto, ubin mayolika di Amalfi, barok berukir emas di Venesia. Setiap latar punya versi pagi, siang, sore, dan malam, serta elemen yang bergerak sendiri: air, dedaunan, dan lentera; perahu, angsa, dan lentera hanyut (malam) di Fuji; pejalan berkimono di Kyoto; kapal layar dan mercusuar di Amalfi; gondola dan merpati di Venesia.
 - **Adegan pixel art** di satu kanvas 480×270 yang diskalakan penuh layar. Latar kamar kota berisi dinding bata, meja, laptop, rak buku, lampu bercincin cahaya, karpet, jendela ke jalan kota, lampu tali, neon kucing, lampu lantai, tanaman, rak dinding, bingkai foto, lemari dengan radio, dan kasur kucing. Kota di luar jendela punya antena, tandon air, papan neon, dan lima jenis pejalan kaki dengan payung warna-warni saat hujan.
 - **Cuaca dan waktu nyata** dari [Open-Meteo](https://open-meteo.com/): cerah, berawan, hujan (ringan/sedang/lebat), badai petir, dan kabut. Fase pagi, siang, sore, dan malam mengikuti matahari terbit/terbenam lokasimu. Pejalan kaki lewat di jalan (berpayung saat hujan), hujan dan tetes di kaca, kilat, awan, bintang, dan bulan.
-- **Karakter berganti pose**: mengetik saat fokus Pomodoro, merokok dan bersandar saat istirahat. Klik karakter untuk mengganti pose secara manual.
-- **Widget**: Jam (dengan sapaan dan cuaca), Kalender (libur nasional dan cuti bersama 2026–2027, agenda per tanggal), Tugas, Catatan tempel (sampai 12), Pomodoro (dengan tugas fokus dan mode uji 10 detik), Jurnal harian dengan suasana hati, dan Musik. Semua widget bisa digeser dan diubah ukurannya dalam batas tertentu; isi Jam, Pomodoro, dan Kalender ikut membesar.
+- **Karakter berganti pose**: mengetik saat sesi fokus, merokok dan bersandar saat istirahat. Klik karakter untuk mengganti pose secara manual.
+- **Pemandangan jadi pusat**: saat pertama dibuka hanya jam dan catatan yang tampil. Panel lain dibuka dari dok, yang juga memuat pemutar musik ringkas dan timer fokus. Tombol mata di dok (atau tombol **H**) menyembunyikan semua panel.
+- **Panel Suasana** di dok: latar, waktu, cuaca, dan suara dalam satu tempat.
+- **Panel**: Jam (sapaan dan cuaca), Kalender (libur nasional dan cuti bersama 2026–2027, agenda per tanggal), Tugas, Catatan tempel (sampai 12), Fokus (timer Pomodoro berupa cangkir teh yang menyusut, dengan tugas fokus), Jurnal harian dengan suasana hati, dan Musik. Semua panel bisa digeser dan diubah ukurannya dalam batas tertentu.
+- **Tema panel** terang, gelap, atau otomatis (gelap saat malam dan saat sistem operasi memakai mode gelap), dipilih di Pengaturan → Tampilan. Pada tema gelap, latar pagi sampai sore ikut diredupkan dan lampu dinyalakan; bisa dimatikan di tempat yang sama.
 - **Pemutar musik** dengan tiga genre (Chill, Jazzy, Sleepy), putar/jeda, lagu sebelum/berikutnya, acak, volume, dan sampul pixel art yang digambar oleh kode. Radio di adegan mengeluarkan not musik saat lagu diputar.
-- **Suara suasana** (aktifkan di Pengaturan → Suara suasana): desis dan rintik hujan yang mengikuti intensitas hujan, tetesan talang, guntur yang muncul setelah kilat di jendela, serta dengung lalu lintas dan mobil yang lewat (lebih basah saat hujan, lebih sepi saat malam). Semua suara dibangkitkan langsung oleh browser, tanpa berkas audio.
-- **Bunyi selesai Pomodoro** bisa dipilih di Pengaturan: berkas suara atau nada chiptune bawaan (otomatis dipakai bila berkas tidak ada).
+- **Suara suasana** (aktifkan di panel Suasana): desis dan rintik hujan yang mengikuti intensitas hujan, tetesan talang, guntur yang muncul setelah kilat di jendela, serta dengung lalu lintas dan mobil yang lewat (lebih basah saat hujan, lebih sepi saat malam). Semua suara dibangkitkan langsung oleh browser, tanpa berkas audio.
+- **Bunyi selesai sesi fokus** bisa dipilih di Pengaturan → Fokus (di sana juga ada mode uji 10 detik): berkas suara atau nada chiptune bawaan (otomatis dipakai bila berkas tidak ada).
 - **Kucing Oyen** berkeliaran bebas di lantai (tidak bersembunyi di balik dok), melompat naik-turun meja, tidur di kasurnya, dan bereaksi ("MIAW!") saat diklik. Klik buku jurnal di meja untuk membuka Jurnal.
 - Semua data tersimpan di browser (localStorage), bisa **diekspor dan diimpor** sebagai berkas JSON.
 - Tanpa backend, tanpa akun, tanpa variabel lingkungan.
@@ -39,7 +42,7 @@ Buka `http://localhost:3000`.
 | `npm run aset:ruangan`                          | mengolah gambar ruangan opsional (lihat di bawah)                                                   |
 | `npm run aset:musik`                            | membuat ulang daftar musik dari `public/musik/` (otomatis saat `dev`/`build`)                       |
 | `npm run aset:latar`                            | menggambar ulang PNG latar di `public/aset/latar/` dari kode di `skrip/latar/`                      |
-| `npm run aset:sprite`                           | mengubah gambar pose karakter dan kucing menjadi grid sprite (lihat di bawah)                       |
+| `npm run aset:sprite`                           | menggambar ulang sprite karakter dan kucing dari kode di `skrip/sprite/`                            |
 | `npm run aset:sampul`                           | mengubah gambar enam sampul musik menjadi PNG 64×64 di `public/aset/sampul/`                        |
 | `npm run aset:ekspor`                           | mengekspor ruangan, pose sprite, dan palet sebagai bahan peningkatan gambar ke `aset-sumber/bahan/` |
 | `npm run format`                                | merapikan kode dengan Prettier                                                                      |
@@ -65,7 +68,7 @@ Tambahkan `?debug=1` lalu parameter berikut:
 | `seed`       | bilangan bulat untuk PRNG                     |
 | `beku`       | `1` membekukan animasi                        |
 
-Pratinjau fase dan cuaca juga tersedia di Pengaturan → Tampilan.
+Pratinjau fase dan cuaca juga tersedia di panel Suasana.
 
 ## Deploy ke Vercel
 
@@ -86,7 +89,7 @@ Buka aplikasi di browser, lalu tekan tombol layar penuh di dok (atau F11). Aplik
 
 ## Mengubah atau menambah latar
 
-Pemandangan digambar oleh kode di `skrip/latar/` (satu berkas per latar, `depan.mjs` untuk meja dan perabot yang sama di semua latar). Jalankan `npm run aset:latar`, atau `npm run aset:latar -- kyoto` untuk satu latar, lalu periksa hasilnya di `public/aset/latar/`. Nama, posisi matahari, bulan, dan lentera ada di `src/adegan/latar/daftar.ts`.
+Pemandangan digambar oleh kode di `skrip/latar/` (satu berkas per latar, `meja.mjs` untuk meja tiap latar, `sudut.mjs` untuk sudut santainya, `depan.mjs` untuk lantai, karpet, dan perabot bersama). Jalankan `npm run aset:latar`, atau `npm run aset:latar -- kyoto` untuk satu latar, lalu periksa hasilnya di `public/aset/latar/`. Nama, posisi matahari, bulan, dan lentera ada di `src/adegan/latar/daftar.ts`.
 
 ## Mengganti gambar ruangan (opsional)
 
@@ -98,11 +101,9 @@ Ruangan digambar prosedural oleh kode. Untuk memakai gambar buatanmu sendiri:
 
 Untuk kembali ke ruangan prosedural, set isi `public/aset/daftar-aset.json` menjadi `{ "ruangan": null }`.
 
-## Mengganti sprite karakter dan kucing (opsional)
+## Mengubah sprite karakter dan kucing
 
-1. Jalankan `npm run aset:ekspor` untuk mendapatkan lembar pose bawaan di `aset-sumber/bahan/` (`karakter-pose.png` berisi 3 pose, `kucing-pose.png` berisi 5 pose) beserta `palet.png`.
-2. Buat versi barumu dengan susunan pose yang sama di atas latar magenta polos, lalu simpan sebagai `aset-sumber/karakter.png` dan/atau `aset-sumber/kucing.png` (JPEG juga diterima).
-3. Jalankan `npm run aset:sprite`. Skrip mendeteksi ukuran piksel, memotong tiap pose, menyesuaikan warna ke palet, dan menulis `src/adegan/sprite/pose-gambar.json`. Frame animasi (mengetik, merokok, berjalan, tidur, dan lainnya) diturunkan otomatis dari pose tersebut.
+Karakter dan kucing digambar oleh kode di `skrip/sprite/karakter.mjs` dan `skrip/sprite/kucing.mjs`. Jalankan `npm run aset:sprite` untuk menulis ulang `src/adegan/sprite/karakter-gambar.json` dan `kucing-gambar.json`. Tambahkan `-- --pratinjau=/tmp/p` untuk melihat lembar semua frame.
 
 ## Mengganti sampul musik (opsional)
 
@@ -124,7 +125,7 @@ Footer kalender otomatis menampilkan "Data libur {tahun} belum tersedia" bila ta
 
 - Data cuaca dan pencarian kota: [Open-Meteo.com](https://open-meteo.com/), lisensi CC BY 4.0.
 - Gaya visual terinspirasi karya pixel art Kirokaze.
-- Font: Silkscreen dan VT323 melalui paket `@fontsource`.
+- Font: Jersey 15 (OFL-1.1) melalui paket `@fontsource`.
 
 ## Lisensi
 

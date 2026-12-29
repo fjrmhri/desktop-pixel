@@ -10,7 +10,9 @@ import {
   kali,
   tangga,
 } from './pustaka.mjs';
-import { karpet, lantaiUbin, perabot } from './depan.mjs';
+import { mejaAmalfi } from './meja.mjs';
+import { sudutAmalfi } from './sudut.mjs';
+import { POLA, kanvasDepan, karpet, lantaiUbin, perabot, propAmalfi } from './depan.mjs';
 
 const HANGAT = hex('#ffcb70');
 const LAUT = 108;
@@ -77,24 +79,6 @@ function rumah(k, x, y, w, h, warna, acak, { genting = false, haze = 0.03 } = {}
     k.kotak(x + muka + Math.floor(samping / 2), y - h + 4, 1, 3, hex('#3f4a68'), HANGAT, 0.8);
 }
 
-function layar(k, x, y, s, warna) {
-  k.haze = 0.1;
-  for (let j = 0; j < s; j++) {
-    k.kotak(
-      x - Math.round((j * 0.6 * s) / s),
-      y - s - 1 + j,
-      Math.round(j * 0.6) + 1,
-      1,
-      kali(warna, 0.9),
-    );
-    k.kotak(x + 2, y - s - 1 + j, Math.round(j * 0.42), 1, warna);
-  }
-  k.kotak(x + 1, y - s - 3, 1, s + 3, hex('#6a5048'));
-  const w = Math.round(s * 1.2);
-  k.kotak(x - w / 2, y - 1, w, 2, hex('#f7efe0'));
-  k.kotak(x - w / 2 + 1, y + 1, w - 2, 1, hex('#b0564a'));
-}
-
 export function gambarAmalfi() {
   const k = new Kanvas();
   const acak = buatAcak(314);
@@ -132,6 +116,16 @@ export function gambarAmalfi() {
     k.kotak(x, y, 3 + acak() * 3, 3, CAT[Math.floor(acak() * CAT.length)]);
     k.titik(x + 1, y + 1, hex('#5a5a70'), HANGAT);
   }
+  // Teras kebun lemon di lereng
+  for (let b = 0; b < 5; b++)
+    for (let x = 0; x < 104 - b * 19; x++) {
+      const y = Math.round(LAUT - 5 - b * 8 - derauHalus(x / 9 + b * 7, 25) * 4 + x * 0.05);
+      if (!k.a[(y - 3) * LEBAR + x] || derauHalus(x / 14 + b * 3, 26) < 0.3) continue;
+      k.titik(x, y, hex('#d3c79a'));
+      k.titik(x, y + 1, hex('#5d7a5c'));
+      if ((x + b * 2) % 5 < 2) k.titik(x, y - 1, hex('#3f7450'));
+      else if (derau(x, b, 27) > 0.82) k.titik(x, y - 1, hex('#f0d050'));
+    }
   // Pulau karang (faraglioni)
   k.haze = 0.24;
   for (const [cx, w, h] of [
@@ -156,6 +150,7 @@ export function gambarAmalfi() {
   k.isi(0, LAUT + 1, LEBAR, 204, () => hex('#010203'));
 
   // Tebing kanan
+  k.mode = 1;
   const tepi = (y) =>
     300 - (y - 30) * 0.42 + derauHalus(y / 7, 11) * 12 - jepit((y - 128) / 20, 0, 1) * 30;
   const puncak = (x) =>
@@ -264,6 +259,44 @@ export function gambarAmalfi() {
   ])
     k.lampu(x, y, 34, HANGAT, 0.24);
 
+  // Tali jemuran dan bugenvil menjuntai
+  k.haze = 0.05;
+  for (const [x0, y0, x1, y1] of [
+    [316, 112, 346, 116],
+    [392, 92, 424, 88],
+    [362, 134, 392, 130],
+  ]) {
+    const n = x1 - x0;
+    for (let i = 0; i <= n; i++) {
+      const y = y0 + ((y1 - y0) * i) / n + Math.sin((i / n) * Math.PI) * 2.5;
+      k.titik(x0 + i, y, hex('#6a5a60'));
+      const kain = Math.floor(i / 5);
+      if (i > 2 && i < n - 2 && i % 5 < 3)
+        k.kotak(
+          x0 + i,
+          y + 1,
+          1,
+          3 + (kain % 2) * 2,
+          ['#ffffff', '#6fa8d0', '#f3c94e', '#f0a08c'].map(hex)[kain % 4],
+        );
+    }
+  }
+  for (const [x, y, t] of [
+    [306, 128, 9],
+    [352, 92, 8],
+    [408, 118, 10],
+    [444, 100, 9],
+    [436, 146, 10],
+  ])
+    k.rumpun(
+      [
+        [x, y, 7, 3],
+        [x + 2, y + t * 0.5, 4, t * 0.5],
+      ],
+      UNGU,
+      500 + x,
+      { r: 2 },
+    );
   // Dermaga dan perahu
   k.haze = 0.03;
   k.kotak(218, 152, 46, 4, hex('#cdb898'));
@@ -272,22 +305,8 @@ export function gambarAmalfi() {
   k.kotak(222, 140, 1, 12, hex('#3a2f40'));
   k.kotak(221, 138, 3, 3, hex('#fff0c0'), HANGAT, 1);
   k.lampu(222, 140, 18, HANGAT, 0.4);
-  layar(k, 148, 126, 21, hex('#fffaf0'));
-  layar(k, 116, 116, 10, hex('#fff0dc'));
-  layar(k, 236, 118, 11, hex('#ffe2c8'));
-  k.haze = 0.03;
-  for (const [x, y, c] of [
-    [196, 146, '#c8453d'],
-    [176, 158, '#2f7fae'],
-    [106, 150, '#e8b04a'],
-  ]) {
-    k.kotak(x, y, 16, 3, hex(c));
-    k.kotak(x - 1, y - 1, 18, 1, hex('#fff4e0'));
-    k.kotak(x + 1, y + 3, 14, 1, kali(hex(c), 0.6));
-    k.kotak(x + 5, y - 4, 5, 3, hex('#fff4e0'));
-    k.kotak(x + 6, y - 3, 3, 1, hex('#4a5a78'), HANGAT, 0.9);
-  }
   // Semak depan kiri: bugenvil dan zaitun
+  k.mode = 3;
   k.haze = 0;
   k.rumpun(
     [
@@ -337,7 +356,7 @@ export function gambarAmalfi() {
 }
 
 export function depanAmalfi() {
-  const k = new Kanvas();
+  const k = kanvasDepan();
   lantaiUbin(
     k,
     201,
@@ -371,7 +390,8 @@ export function depanAmalfi() {
     k.kotak(x, 8, 5, 1, hex('#5a3a34'));
   }
   const daun = ['#1f4a34', '#34693c', '#5a9048', '#93bd5a'].map(hex);
-  k.rumpun(
+  const g = k.gantung;
+  g.rumpun(
     [
       [8, 10, 24, 11],
       [42, 7, 22, 8],
@@ -391,7 +411,7 @@ export function depanAmalfi() {
     81,
     { r: 3.4 },
   );
-  k.rumpun([[240, 2, 70, 3]], daun, 83, { r: 2.4, rapat: 0.7 });
+  g.rumpun([[240, 2, 70, 3]], daun, 83, { r: 2.4, rapat: 0.7 });
   for (const [x, y] of [
     [14, 22],
     [30, 15],
@@ -408,12 +428,12 @@ export function depanAmalfi() {
     [470, 20],
     [368, 10],
   ]) {
-    k.kotak(x - 1, y - 3, 3, 7, hex('#f5cf3f'));
-    k.kotak(x - 2, y - 2, 5, 5, hex('#f5cf3f'));
-    k.kotak(x + 1, y + 1, 2, 2, hex('#d29a2c'));
-    k.titik(x, y + 4, hex('#d29a2c'));
-    k.kotak(x - 1, y - 2, 1, 2, hex('#fff3a8'));
-    k.titik(x, y - 4, hex('#1f4a34'));
+    g.kotak(x - 1, y - 3, 3, 7, hex('#f5cf3f'));
+    g.kotak(x - 2, y - 2, 5, 5, hex('#f5cf3f'));
+    g.kotak(x + 1, y + 1, 2, 2, hex('#d29a2c'));
+    g.titik(x, y + 4, hex('#d29a2c'));
+    g.kotak(x - 1, y - 2, 1, 2, hex('#fff3a8'));
+    g.titik(x, y - 4, hex('#1f4a34'));
   }
   for (const [x, w] of [
     [30, 1],
@@ -436,12 +456,38 @@ export function depanAmalfi() {
       k.titik(x + dx, 153 + dy, hex('#fff3a8'));
     }
   }
-  karpet(k, {
-    dasar: hex('#2f6f9c'),
-    motif: hex('#fbf3e4'),
-    tepi: hex('#f0c043'),
-    rumbai: hex('#fbf3e4'),
-  });
-  perabot(k);
+  // Bugenvil merambat di langkan kanan
+  k.rumpun(
+    [
+      [470, 172, 16, 5],
+      [478, 183, 8, 9],
+      [446, 173, 9, 3],
+    ],
+    daun,
+    141,
+    { r: 2.4 },
+  );
+  k.rumpun(
+    [
+      [472, 170, 13, 4],
+      [477, 181, 6, 7],
+      [447, 172, 6, 2],
+    ],
+    UNGU,
+    143,
+    { r: 1.9 },
+  );
+  karpet(
+    k,
+    {
+      dasar: hex('#2f6f9c'),
+      motif: hex('#fbf3e4'),
+      tepi: hex('#f0c043'),
+      rumbai: hex('#fbf3e4'),
+    },
+    POLA.mayolika,
+  );
+  perabot(k, mejaAmalfi, sudutAmalfi);
+  propAmalfi(k);
   return k;
 }

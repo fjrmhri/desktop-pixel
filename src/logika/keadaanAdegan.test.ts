@@ -26,12 +26,41 @@ const dasar: MasukanKeadaan = {
   sekarang,
   latar: 'fuji',
   pose: 'kerja',
+  tema: 'otomatis',
+  sistemGelap: false,
+  redupkanLatar: true,
   kurangiSistem: false,
   kurangiPengaturan: null,
   seedSesi: 99,
 };
 
 describe('gabungkanKeadaan', () => {
+  it('tema otomatis gelap saat malam atau saat sistem memakai mode gelap', () => {
+    const malam = bacaDebug('?debug=1&fase=malam');
+    expect(gabungkanKeadaan(dasar)).toMatchObject({ gelap: false, redup: false });
+    expect(gabungkanKeadaan({ ...dasar, debug: malam })).toMatchObject({
+      gelap: true,
+      redup: false,
+    });
+    expect(gabungkanKeadaan({ ...dasar, sistemGelap: true })).toMatchObject({
+      gelap: true,
+      redup: true,
+    });
+  });
+
+  it('pilihan tema dan peredupan mengalahkan mode sistem', () => {
+    const sistem = { ...dasar, sistemGelap: true };
+    expect(gabungkanKeadaan({ ...sistem, tema: 'terang' })).toMatchObject({
+      gelap: false,
+      redup: false,
+    });
+    expect(gabungkanKeadaan({ ...sistem, redupkanLatar: false })).toMatchObject({
+      gelap: true,
+      redup: false,
+    });
+    expect(gabungkanKeadaan({ ...dasar, tema: 'gelap' }).gelap).toBe(true);
+  });
+
   it('latar dari pengaturan, dikalahkan debug, dan ekspor ruangan memakai kamar', () => {
     expect(gabungkanKeadaan(dasar).latar).toBe('fuji');
     const debug = bacaDebug('?debug=1&latar=venesia');

@@ -3,20 +3,22 @@ import { buatAcak, rentang } from '../acak';
 import { cincin, kotak, type Ctx } from '../gambar';
 import { MANIFEST } from '../manifest';
 import type { Lentera } from '../latar/daftar';
+import { kedipLampu, pendar } from './pendar';
 import { lampuGantungMenyala, lampuMejaMenyala, type Konteks } from './konteks';
 
 const MULTIPLY: Record<FaseWaktu, string> = {
-  pagi: '#C9C2D6',
-  siang: '#E8E4EE',
-  sore: '#A88AA0',
-  malam: '#4A3F66',
+  pagi: '#DCC8C4',
+  siang: '#F4E9DE',
+  sore: '#BE9490',
+  malam: '#6A4C5E',
 };
 
 const KEKUATAN: Record<FaseWaktu, number> = { pagi: 1, siang: 1, sore: 1, malam: 0.7 };
 
 const SCREEN: Partial<Record<FaseWaktu, [string, number]>> = {
   pagi: ['#F0CB87', 0.06],
-  sore: ['#F2A65A', 0.08],
+  sore: ['#F2A65A', 0.1],
+  malam: ['#8A4A2A', 0.08],
 };
 
 const CUACA: Partial<Record<KategoriCuaca, string>> = {
@@ -52,30 +54,60 @@ export function terapkanTint(ctx: Ctx, k: KeadaanAdegan, topeng: HTMLCanvasEleme
   ctx.clearRect(kaca.x, kaca.y, kaca.w, kaca.h);
 }
 
+const REDUP: Partial<Record<FaseWaktu, string>> = {
+  pagi: '#9A8CA2',
+  siang: '#84789A',
+  sore: '#B4A0AC',
+};
+
+/** Teras sudah teduh oleh atap balkon, jadi peredupannya lebih ringan. */
+const REDUP_TERAS: typeof REDUP = {
+  pagi: '#BEB2C4',
+  siang: '#B2A8C2',
+  sore: '#D0C2CC',
+};
+
+/** Digambar sebelum cahaya lampu agar lampu tetap menyala terang. */
+export function terapkanRedup(ctx: Ctx, k: KeadaanAdegan) {
+  const warna = (k.latar === 'kamar' ? REDUP : REDUP_TERAS)[k.fase];
+  if (!k.redup || !warna) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = k.latar === 'kamar' || k.kategori === 'cerah' ? 1 : 0.5;
+  kotak(ctx, 0, 0, MANIFEST.stage.lebar, MANIFEST.stage.tinggi, warna);
+  ctx.restore();
+}
+
 export function gambarGlow(
   ctx: Ctx,
   k: KeadaanAdegan,
   bara: [number, number] | null,
   hisap: boolean,
   lentera: Lentera[] | null = null,
+  t = 0,
 ) {
   if (lentera) {
     if (lampuMejaMenyala(k))
-      for (const l of lentera)
-        cincin(ctx, l.x, l.y, [7, 13, 22, 34], [0.34, 0.16, 0.1, 0.05], l.warna);
+      lentera.forEach((l, i) => {
+        const nyala = kedipLampu(t, i);
+        pendar(ctx, l.x, l.y, 40, l.warna, 0.5 * nyala);
+        pendar(ctx, l.x, l.y, 14, l.warna, 0.75 * nyala);
+      });
   } else if (lampuGantungMenyala(k)) {
     const [cx, cy] = MANIFEST.lampuGantung.pusatCahaya;
-    cincin(ctx, cx, cy, [14, 26, 40, 58], [0.16, 0.11, 0.07, 0.04], '#ECB040');
+    pendar(ctx, cx, cy, 62, '#ECB040', 0.45);
   }
   if (lampuMejaMenyala(k)) {
     const [cx, cy] = MANIFEST.lampuMeja.pusatCahaya;
-    cincin(ctx, cx, cy, [8, 16, 26, 38], [0.16, 0.11, 0.07, 0.04], '#F0CB87');
+    pendar(ctx, cx, cy, 64, '#F0A050', 0.34);
+    pendar(ctx, cx, cy, 40, '#F0B860', 0.4);
+    pendar(ctx, cx, cy, 16, '#FFE0A0', 0.45);
   }
   const { layar } = MANIFEST.laptop;
   const lx = layar.x + layar.w / 2;
   const ly = layar.y + layar.h / 2;
   if (lentera) {
-    if (k.fase === 'malam') cincin(ctx, lx, ly, [12, 20], [0.05, 0.05], '#7E9EA9');
+    if (k.fase === 'malam') pendar(ctx, lx, ly, 30, '#5E9EC8', 0.12);
   } else if (k.pose === 'kerja') cincin(ctx, lx, ly, [6, 12, 20], [0.16, 0.11, 0.07], '#7E9EA9');
   else cincin(ctx, lx, ly, [4, 8], [0.08, 0.055], '#7E9EA9');
   if (bara) cincin(ctx, bara[0], bara[1], [2, 4], [0.5, 0.25], '#ECB040', hisap ? 1 : 0.6);

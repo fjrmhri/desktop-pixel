@@ -1,8 +1,9 @@
-import { expect, test, tungguSiap } from './bantuan';
+import { bukaPanel, expect, test, tungguSiap } from './bantuan';
 
 test('tugas: tambah, bertahan setelah reload, centang, dan filter selesai', async ({ page }) => {
   await page.goto('/');
   await tungguSiap(page);
+  await bukaPanel(page, 'Tugas');
   const w = page.locator('[data-widget="tugas"]');
   const kolom = page.getByPlaceholder('Tulis tugas, lalu Enter');
   await kolom.fill('Tes tugas');

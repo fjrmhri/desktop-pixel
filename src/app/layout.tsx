@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource/silkscreen/400.css';
-import '@fontsource/silkscreen/700.css';
-import '@fontsource/vt323/400.css';
+import '@fontsource/jersey-15/latin-400.css';
 import '@/gaya/global.css';
 
 export const metadata: Metadata = {
@@ -11,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#110F17',
+  themeColor: '#2A1A22',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
