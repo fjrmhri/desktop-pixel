@@ -88,6 +88,35 @@ export function buatNyaman(konfig: KonfigLatar, seed: number) {
     BENTUK[bentuk].forEach(([dx, w], j) => kotak(ctx, x + dx, y + j, w, 1, isi));
   }
 
+  /** Bohlam siap tempel; titik (2, 1) adalah kaitnya pada kabel. */
+  function lukisBohlam(gambar: (ctx: Ctx) => void): HTMLCanvasElement {
+    const [kanvas, ctx] = buatKanvas(6, 8);
+    ctx.translate(2, 0);
+    gambar(ctx);
+    return kanvas;
+  }
+
+  const spriteBohlam = new Map(
+    warna.map((w) => [
+      w,
+      {
+        padam: lukisBohlam((ctx) => {
+          kotak(ctx, 0, 1, 2, 1, '#3A2228');
+          siluet(ctx, 0, 2, w.kulit);
+          if (bentuk === 'lampion') {
+            kotak(ctx, -2, 4, 6, 1, gelapkan(w.kulit, 0.82));
+            kotak(ctx, 0, 7, 2, 1, '#3A2228');
+          } else kotak(ctx, 0, 3, 1, 1, '#FFF1CC');
+        }),
+        nyala: lukisBohlam((ctx) => {
+          siluet(ctx, 0, 2, w.nyala);
+          kotak(ctx, 0, 3, 2, 2, '#FFF8DC');
+          if (bentuk === 'lampion') kotak(ctx, 0, 7, 2, 1, '#3A2228');
+        }),
+      },
+    ]),
+  );
+
   /** Furin: lonceng kaca dengan secarik kertas yang berayun pelan. */
   function loncengAngin(ctx: Ctx, [x, y]: [number, number], t: number) {
     const ayun = Math.sin(t * 0.9) + 0.4 * Math.sin(t * 1.7);
@@ -114,20 +143,21 @@ export function buatNyaman(konfig: KonfigLatar, seed: number) {
   return {
     /** Kabel dan bohlam padam; digambar bersama teras agar ikut tint. */
     gambarTali(ctx: Ctx, { t }: Konteks) {
-      for (let x = 0; x < lebar; x++) kotak(ctx, x, yTali(x, t), 1, 1, '#3A2228');
-      for (const b of bohlam) {
-        const y = yTali(b.x, t);
-        kotak(ctx, b.x, y + 1, 2, 1, '#3A2228');
-        siluet(ctx, b.x, y + 2, b.w.kulit);
-        if (bentuk === 'lampion') {
-          kotak(ctx, b.x - 2, y + 4, 6, 1, gelapkan(b.w.kulit, 0.82));
-          kotak(ctx, b.x, y + 7, 2, 1, '#3A2228');
-        } else kotak(ctx, b.x, y + 3, 1, 1, '#FFF1CC');
+      let awal = 0;
+      let yAwal = yTali(0, t);
+      for (let x = 1; x <= lebar; x++) {
+        const y = x < lebar ? yTali(x, t) : NaN;
+        if (y === yAwal) continue;
+        kotak(ctx, awal, yAwal, x - awal, 1, '#3A2228');
+        awal = x;
+        yAwal = y;
       }
+      for (const b of bohlam) ctx.drawImage(spriteBohlam.get(b.w)!.padam, b.x - 2, yTali(b.x, t));
       if (konfig.furin) loncengAngin(ctx, konfig.furin, t);
     },
 
-    gambar(ctx: Ctx, c: Konteks) {
+    /** `tTeras` adalah waktu tali terakhir digambar, agar nyala tepat menutupi bohlamnya. */
+    gambar(ctx: Ctx, c: Konteks, tTeras: number) {
       const { k, t } = c;
       const nyala = lampuMejaMenyala(k);
       const malam = k.fase === 'malam';
@@ -139,12 +169,10 @@ export function buatNyaman(konfig: KonfigLatar, seed: number) {
       }
       if (nyala)
         for (const b of bohlam) {
-          const y = yTali(b.x, t);
+          const y = yTali(b.x, tTeras);
           const kuat = 0.85 + 0.15 * Math.sin(t * 0.6 + b.fase);
           pendar(ctx, b.x + 1, y + 4, 16, b.w.pendar, (malam ? 0.6 : 0.4) * kuat);
-          siluet(ctx, b.x, y + 2, b.w.nyala);
-          kotak(ctx, b.x, y + 3, 2, 2, '#FFF8DC');
-          if (bentuk === 'lampion') kotak(ctx, b.x, y + 7, 2, 1, '#3A2228');
+          ctx.drawImage(spriteBohlam.get(b.w)!.nyala, b.x - 2, y);
         }
       LILIN.forEach(([x, y], i) => {
         if (nyala) pendar(ctx, x, y - 1, i ? 24 : 18, '#FFA24A', 0.46 * kedipLampu(t, i + 4));
