@@ -10,6 +10,8 @@ type Warna = (hex: string) => string;
 
 interface Lapisan {
   perbarui?: (c: Konteks) => void;
+  /** Ada gerakan cepat yang perlu digambar di setiap bingkai. */
+  cepat?: (c: Konteks) => boolean;
   gambar: (ctx: Ctx, c: Konteks, w: Warna) => void;
 }
 
@@ -478,7 +480,11 @@ function penghuniVenesia(acak: Acak): Lapisan {
     }
   }
 
+  const siklusMerpati = (m: { fase: number }, t: number) => (t + m.fase * 6) % 26;
+
   return {
+    cepat: ({ k, t }) =>
+      !basah(k) && k.fase !== 'malam' && merpati.some((m) => siklusMerpati(m, t) > 24),
     gambar(ctx, { k, t }, w) {
       const nyala = lampuMejaMenyala(k);
       for (const [i, g] of gondola.entries()) {
@@ -492,7 +498,7 @@ function penghuniVenesia(acak: Acak): Lapisan {
       if (basah(k) || k.fase === 'malam') return;
       // Merpati di langkan
       merpati.forEach((m, i) => {
-        const siklus = (t + m.fase * 6) % 26;
+        const siklus = siklusMerpati(m, t);
         const terbang = siklus > 24;
         const f = terbang ? (siklus - 24) / 2 : 0;
         const x = Math.round(m.x + Math.sin(f * Math.PI * 2) * 18);
@@ -525,6 +531,7 @@ export function buatPenghuni(id: IdPemandangan, seed: number, penutup: HTMLCanva
     perbarui(c: Konteks) {
       isi.perbarui?.(c);
     },
+    cepat: (c: Konteks) => isi.cepat?.(c) ?? false,
     gambar(ctx: Ctx, c: Konteks) {
       ctxDalam.clearRect(0, 0, lebar, tinggi);
       isi.gambar(ctxDalam, c, pewarna(c.k, cache));

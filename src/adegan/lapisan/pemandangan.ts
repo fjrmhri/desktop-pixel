@@ -51,9 +51,14 @@ export interface Pemandangan {
   gambarTeduh: (ctx: Ctx, c: Konteks) => void;
   gambarTepi: (ctx: Ctx, siluet: HTMLCanvasElement, c: Konteks) => void;
   /** Lampu tali, lilin, uap, dan kunang-kunang; digambar paling akhir. */
-  gambarNyaman: (ctx: Ctx, c: Konteks) => void;
+  gambarNyaman: (ctx: Ctx, c: Konteks, tTeras: number) => void;
   perbarui: (c: Konteks) => void;
-  gambar: (ctx: Ctx, c: Konteks) => void;
+  /** Ada gerakan cepat di latar belakang, misalnya bintang jatuh. */
+  cepat: (c: Konteks) => boolean;
+  /** Langit, air, dan penghuni; geraknya lambat sehingga boleh dipakai ulang antarbingkai. */
+  gambarBelakang: (ctx: Ctx, c: Konteks) => void;
+  /** Partikel dan peneduh; digambar di atas latar belakang pada setiap bingkai. */
+  gambarDepan: (ctx: Ctx, c: Konteks) => void;
 }
 
 export async function muatPemandangan(id: IdPemandangan, seed: number): Promise<Pemandangan> {
@@ -132,7 +137,8 @@ export async function muatPemandangan(id: IdPemandangan, seed: number): Promise<
       penghuni.perbarui(c);
       partikel.perbarui(c);
     },
-    gambar(ctx, c) {
+    cepat: (c) => langit.adaMeteor(c) || penghuni.cepat(c),
+    gambarBelakang(ctx, c) {
       langit.gambarLangit(ctx, c.k);
       langit.gambarBenda(ctx, c);
       langit.gambarAwan(ctx, c);
@@ -142,6 +148,8 @@ export async function muatPemandangan(id: IdPemandangan, seed: number): Promise<
       gambarKilau(ctx, c);
       penghuni.gambar(ctx, c);
       ayunan.gambarDaun(ctx, gambar, c);
+    },
+    gambarDepan(ctx, c) {
       partikel.gambar(ctx, c);
       naungan.gambarLuar(ctx, c.k);
     },

@@ -144,11 +144,16 @@ export function buatLangitLuas(konfig: KonfigLatar) {
     return kanvas;
   }
 
-  /** Bintang jatuh singkat kira-kira tiap 11 detik. */
-  function gambarMeteor(ctx: Ctx, t: number) {
-    const ke = Math.floor(t / 11);
+  /** Bintang jatuh singkat kira-kira tiap 11 detik; null bila sedang tidak ada. */
+  function kemajuanMeteor(t: number): number | null {
     const f = ((t % 11) - 8) / 0.8;
-    if (ke === 0 || f < 0 || f > 1) return;
+    return t < 11 || f < 0 || f > 1 ? null : f;
+  }
+
+  function gambarMeteor(ctx: Ctx, t: number) {
+    const f = kemajuanMeteor(t);
+    if (f === null) return;
+    const ke = Math.floor(t / 11);
     const x0 = bukaan.w * (0.2 + 0.6 * ((ke * 0.618) % 1));
     const y0 = 16 + 26 * ((ke * 0.381) % 1);
     ctx.save();
@@ -160,6 +165,9 @@ export function buatLangitLuas(konfig: KonfigLatar) {
   }
 
   return {
+    adaMeteor: ({ k, t }: Konteks) =>
+      k.fase === 'malam' && k.kategori === 'cerah' && !k.kabut && kemajuanMeteor(t) !== null,
+
     perbarui({ dt, gerak }: Konteks) {
       if (!gerak) return;
       for (const a of awan) {

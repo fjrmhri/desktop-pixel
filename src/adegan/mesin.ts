@@ -49,8 +49,16 @@ export interface Mesin {
   hentikan: () => void;
 }
 
-const INTERVAL_GAMBAR_MS = 33;
+/** Hujan, petir, lompatan kucing, dan transisi. */
+const INTERVAL_CEPAT_MS = 1000 / 30;
+/** Adegan tenang: benda bergerak kurang dari satu piksel per bingkai. */
+const INTERVAL_TENANG_MS = 50;
 const INTERVAL_STATIS_MS = 60_000;
+const INTERVAL_PERIKSA_MS = 100;
+/** Latar belakang dan teras digambar ulang sekian kali per detik. */
+const DETAK_LAPISAN = 10;
+const TOLERANSI_MS = 4;
+const JATAH_VSYNC_MS = 8;
 const DURASI_TRANSISI = 1.5;
 const DURASI_GANTI_LATAR = 0.9;
 
@@ -62,12 +70,13 @@ function laporkanGalat(nama: string, e: unknown, sudah: Set<string>) {
 
 export function buatMesin(o: OpsiMesin): Mesin {
   const { stage } = MANIFEST;
-  const ctx = o.kanvas.getContext('2d')!;
+  const ctx = o.kanvas.getContext('2d', { alpha: false })!;
   ctx.imageSmoothingEnabled = false;
   o.kanvas.width = stage.lebar;
   o.kanvas.height = stage.tinggi;
 
   const [luar, ctxLuar] = buatKanvas(stage.lebar, stage.tinggi);
+  const [belakang, ctxBelakang] = buatKanvas(stage.lebar, stage.tinggi);
   const [dalam, ctxDalam] = buatKanvas(stage.lebar, stage.tinggi);
   const [snapshot, ctxSnapshot] = buatKanvas(stage.lebar, stage.tinggi);
   const [topeng, ctxTopeng] = buatKanvas(stage.lebar, stage.tinggi);
@@ -111,6 +120,9 @@ export function buatMesin(o: OpsiMesin): Mesin {
   let sudahSiap = false;
   let kucingLalu = '';
   let kotor = true;
+  let detakLapisan = -1;
+  let tTeras = 0;
+  let idTunda: ReturnType<typeof setTimeout> | undefined;
   const nonaktif = new Set<string>();
 
   function aman(nama: string, fn: () => void) {
@@ -154,6 +166,39 @@ export function buatMesin(o: OpsiMesin): Mesin {
     if (sisaGantiLatar > 0) sisaGantiLatar = Math.max(0, sisaGantiLatar - dt);
   }
 
+  const kucingBergerak = () => kucing.state === 'jalan' || kucing.state === 'lompat';
+
+  function intervalUntuk(k: KeadaanAdegan): number {
+    if (kucing.state === 'reaksi') return INTERVAL_CEPAT_MS;
+    if (k.kurangiAnimasi || k.beku) return INTERVAL_PERIKSA_MS;
+    const cepat =
+      sisaTransisi > 0 ||
+      sisaGantiLatar > 0 ||
+      kucing.state === 'lompat' ||
+      k.kategori === 'hujan' ||
+      k.kategori === 'badai';
+    return cepat ? INTERVAL_CEPAT_MS : INTERVAL_TENANG_MS;
+  }
+
+  function gambarBelakang(c: Konteks) {
+    const k = c.k;
+    ctxBelakang.clearRect(0, 0, stage.lebar, stage.tinggi);
+    if (pemandangan) {
+      const p = pemandangan;
+      aman('pemandangan', () => p.gambarBelakang(ctxBelakang, c));
+      return;
+    }
+    aman('langit', () => {
+      langit.gambarLangit(ctxBelakang, k);
+      langit.gambarBenda(ctxBelakang, c);
+      langit.gambarAwan(ctxBelakang, c);
+    });
+    aman('kota', () => {
+      kota.gambar(ctxBelakang, k);
+      kota.gambarLampuJalan(ctxBelakang, k);
+    });
+  }
+
   function gambarLuar(c: Konteks) {
     const kaca = pemandangan?.konfig.bukaan ?? MANIFEST.jendela.kaca;
     const k = c.k;
@@ -162,19 +207,11 @@ export function buatMesin(o: OpsiMesin): Mesin {
     ctxLuar.beginPath();
     ctxLuar.rect(kaca.x, kaca.y, kaca.w, kaca.h);
     ctxLuar.clip();
+    ctxLuar.drawImage(belakang, 0, 0);
     if (pemandangan) {
       const p = pemandangan;
-      aman('pemandangan', () => p.gambar(ctxLuar, c));
+      aman('pemandangan', () => p.gambarDepan(ctxLuar, c));
     } else {
-      aman('langit', () => {
-        langit.gambarLangit(ctxLuar, k);
-        langit.gambarBenda(ctxLuar, c);
-        langit.gambarAwan(ctxLuar, c);
-      });
-      aman('kota', () => {
-        kota.gambar(ctxLuar, k);
-        kota.gambarLampuJalan(ctxLuar, k);
-      });
       aman('pejalanKaki', () => pejalan.gambar(ctxLuar, c));
     }
     aman('cuaca', () => {
@@ -242,7 +279,8 @@ export function buatMesin(o: OpsiMesin): Mesin {
       return;
     }
     const key = kunci(k);
-    if (key !== kunciLalu) {
+    const kunciBaru = key !== kunciLalu;
+    if (kunciBaru) {
       if (kunciLalu !== '' && !k.beku && !k.kurangiAnimasi) {
         ctxSnapshot.clearRect(0, 0, stage.lebar, stage.tinggi);
         ctxSnapshot.drawImage(luar, 0, 0);
@@ -251,8 +289,16 @@ export function buatMesin(o: OpsiMesin): Mesin {
       kunciLalu = key;
     }
     const c = konteks(k, dt);
+    // Toleransi galat pembulatan saat waktu tepat di batas detak.
+    const detak = Math.floor(c.t * DETAK_LAPISAN + 1e-6);
+    const segarkan = !c.gerak || kotor || kunciBaru || detak !== detakLapisan;
+    if (segarkan || pemandangan?.cepat(c)) gambarBelakang(c);
     gambarLuar(c);
-    gambarDalam(c);
+    if (segarkan || kucingBergerak() || kucing.state === 'reaksi') {
+      gambarDalam(c);
+      tTeras = c.t;
+    }
+    detakLapisan = detak;
 
     ctx.clearRect(0, 0, stage.lebar, stage.tinggi);
     ctx.drawImage(luar, 0, 0);
@@ -272,7 +318,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
       );
       if (!pemandangan) gambarBerkas(ctx, k);
     });
-    aman('nyaman', () => pemandangan?.gambarNyaman(ctx, c));
+    aman('nyaman', () => pemandangan?.gambarNyaman(ctx, c, tTeras));
     aman('debu', () => debu.gambar(ctx, c));
     const kilat = cuacaJendela.kilatGlobal();
     if (kilat > 0 && k.kategori === 'badai') {
@@ -358,7 +404,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
             : '';
     if (judul) o.kanvas.title = judul;
     else o.kanvas.removeAttribute('title');
-    kotor = true;
+    segera();
   }
 
   function saatKeluar() {
@@ -366,7 +412,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
     hover = null;
     o.kanvas.style.cursor = 'default';
     o.kanvas.removeAttribute('title');
-    kotor = true;
+    segera();
   }
 
   function saatKlik(e: MouseEvent) {
@@ -374,14 +420,38 @@ export function buatMesin(o: OpsiMesin): Mesin {
     const sasaran = hitTest(x, y, posisiGambar(kucing));
     if (sasaran === 'kucing') {
       kucing = reaksiKucing(kucing);
-      kotor = true;
+      segera();
     } else if (sasaran === 'buku') o.klikBuku();
     else if (sasaran === 'karakter') o.klikKarakter();
   }
 
+  function minta() {
+    clearTimeout(idTunda);
+    cancelAnimationFrame(idRaf);
+    idRaf = requestAnimationFrame(bingkai);
+  }
+
+  /** Tidur sampai menjelang bingkai berikutnya agar layar 144 Hz tidak ikut membebani. */
+  function jadwalkan(jeda: number) {
+    clearTimeout(idTunda);
+    if (jeda <= JATAH_VSYNC_MS) minta();
+    else idTunda = setTimeout(minta, jeda - JATAH_VSYNC_MS);
+  }
+
+  function segera() {
+    kotor = true;
+    if (berjalan && sudahSiap) minta();
+  }
+
   function bingkai(sekarang: number) {
     if (!berjalan) return;
-    idRaf = requestAnimationFrame(bingkai);
+    const interval = intervalUntuk(o.ambilKeadaan());
+    const sisa = waktuTerakhir + interval - sekarang;
+    if (!kotor && sisa > TOLERANSI_MS) {
+      jadwalkan(sisa);
+      return;
+    }
+    jadwalkan(interval);
     const dt = Math.min(0.1, Math.max(0, (sekarang - waktuTerakhir) / 1000));
     waktuTerakhir = sekarang;
     const k = o.ambilKeadaan();
@@ -391,8 +461,9 @@ export function buatMesin(o: OpsiMesin): Mesin {
 
     const lewat = sekarang - gambarTerakhir;
     const key = kunci(k) + k.pose + (o.ambilMusik() ? 'm' : '');
-    const berubah = key !== kunciStatis || kucing.state === 'reaksi' || kotor;
-    if (bergerak ? lewat >= INTERVAL_GAMBAR_MS - 1 : berubah || lewat >= INTERVAL_STATIS_MS) {
+    if (key !== kunciStatis) kotor = true;
+    const berubah = kucing.state === 'reaksi' || kotor;
+    if (bergerak || berubah || lewat >= INTERVAL_STATIS_MS) {
       gambarSemua(k, lewat / 1000);
       kunciStatis = key;
       kotor = false;
@@ -448,6 +519,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
     },
     hentikan() {
       berjalan = false;
+      clearTimeout(idTunda);
       cancelAnimationFrame(idRaf);
       o.kanvas.removeEventListener('pointermove', saatGerak);
       o.kanvas.removeEventListener('pointerleave', saatKeluar);
