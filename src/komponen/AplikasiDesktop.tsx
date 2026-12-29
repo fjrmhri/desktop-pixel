@@ -71,9 +71,7 @@ export default function AplikasiDesktop() {
   const namaKucing = usePengaturan((s) => s.namaKucing);
   const daftarCatatan = useCatatan((s) => s.daftar);
   const musikMemutar = useStatusMusik((s) => s.memutar);
-  const tema = usePengaturan((s) => s.tema);
   const tersembunyi = usePengaturan((s) => s.widgetTersembunyi);
-  const gelap = tema === 'gelap' || (tema === 'otomatis' && keadaan.fase === 'malam');
   const [pengaturanTerbuka, setPengaturanTerbuka] = useState(false);
 
   useEffect(() => {
@@ -162,7 +160,7 @@ export default function AplikasiDesktop() {
       <div
         className={gaya.akar}
         data-ringkas={viewport.ringkas ? '1' : '0'}
-        data-tema={gelap ? 'gelap' : 'terang'}
+        data-tema={keadaan.gelap ? 'gelap' : 'terang'}
       >
         <KanvasAdegan
           keadaan={keadaan}

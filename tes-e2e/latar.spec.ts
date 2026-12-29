@@ -34,6 +34,16 @@ test('sembunyikan semua panel lewat dok dan tombol H, tersimpan', async ({ page 
   await expect(page.locator('[data-widget="jam"]')).toBeVisible();
 });
 
+test('mode gelap sistem: panel gelap di siang hari dan mengikuti perubahan', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/?debug=1&fase=siang&cuaca=cerah');
+  await tungguSiap(page);
+  const akar = page.locator('[data-tema]');
+  await expect(akar).toHaveAttribute('data-tema', 'gelap');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(akar).toHaveAttribute('data-tema', 'terang');
+});
+
 test('tema panel: otomatis gelap saat malam, bisa dipaksa terang', async ({ page }) => {
   await page.goto('/?debug=1&fase=malam');
   await tungguSiap(page);

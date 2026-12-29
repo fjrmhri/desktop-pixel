@@ -9,6 +9,8 @@ export const KEADAAN_AWAL: KeadaanAdegan = {
   anginKmh: 0,
   latar: 'fuji',
   pose: 'kerja',
+  gelap: true,
+  redup: false,
   kurangiAnimasi: false,
   beku: false,
   seed: 1,

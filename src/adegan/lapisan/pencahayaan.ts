@@ -54,6 +54,22 @@ export function terapkanTint(ctx: Ctx, k: KeadaanAdegan, topeng: HTMLCanvasEleme
   ctx.clearRect(kaca.x, kaca.y, kaca.w, kaca.h);
 }
 
+const REDUP: Partial<Record<FaseWaktu, string>> = {
+  pagi: '#9A8CA2',
+  siang: '#84789A',
+  sore: '#B4A0AC',
+};
+
+/** Digambar sebelum cahaya lampu agar lampu tetap menyala terang. */
+export function terapkanRedup(ctx: Ctx, k: KeadaanAdegan) {
+  const warna = REDUP[k.fase];
+  if (!k.redup || !warna) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'multiply';
+  kotak(ctx, 0, 0, MANIFEST.stage.lebar, MANIFEST.stage.tinggi, warna);
+  ctx.restore();
+}
+
 export function gambarGlow(
   ctx: Ctx,
   k: KeadaanAdegan,

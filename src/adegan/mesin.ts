@@ -19,7 +19,13 @@ import { buatLangit } from './lapisan/langit';
 import { muatPemandangan, type Pemandangan } from './lapisan/pemandangan';
 import { buatPejalanKaki } from './lapisan/pejalanKaki';
 import { buatPerabot } from './lapisan/perabot';
-import { buatDebu, gambarBerkas, gambarGlow, terapkanTint } from './lapisan/pencahayaan';
+import {
+  buatDebu,
+  gambarBerkas,
+  gambarGlow,
+  terapkanRedup,
+  terapkanTint,
+} from './lapisan/pencahayaan';
 import { buatRuangan } from './lapisan/ruangan';
 import type { Konteks } from './lapisan/konteks';
 import { muatDaftarAset } from '@/layanan/daftarAset';
@@ -118,7 +124,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
   }
 
   function kunci(k: KeadaanAdegan) {
-    return `${k.fase}|${k.kategori}|${k.kabut}|${k.intensitas}`;
+    return `${k.fase}|${k.kategori}|${k.kabut}|${k.intensitas}|${k.redup}`;
   }
 
   function konteks(k: KeadaanAdegan, dt: number): Konteks {
@@ -249,6 +255,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
     ctx.clearRect(0, 0, stage.lebar, stage.tinggi);
     ctx.drawImage(luar, 0, 0);
     ctx.drawImage(dalam, 0, 0);
+    aman('redup', () => terapkanRedup(ctx, k));
     aman('asap', () => karakter.gambarAsap(ctx, c));
     aman('dekorasi', () => dekorasi.gambarAtas(ctx, c, o.ambilMusik(), !pemandangan));
     aman('glow', () => {

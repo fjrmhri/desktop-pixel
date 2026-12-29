@@ -85,6 +85,7 @@
 }
 
 [data-tema='gelap'] {
+  color-scheme: dark;
   --kertas: #3b2630;
   --kertas-2: #4e333c;
   --kertas-garis: #6e4a4e;
@@ -104,10 +105,20 @@
   --judul-pomodoro: #f0906a;
   --judul-jurnal: #dba873;
   --judul-musik: #86c7ba;
+  --catatan-kuning: #744d26;
+  --catatan-pink: #713f42;
+  --catatan-hijau: #4a5636;
+  --catatan-biru: #38535f;
 }
 
-/** Catatan tempel berwarna terang di kedua tema. */
-[data-tema] [data-terang] {
+[data-tema='gelap'] [data-terang] {
+  --tinta-lembut: #e6c9ae;
+  --kilap: rgba(255, 236, 206, 0.16);
+  --kertas-garis: rgba(255, 236, 206, 0.22);
+  --kertas-2: rgba(255, 236, 206, 0.14);
+}
+
+[data-tema='terang'] [data-terang] {
   --tinta: #4a2f2c;
   --tinta-lembut: #7a5546;
   --bingkai: #6b4438;

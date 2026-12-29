@@ -32,6 +32,7 @@ export interface DataPengaturan {
   jedaLatar: JedaLatar;
   latarSejak: number;
   tema: TemaPanel;
+  redupkanLatar: boolean;
   widgetTersembunyi: boolean;
 }
 
@@ -56,6 +57,7 @@ export const PENGATURAN_AWAL: DataPengaturan = {
   jedaLatar: 'mati',
   latarSejak: 0,
   tema: 'otomatis',
+  redupkanLatar: true,
   widgetTersembunyi: false,
 };
 

@@ -111,7 +111,7 @@ const HALAMAN: { id: HalamanPengaturan; label: string }[] = [
 ];
 
 const PILIHAN_TEMA: { id: TemaPanel; label: string }[] = [
-  { id: 'otomatis', label: 'Ikut waktu' },
+  { id: 'otomatis', label: 'Otomatis' },
   { id: 'terang', label: 'Terang' },
   { id: 'gelap', label: 'Gelap' },
 ];
@@ -352,6 +352,11 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
               nilai={p.tema}
               pilihan={PILIHAN_TEMA}
               onUbah={(v) => p.ubah({ tema: v || 'otomatis' })}
+            />
+            <Saklar
+              label="Redupkan latar saat gelap"
+              nilai={p.redupkanLatar}
+              onUbah={(v) => p.ubah({ redupkanLatar: v })}
             />
             <Saklar
               label="Tampilkan detik"
