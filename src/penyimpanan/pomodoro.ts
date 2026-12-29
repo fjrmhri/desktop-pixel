@@ -17,6 +17,7 @@ import type { ModePomodoro, Pose } from '@/tipe';
 import { usePengaturan } from './pengaturan';
 import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
+import { useStatistik } from './statistik';
 
 export function ambilKonfig(): KonfigPomodoro {
   const p = usePengaturan.getState();
@@ -63,8 +64,15 @@ export const usePomodoro = create<StorePomodoro>()(
       setTugasFokus: (tugasFokusId) => set({ tugasFokusId }),
       mulaiTimer: () =>
         set((s) => ({ ...mulai(ambilState(s), Date.now(), ambilKonfig()), overridePose: null })),
-      jedaTimer: () => set((s) => jeda(ambilState(s), Date.now())),
-      ulangTimer: () => set((s) => ulang(ambilState(s), ambilKonfig())),
+      jedaTimer: () => {
+        const sekarang = Date.now();
+        useStatistik.getState().catatFokus(ambilState(get()), sekarang);
+        set((s) => jeda(ambilState(s), sekarang));
+      },
+      ulangTimer: () => {
+        useStatistik.getState().catatFokus(ambilState(get()), Date.now());
+        set((s) => ulang(ambilState(s), ambilKonfig()));
+      },
       pilihMode: (mode) =>
         set((s) => {
           const baru = gantiMode(ambilState(s), mode, ambilKonfig());
@@ -73,8 +81,10 @@ export const usePomodoro = create<StorePomodoro>()(
       alihUji: () => set((s) => alihModeUji(ambilState(s), ambilKonfig())),
       terapkanPengaturan: () => set((s) => terapkanDurasi(ambilState(s), ambilKonfig())),
       periksa: (sekarang) => {
-        const hasil = periksaSelesai(ambilState(get()), sekarang, ambilKonfig());
+        const sebelum = ambilState(get());
+        const hasil = periksaSelesai(sebelum, sekarang, ambilKonfig());
         if (!hasil.peristiwa) return null;
+        useStatistik.getState().catatFokus(sebelum, sekarang, true);
         set({ ...hasil.state, overridePose: null });
         return hasil.peristiwa;
       },
