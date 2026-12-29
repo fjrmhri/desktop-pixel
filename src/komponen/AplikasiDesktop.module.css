@@ -2,6 +2,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
+  --ruang-dok: 80px;
   background: #2a1a22;
   color: var(--tinta);
 }
@@ -11,7 +12,7 @@
   top: 0;
   left: 0;
   width: min(400px, 100vw);
-  height: calc(100vh - 112px);
+  height: calc(100vh - 112px - var(--taskbar));
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -19,4 +20,13 @@
   overflow-x: hidden;
   padding: 16px 16px 20px;
   z-index: 10;
+}
+
+.akar[data-dok='atas'],
+.akar[data-dok='kanan'] {
+  --ruang-dok: 0px;
+}
+
+.akar[data-dok='atas'] .panelRingkas {
+  top: 112px;
 }
