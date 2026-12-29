@@ -1,5 +1,6 @@
 import { Kanvas, LEBAR, campur, derau, hex, jepit, kali, tangga } from './pustaka.mjs';
-import { kanvasDepan, karpet, lantaiUbin, perabot, propVenesia } from './depan.mjs';
+import { mejaVenesia } from './meja.mjs';
+import { POLA, kanvasDepan, karpet, lantaiUbin, perabot, propVenesia } from './depan.mjs';
 
 const VX = 240;
 const VY = 118;
@@ -340,13 +341,17 @@ export function depanVenesia() {
     g.kotak(x - 3, 35, 7, 2, hex('#3f3548'));
     g.titik(x, 37, hex('#2b2433'));
   }
-  karpet(k, {
-    dasar: hex('#274b63'),
-    motif: hex('#e2b45c'),
-    tepi: hex('#173044'),
-    rumbai: hex('#e2b45c'),
-  });
-  perabot(k);
+  karpet(
+    k,
+    {
+      dasar: hex('#274b63'),
+      motif: hex('#e2b45c'),
+      tepi: hex('#173044'),
+      rumbai: hex('#e2b45c'),
+    },
+    POLA.damas,
+  );
+  perabot(k, mejaVenesia);
   propVenesia(k);
   return k;
 }

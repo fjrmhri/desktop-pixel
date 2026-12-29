@@ -10,7 +10,8 @@ import {
   kali,
   tangga,
 } from './pustaka.mjs';
-import { kanvasDepan, karpet, lantaiUbin, perabot, propAmalfi } from './depan.mjs';
+import { mejaAmalfi } from './meja.mjs';
+import { POLA, kanvasDepan, karpet, lantaiUbin, perabot, propAmalfi } from './depan.mjs';
 
 const HANGAT = hex('#ffcb70');
 const LAUT = 108;
@@ -406,13 +407,17 @@ export function depanAmalfi() {
       k.titik(x + dx, 153 + dy, hex('#fff3a8'));
     }
   }
-  karpet(k, {
-    dasar: hex('#2f6f9c'),
-    motif: hex('#fbf3e4'),
-    tepi: hex('#f0c043'),
-    rumbai: hex('#fbf3e4'),
-  });
-  perabot(k);
+  karpet(
+    k,
+    {
+      dasar: hex('#2f6f9c'),
+      motif: hex('#fbf3e4'),
+      tepi: hex('#f0c043'),
+      rumbai: hex('#fbf3e4'),
+    },
+    POLA.mayolika,
+  );
+  perabot(k, mejaAmalfi);
   propAmalfi(k);
   return k;
 }

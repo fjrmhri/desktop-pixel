@@ -12,7 +12,8 @@ import {
   tangga,
   WARNA_PAGODA,
 } from './pustaka.mjs';
-import { kanvasDepan, karpet, lampion, lantaiPapan, perabot, propKyoto } from './depan.mjs';
+import { mejaKyoto } from './meja.mjs';
+import { POLA, kanvasDepan, karpet, lampion, lantaiPapan, perabot, propKyoto } from './depan.mjs';
 
 const VX = 240;
 const VY = 126;
@@ -283,13 +284,17 @@ export function depanKyoto() {
   k.kotak(0, 6, LEBAR, 1, G[0]);
   lampion(k.gantung, 100, 14, 15, 22, hex('#f7e3bd'), hex('#cfa978'), hex('#dcbf93'));
   lampion(k.gantung, 384, 14, 15, 22, hex('#f7e3bd'), hex('#cfa978'), hex('#dcbf93'));
-  karpet(k, {
-    dasar: hex('#8c3a3f'),
-    motif: hex('#e8c58a'),
-    tepi: hex('#4f2230'),
-    rumbai: hex('#e8c58a'),
-  });
-  perabot(k);
+  karpet(
+    k,
+    {
+      dasar: hex('#8c3a3f'),
+      motif: hex('#e8c58a'),
+      tepi: hex('#4f2230'),
+      rumbai: hex('#e8c58a'),
+    },
+    POLA.shippo,
+  );
+  perabot(k, mejaKyoto);
   propKyoto(k);
   return k;
 }

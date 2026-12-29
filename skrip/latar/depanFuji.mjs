@@ -1,5 +1,6 @@
 import { LEBAR, hex } from './pustaka.mjs';
-import { kanvasDepan, karpet, lampion, lantaiPapan, perabot, propFuji } from './depan.mjs';
+import { mejaFuji } from './meja.mjs';
+import { POLA, kanvasDepan, karpet, lampion, lantaiPapan, perabot, propFuji } from './depan.mjs';
 
 const GELAP = ['#2a1a26', '#43283a', '#5e3843', '#80504b', '#a87058'].map(hex);
 
@@ -33,13 +34,17 @@ export function depanFuji() {
   }
   lampion(k.gantung, 100, 12, 15, 20, hex('#e2563f'), hex('#a8353a'), hex('#c4463b'));
   lampion(k.gantung, 384, 12, 15, 20, hex('#e2563f'), hex('#a8353a'), hex('#c4463b'));
-  karpet(k, {
-    dasar: hex('#36506f'),
-    motif: hex('#e6d3b0'),
-    tepi: hex('#243650'),
-    rumbai: hex('#e6d3b0'),
-  });
-  perabot(k);
+  karpet(
+    k,
+    {
+      dasar: hex('#36506f'),
+      motif: hex('#e6d3b0'),
+      tepi: hex('#243650'),
+      rumbai: hex('#e6d3b0'),
+    },
+    POLA.ombak,
+  );
+  perabot(k, mejaFuji);
   propFuji(k);
   return k;
 }

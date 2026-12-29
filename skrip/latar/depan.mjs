@@ -1,7 +1,7 @@
-import { Kanvas, LEBAR, TINGGI, derau, hex, jepit, kali } from './pustaka.mjs';
+import { Kanvas, LEBAR, TINGGI, derau, derauHalus, hex, jepit, kali } from './pustaka.mjs';
 
 const KAYU = ['#3d2430', '#5e3a36', '#83523f', '#a86f4b', '#cf9762', '#edc48a'].map(hex);
-const TINTA = hex('#241826');
+export const TINTA = hex('#241826');
 
 /** Kanvas teras; `gantung` memuat lampion atau dedaunan yang berayun. */
 export function kanvasDepan() {
@@ -10,57 +10,35 @@ export function kanvasDepan() {
   return k;
 }
 
+/** Kayu berserat panjang; `ramp` lima warna dari gelap ke terang. */
+export function kayu(k, x, y, w, h, ramp) {
+  k.isi(x, y, x + w, y + h, (px, py) => {
+    const serat = derauHalus(px / 9 + derau(py, 2, 3) * 90, 3);
+    const halus = derau(px >> 1, py, 4);
+    const nada = serat > 0.74 ? 1 : serat < 0.24 ? -1 : 0;
+    return ramp[jepit(2 + nada + (nada > 0 && halus > 0.9 ? 1 : 0), 0, 4)];
+  });
+}
+
 function papanKayu(k, x, y, w, h, nada = 2) {
-  for (let j = 0; j < h; j++)
-    for (let i = 0; i < w; i++) {
-      const serat = derau((x + i) >> 3, y + j, 3) * 0.7 + derau((x + i) >> 1, y + j, 4) * 0.3;
-      k.titik(x + i, y + j, KAYU[nada + (serat > 0.78 ? 1 : serat < 0.16 ? -1 : 0)]);
-    }
+  kayu(
+    k,
+    x,
+    y,
+    w,
+    h,
+    [-2, -1, 0, 1, 2].map((i) => KAYU[jepit(nada + i, 0, 5)]),
+  );
 }
 
-function panel(k, x, y, w, h) {
-  papanKayu(k, x, y, w, h, 2);
-  k.kotak(x, y, w, 1, KAYU[1]);
-  k.kotak(x, y, 1, h, KAYU[1]);
-  k.kotak(x, y + h - 1, w, 1, KAYU[3]);
-  k.kotak(x + w - 1, y, 1, h, KAYU[3]);
-}
-
-/** Meja, laptop, lampu, mug, tanaman, meja kecil radio, kasur kucing. Posisinya sama di semua latar. */
-export function perabot(k) {
+/** Meja sesuai latar, laptop, kasur kucing, dan sudut santai. Posisinya sama di semua latar. */
+export function perabot(k, meja) {
   k.isi(150, 211, 332, 219, (x, y) => {
     const i = y * LEBAR + x;
     if (!k.a[i] || (y > 215 && (x + y) % 2)) return null;
     return kali([k.rgb[i * 3], k.rgb[i * 3 + 1], k.rgb[i * 3 + 2]], 0.62);
   });
-  // Rongga kaki
-  k.kotak(158, 174, 164, 38, KAYU[0]);
-  k.kotak(206, 176, 64, 34, hex('#2c1a2a'));
-  k.kotak(206, 176, 64, 3, TINTA);
-  // Kabinet kiri
-  papanKayu(k, 158, 174, 48, 39, 2);
-  k.kotak(158, 174, 1, 39, KAYU[3]);
-  panel(k, 163, 180, 38, 27);
-  k.kotak(196, 191, 2, 5, hex('#f0c25a'));
-  // Laci kanan
-  papanKayu(k, 270, 174, 52, 39, 2);
-  for (const y of [178, 190, 202]) {
-    panel(k, 274, y, 44, 10);
-    k.kotak(292, y + 4, 8, 1, hex('#f0c25a'));
-    k.kotak(292, y + 5, 8, 1, hex('#8d5b34'));
-  }
-  k.kotak(269, 174, 1, 39, TINTA);
-  k.kotak(206, 174, 1, 39, TINTA);
-  k.kotak(158, 212, 48, 2, TINTA);
-  k.kotak(270, 212, 52, 2, TINTA);
-  k.kotak(158, 174, 164, 2, KAYU[0]);
-  // Permukaan
-  papanKayu(k, 155, 167, 170, 5, 3);
-  k.kotak(155, 166, 170, 1, KAYU[5]);
-  k.kotak(155, 172, 170, 2, KAYU[1]);
-  k.kotak(154, 167, 1, 6, TINTA);
-  k.kotak(325, 167, 1, 6, TINTA);
-  k.kotak(155, 174, 170, 1, TINTA);
+  meja(k);
   // Laptop
   k.kotak(223, 148, 34, 21, TINTA);
   k.kotak(224, 149, 32, 20, hex('#59657e'));
@@ -68,75 +46,10 @@ export function perabot(k) {
   k.kotak(226, 150, 28, 18, hex('#1d3156'));
   k.kotak(219, 168, 42, 3, hex('#8f9cb0'));
   k.kotak(219, 168, 42, 1, hex('#d3dde6'));
-  k.kotak(219, 171, 42, 1, KAYU[1]);
+  k.kotak(219, 171, 42, 1, TINTA);
   // Tetikus
   k.kotak(258, 170, 4, 2, hex('#e8e2ea'));
   k.kotak(258, 171, 4, 1, hex('#8f8aa6'));
-  // Lampu meja
-  for (let j = 0; j < 7; j++)
-    k.kotak(
-      166 - Math.floor(j / 1.6) + 1,
-      148 + j,
-      7 + Math.floor(j / 1.6) * 2,
-      1,
-      hex(j === 0 ? '#ffe9b0' : j < 5 ? '#f2bd5c' : '#c98440'),
-    );
-  k.kotak(169, 155, 2, 11, hex('#7a6170'));
-  k.kotak(169, 155, 1, 11, hex('#b69aa0'));
-  k.kotak(165, 166, 10, 2, hex('#7a6170'));
-  k.kotak(165, 166, 10, 1, hex('#b69aa0'));
-  // Mug
-  k.kotak(262, 162, 6, 7, hex('#f4e6cc'));
-  k.kotak(262, 162, 6, 1, hex('#6a4030'));
-  k.kotak(267, 163, 1, 6, hex('#c9a98c'));
-  k.kotak(262, 165, 5, 1, hex('#d2603f'));
-  k.kotak(268, 163, 2, 1, hex('#f4e6cc'));
-  k.kotak(269, 164, 1, 2, hex('#f4e6cc'));
-  k.kotak(268, 166, 2, 1, hex('#c9a98c'));
-  // Tanaman meja
-  k.kotak(312, 162, 10, 2, hex('#e08a5a'));
-  k.kotak(313, 164, 8, 5, hex('#bd5f43'));
-  k.kotak(313, 164, 2, 5, hex('#d97a50'));
-  k.rumpun([[317, 154, 8, 7]], ['#22483f', '#35694c', '#559259', '#8dc06c'].map(hex), 71, {
-    r: 2.4,
-    rapat: 1.3,
-  });
-  // Meja kecil dan radio
-  k.kotak(335, 172, 44, 3, KAYU[3]);
-  k.kotak(335, 172, 44, 1, KAYU[5]);
-  k.kotak(337, 175, 40, 1, TINTA);
-  papanKayu(k, 337, 176, 40, 4, 2);
-  for (const x of [337, 374]) {
-    k.kotak(x, 176, 3, 29, KAYU[2]);
-    k.kotak(x, 176, 1, 29, KAYU[3]);
-  }
-  k.kotak(340, 194, 34, 2, KAYU[3]);
-  k.kotak(340, 196, 34, 1, KAYU[0]);
-  [
-    ['#c65342', 9],
-    ['#3d7d92', 11],
-    ['#e0b04c', 8],
-    ['#5b8a5a', 10],
-    ['#8a5a86', 11],
-  ].forEach(([c, h], i) => {
-    k.kotak(343 + i * 5, 194 - h, 4, h, hex(c));
-    k.kotak(343 + i * 5, 194 - h, 1, h, kali(hex(c), 1.25));
-  });
-  k.kotak(338, 161, 21, 11, TINTA);
-  k.kotak(339, 162, 19, 9, hex('#c44d42'));
-  k.kotak(339, 162, 19, 1, hex('#ee8b66'));
-  k.kotak(341, 164, 7, 5, hex('#3a2230'));
-  for (const y of [164, 166, 168]) k.kotak(341, y, 7, 1, hex('#8e6a68'));
-  k.kotak(350, 164, 6, 2, hex('#ffe2a0'));
-  k.kotak(351, 168, 2, 2, hex('#f0c25a'));
-  k.kotak(354, 168, 2, 2, hex('#f0c25a'));
-  k.garis(356, 160, 360, 152, hex('#b8c0c8'));
-  k.kotak(366, 166, 8, 6, hex('#bd5f43'));
-  k.kotak(366, 166, 8, 1, hex('#e08a5a'));
-  k.kotak(368, 157, 4, 9, hex('#4b8a56'));
-  k.kotak(368, 157, 1, 9, hex('#8dc06c'));
-  k.kotak(366, 160, 2, 3, hex('#4b8a56'));
-  k.kotak(372, 158, 2, 3, hex('#35694c'));
   // Kasur kucing
   k.elips(437, 206, 22, 8, TINTA);
   k.elips(437, 205, 21, 7, hex('#b0604c'));
@@ -158,7 +71,7 @@ function lilin(k, x, dasar, t) {
   k.titik(x + 2, dasar - t - 1, hex('#4a2f2a'));
 }
 
-/** Pouf rajut berisi buku dan cokelat hangat, keranjang wol, lilin, dan kue di meja. */
+/** Pouf rajut berisi buku dan cokelat hangat, keranjang wol, dan lilin lantai. */
 function sudutNyaman(k) {
   // Pouf
   bayang(k, 387, 253, 25, 6);
@@ -227,29 +140,11 @@ function sudutNyaman(k) {
         j === 11 && i % 2 ? hex('#5a3a34') : WOL[j % 5 === 3 ? 0 : (i + j) % 3 ? 3 : 2],
       );
   for (let i = 0; i < 9; i += 2) k.kotak(137 + i, 236, 1, 2, WOL[3]);
-  // Lilin lantai dan lilin meja
+  // Lilin lantai
   bayang(k, 336, 218, 11, 3);
   lilin(k, 328, 218, 11);
   lilin(k, 334, 219, 7);
   lilin(k, 340, 218, 9);
-  k.kotak(180, 161, 8, 7, hex('#b9774f'));
-  k.kotak(180, 161, 1, 7, hex('#e3a878'));
-  k.kotak(187, 161, 1, 7, hex('#7d4a38'));
-  k.kotak(181, 161, 6, 1, hex('#ffeec4'));
-  k.titik(184, 160, hex('#4a2f2a'));
-  // Piring kue
-  k.kotak(272, 167, 12, 1, hex('#fff6e8'));
-  k.kotak(273, 168, 10, 1, hex('#bfa695'));
-  for (const [x, y] of [
-    [273, 164],
-    [279, 164],
-    [276, 161],
-  ]) {
-    k.kotak(x, y, 4, 3, hex('#d49a5c'));
-    k.kotak(x, y, 4, 1, hex('#efc284'));
-    k.titik(x + 1, y + 1, hex('#5e3528'));
-    k.titik(x + 3, y + 2, hex('#5e3528'));
-  }
 }
 
 /** Lantai papan (Jepang) dengan garis menuju titik hilang. */
@@ -263,7 +158,7 @@ export function lantaiPapan(k, y0, ramp) {
     const sambung = Math.floor((x + derau(baris, 1) * 200) / 86);
     if (Math.floor((x + 1 + derau(baris, 1) * 200) / 86) !== sambung) return ramp[0];
     const nada = derau(sambung, baris, 7);
-    const serat = derau((x + baris * 31) >> 4, y, 11) * 0.65 + derau(x >> 2, y, 12) * 0.35;
+    const serat = derauHalus(x / 13 + derau(y, baris, 11) * 90, 12);
     return ramp[
       jepit(
         2 + (nada > 0.7 ? 1 : nada < 0.25 ? -1 : 0) + (serat > 0.8 ? 1 : serat < 0.17 ? -1 : 0),
@@ -294,7 +189,55 @@ export function lantaiUbin(k, y0, warna, nat, terang) {
   });
 }
 
-export function karpet(k, warna) {
+/** Motif karpet: 0 dasar, 1 motif, 2 tepi. (px, py) diukur dari tengah karpet. */
+export const POLA = {
+  /** Ombak seigaiha. */
+  ombak(px, py) {
+    for (let n = 0; n < 3; n++) {
+      const baris = Math.floor(py / 5) + n;
+      const dx = ((((px + (baris % 2 ? 12 : 0)) % 24) + 24) % 24) - 12;
+      const d = Math.hypot(dx / 12, (py - (baris + 1) * 5) / 10);
+      if (d <= 1) return d > 0.86 ? 1 : d > 0.6 ? 0 : d > 0.46 ? 1 : d > 0.2 ? 0 : 2;
+    }
+    return 0;
+  },
+  /** Lingkaran bertaut shippo. */
+  shippo(px, py) {
+    let garis = 0;
+    for (const [ox, oy] of [
+      [0, 0],
+      [13, 7],
+    ]) {
+      const dx = ((((px + ox + 13) % 26) + 26) % 26) - 13;
+      const dy = ((((py + oy + 7) % 14) + 14) % 14) - 7;
+      const d = Math.hypot(dx / 13, dy / 7);
+      if (Math.abs(d - 0.96) < 0.075) garis = 1;
+      else if (d < 0.2) garis = 2;
+    }
+    return garis;
+  },
+  /** Bintang mayolika. */
+  mayolika(px, py) {
+    const dx = Math.abs(((((px + 11) % 22) + 22) % 22) - 11);
+    const dy = Math.abs(((((py + 6) % 12) + 12) % 12) - 6) * 1.83;
+    if (dx + dy < 3) return 2;
+    if (Math.abs(dx - dy) < 1.7 && dx + dy < 16) return 1;
+    if (Math.min(dx, dy) < 1 && dx + dy < 9) return 1;
+    return dx + dy > 19 ? 2 : 0;
+  },
+  /** Damas berlekuk. */
+  damas(px, py) {
+    const baris = Math.floor((py + 40) / 8);
+    const x = ((((px + (baris % 2 ? 11 : 0)) % 22) + 22) % 22) - 11;
+    const y = (((py + 40) % 8) - 4) * 1.6;
+    const lekuk = Math.abs(Math.abs(x) - 7 - Math.cos((y / 6.4) * Math.PI) * 2.6);
+    if (lekuk < 0.9) return 1;
+    const d = Math.abs(x) * 0.9 + Math.abs(y);
+    return d < 1.6 ? 2 : d < 4.6 && (Math.abs(x) < 1 || Math.abs(y) < 1.7) ? 1 : 0;
+  },
+};
+
+export function karpet(k, warna, pola) {
   const { dasar, motif, tepi, rumbai } = warna;
   for (let y = 222; y < 252; y++) {
     const f = (y - 222) / 29;
@@ -307,14 +250,7 @@ export function karpet(k, warna) {
       if (tepiJarak < 0.035) c = tepi;
       else if (tepiJarak < 0.09) c = motif;
       else if (tepiJarak < 0.12) c = tepi;
-      else {
-        const p = Math.abs(((((u * 3.5) % 1) + 1.5) % 1) - 0.5) * 2;
-        const q = Math.abs(f - 0.5) * 2.2;
-        const d = p + q;
-        if (d < 0.25) c = tepi;
-        else if (d < 0.5) c = motif;
-        else if (d > 0.88 && d < 1.0) c = motif;
-      }
+      else c = [dasar, motif, tepi][pola(Math.round(u * 78), y - 237)];
       if (derau(x, y, 8) > 0.86) c = kali(c, 0.9);
       k.titik(x, y, c);
     }
@@ -339,9 +275,9 @@ export function lampion(k, x, y, w, h, badan, gelap, garis) {
   k.kotak(x, y + 4 + h, 1, 4, hex('#c44d42'));
 }
 
-const DAUN = ['#1f3f38', '#33624a', '#54875a', '#8bb86c'].map(hex);
+export const DAUN = ['#1f3f38', '#33624a', '#54875a', '#8bb86c'].map(hex);
 
-function bayang(k, cx, cy, rx, ry) {
+export function bayang(k, cx, cy, rx, ry) {
   k.isi(cx - rx, cy - ry, cx + rx + 1, cy + ry + 1, (x, y) => {
     const i = y * LEBAR + x;
     if (!k.a[i] || ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1) return null;
