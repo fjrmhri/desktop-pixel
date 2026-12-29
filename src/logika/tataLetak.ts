@@ -75,7 +75,7 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
   },
   token: {
     lebar: 340,
-    tinggi: 460,
+    tinggi: 490,
     dapatDiubahUkuran: true,
     minLebar: 300,
     minTinggi: 300,
