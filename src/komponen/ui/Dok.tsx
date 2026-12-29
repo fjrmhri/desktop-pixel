@@ -21,6 +21,7 @@ const WIDGET: { id: IdWidget; label: string; ikon: NamaIkon }[] = [
   { id: 'jurnal', label: 'Jurnal', ikon: 'jurnal' },
   { id: 'pomodoro', label: 'Fokus', ikon: 'cangkir' },
   { id: 'musik', label: 'Musik', ikon: 'musik' },
+  { id: 'komputer', label: 'Komputer', ikon: 'komputer' },
 ];
 
 const JEDA_PUDAR_MS = 8000;

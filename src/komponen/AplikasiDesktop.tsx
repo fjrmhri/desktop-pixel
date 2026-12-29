@@ -8,6 +8,7 @@ import { useKeadaanAdegan } from '@/kait/useKeadaanAdegan';
 import { usePomodoroLatar } from '@/kait/usePomodoroLatar';
 import { KonteksViewport, useViewportState } from '@/kait/useViewport';
 import { isiDataContohJikaPerlu } from '@/layanan/dataContoh';
+import { pasangInfoSistem } from '@/layanan/infoSistem';
 import { hentikanPemutar, muatDaftarMusik } from '@/layanan/pemutarMusik';
 import { aturSuasana, guntur, hentikanSuasana } from '@/layanan/suasana';
 import { mulaiPenjadwalCuaca } from '@/layanan/penjadwalCuaca';
@@ -25,6 +26,7 @@ import CatatanTempel from './widget/CatatanTempel';
 import Jam from './widget/Jam';
 import Jurnal from './widget/Jurnal';
 import Kalender from './widget/Kalender';
+import Komputer from './widget/Komputer';
 import Musik from './widget/Musik';
 import Pengaturan from './widget/Pengaturan';
 import Pomodoro from './widget/Pomodoro';
@@ -66,6 +68,7 @@ export default function AplikasiDesktop() {
     keadaan.anginKmh,
   ]);
 
+  useEffect(() => pasangInfoSistem(), []);
   useEffect(() => () => hentikanSuasana(), []);
   const setOverridePose = usePomodoro((s) => s.setOverridePose);
   const namaKucing = usePengaturan((s) => s.namaKucing);
@@ -102,6 +105,7 @@ export default function AplikasiDesktop() {
     <Tugas key="tugas" />,
     <Kalender key="kalender" />,
     <Jurnal key="jurnal" />,
+    <Komputer key="komputer" />,
     ...daftarCatatan.map((c) => <CatatanTempel key={`catatan:${c.id}`} id={c.id} />),
   ];
 
