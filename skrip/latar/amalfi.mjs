@@ -10,7 +10,7 @@ import {
   kali,
   tangga,
 } from './pustaka.mjs';
-import { karpet, lantaiUbin, perabot } from './depan.mjs';
+import { kanvasDepan, karpet, lantaiUbin, perabot, propAmalfi } from './depan.mjs';
 
 const HANGAT = hex('#ffcb70');
 const LAUT = 108;
@@ -77,24 +77,6 @@ function rumah(k, x, y, w, h, warna, acak, { genting = false, haze = 0.03 } = {}
     k.kotak(x + muka + Math.floor(samping / 2), y - h + 4, 1, 3, hex('#3f4a68'), HANGAT, 0.8);
 }
 
-function layar(k, x, y, s, warna) {
-  k.haze = 0.1;
-  for (let j = 0; j < s; j++) {
-    k.kotak(
-      x - Math.round((j * 0.6 * s) / s),
-      y - s - 1 + j,
-      Math.round(j * 0.6) + 1,
-      1,
-      kali(warna, 0.9),
-    );
-    k.kotak(x + 2, y - s - 1 + j, Math.round(j * 0.42), 1, warna);
-  }
-  k.kotak(x + 1, y - s - 3, 1, s + 3, hex('#6a5048'));
-  const w = Math.round(s * 1.2);
-  k.kotak(x - w / 2, y - 1, w, 2, hex('#f7efe0'));
-  k.kotak(x - w / 2 + 1, y + 1, w - 2, 1, hex('#b0564a'));
-}
-
 export function gambarAmalfi() {
   const k = new Kanvas();
   const acak = buatAcak(314);
@@ -156,6 +138,7 @@ export function gambarAmalfi() {
   k.isi(0, LAUT + 1, LEBAR, 204, () => hex('#010203'));
 
   // Tebing kanan
+  k.mode = 1;
   const tepi = (y) =>
     300 - (y - 30) * 0.42 + derauHalus(y / 7, 11) * 12 - jepit((y - 128) / 20, 0, 1) * 30;
   const puncak = (x) =>
@@ -272,22 +255,8 @@ export function gambarAmalfi() {
   k.kotak(222, 140, 1, 12, hex('#3a2f40'));
   k.kotak(221, 138, 3, 3, hex('#fff0c0'), HANGAT, 1);
   k.lampu(222, 140, 18, HANGAT, 0.4);
-  layar(k, 148, 126, 21, hex('#fffaf0'));
-  layar(k, 116, 116, 10, hex('#fff0dc'));
-  layar(k, 236, 118, 11, hex('#ffe2c8'));
-  k.haze = 0.03;
-  for (const [x, y, c] of [
-    [196, 146, '#c8453d'],
-    [176, 158, '#2f7fae'],
-    [106, 150, '#e8b04a'],
-  ]) {
-    k.kotak(x, y, 16, 3, hex(c));
-    k.kotak(x - 1, y - 1, 18, 1, hex('#fff4e0'));
-    k.kotak(x + 1, y + 3, 14, 1, kali(hex(c), 0.6));
-    k.kotak(x + 5, y - 4, 5, 3, hex('#fff4e0'));
-    k.kotak(x + 6, y - 3, 3, 1, hex('#4a5a78'), HANGAT, 0.9);
-  }
   // Semak depan kiri: bugenvil dan zaitun
+  k.mode = 3;
   k.haze = 0;
   k.rumpun(
     [
@@ -337,7 +306,7 @@ export function gambarAmalfi() {
 }
 
 export function depanAmalfi() {
-  const k = new Kanvas();
+  const k = kanvasDepan();
   lantaiUbin(
     k,
     201,
@@ -371,7 +340,8 @@ export function depanAmalfi() {
     k.kotak(x, 8, 5, 1, hex('#5a3a34'));
   }
   const daun = ['#1f4a34', '#34693c', '#5a9048', '#93bd5a'].map(hex);
-  k.rumpun(
+  const g = k.gantung;
+  g.rumpun(
     [
       [8, 10, 24, 11],
       [42, 7, 22, 8],
@@ -391,7 +361,7 @@ export function depanAmalfi() {
     81,
     { r: 3.4 },
   );
-  k.rumpun([[240, 2, 70, 3]], daun, 83, { r: 2.4, rapat: 0.7 });
+  g.rumpun([[240, 2, 70, 3]], daun, 83, { r: 2.4, rapat: 0.7 });
   for (const [x, y] of [
     [14, 22],
     [30, 15],
@@ -408,12 +378,12 @@ export function depanAmalfi() {
     [470, 20],
     [368, 10],
   ]) {
-    k.kotak(x - 1, y - 3, 3, 7, hex('#f5cf3f'));
-    k.kotak(x - 2, y - 2, 5, 5, hex('#f5cf3f'));
-    k.kotak(x + 1, y + 1, 2, 2, hex('#d29a2c'));
-    k.titik(x, y + 4, hex('#d29a2c'));
-    k.kotak(x - 1, y - 2, 1, 2, hex('#fff3a8'));
-    k.titik(x, y - 4, hex('#1f4a34'));
+    g.kotak(x - 1, y - 3, 3, 7, hex('#f5cf3f'));
+    g.kotak(x - 2, y - 2, 5, 5, hex('#f5cf3f'));
+    g.kotak(x + 1, y + 1, 2, 2, hex('#d29a2c'));
+    g.titik(x, y + 4, hex('#d29a2c'));
+    g.kotak(x - 1, y - 2, 1, 2, hex('#fff3a8'));
+    g.titik(x, y - 4, hex('#1f4a34'));
   }
   for (const [x, w] of [
     [30, 1],
@@ -443,5 +413,6 @@ export function depanAmalfi() {
     rumbai: hex('#fbf3e4'),
   });
   perabot(k);
+  propAmalfi(k);
   return k;
 }

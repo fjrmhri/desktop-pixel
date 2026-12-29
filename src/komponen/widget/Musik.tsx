@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gambarSampul, UKURAN_SAMPUL } from '@/adegan/sampulMusik';
 import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
 import Ikon from '@/komponen/ui/Ikon';
+import Rentang from '@/komponen/ui/Rentang';
 import Tab from '@/komponen/ui/Tab';
 import { berkasSampul, muatDaftarAset } from '@/layanan/daftarAset';
 import { alihPutar, aturVolume, berikut, cari, pilihGenre, sebelum } from '@/layanan/pemutarMusik';
@@ -116,12 +117,10 @@ export default function Musik() {
           </div>
           <div className={gaya.progres}>
             <span>{formatDurasi(posisi)}</span>
-            <input
-              type="range"
-              min={0}
+            <Rentang
               max={durasi || 0}
               step={1}
-              value={Math.min(posisi, durasi || 0)}
+              nilai={Math.min(posisi, durasi || 0)}
               disabled={!durasi}
               aria-label="Posisi lagu"
               onChange={(e) => cari(Number(e.target.value))}
@@ -171,11 +170,9 @@ export default function Musik() {
             </button>
             <span className={gaya.volume}>
               <Ikon nama="volume" />
-              <input
-                type="range"
-                min={0}
+              <Rentang
                 max={100}
-                value={Math.round(volume * 100)}
+                nilai={Math.round(volume * 100)}
                 aria-label="Volume musik"
                 onChange={(e) => aturVolume(Number(e.target.value) / 100)}
               />

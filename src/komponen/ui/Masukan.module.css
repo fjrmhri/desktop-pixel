@@ -5,7 +5,7 @@
   line-height: 1;
   padding: 4px 6px;
   border: 2px solid var(--bingkai);
-  background: #fffaf0;
+  background: var(--masukan);
   color: var(--tinta);
   border-radius: 0;
 }

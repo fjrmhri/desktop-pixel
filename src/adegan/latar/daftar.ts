@@ -11,6 +11,15 @@ export interface Lentera {
   x: number;
   y: number;
   warna: string;
+  /** Berdiri di lantai, tidak ikut berayun. */
+  diam?: boolean;
+}
+
+/** Tiang pagar teras untuk bayangan di lantai. */
+export interface Pagar {
+  awal: number;
+  jarak: number;
+  lebar: number;
 }
 
 export type JenisPartikel = 'kelopak' | 'daun' | 'camar';
@@ -20,6 +29,9 @@ export interface KonfigLatar {
   bukaan: Kotak;
   /** Batas bawah gradasi langit. */
   horison: number;
+  /** Baris pertama permukaan air; null bila tidak ada air. */
+  air: number | null;
+  pagar: Pagar;
   matahari: Record<Exclude<FaseWaktu, 'malam'>, [number, number]>;
   bulan: [number, number];
   lentera: Lentera[];
@@ -42,6 +54,8 @@ export const KONFIG_LATAR: Record<Exclude<IdLatar, 'kamar'>, KonfigLatar> = {
   fuji: {
     bukaan: BUKAAN,
     horison: 134,
+    air: 133,
+    pagar: { awal: 12, jarak: 38, lebar: 6 },
     matahari: { pagi: [286, 84], siang: [282, 34], sore: [148, 92] },
     bulan: [286, 44],
     lentera: [
@@ -53,17 +67,22 @@ export const KONFIG_LATAR: Record<Exclude<IdLatar, 'kamar'>, KonfigLatar> = {
   kyoto: {
     bukaan: BUKAAN,
     horison: 126,
+    air: null,
+    pagar: { awal: 0, jarak: 25, lebar: 20 },
     matahari: { pagi: [300, 66], siang: [306, 36], sore: [176, 76] },
     bulan: [306, 42],
     lentera: [
       { x: 100, y: 27, warna: '#FFC766' },
       { x: 384, y: 27, warna: '#FFC766' },
+      { x: 20, y: 198, warna: '#FFD79A', diam: true },
     ],
     partikel: 'daun',
   },
   amalfi: {
     bukaan: BUKAAN,
     horison: 110,
+    air: 109,
+    pagar: { awal: 1, jarak: 10, lebar: 5 },
     matahari: { pagi: [232, 82], siang: [214, 34], sore: [150, 88] },
     bulan: [214, 40],
     lentera: [],
@@ -72,6 +91,8 @@ export const KONFIG_LATAR: Record<Exclude<IdLatar, 'kamar'>, KonfigLatar> = {
   venesia: {
     bukaan: BUKAAN,
     horison: 126,
+    air: 126,
+    pagar: { awal: 4, jarak: 9, lebar: 3 },
     matahari: { pagi: [292, 76], siang: [178, 40], sore: [200, 92] },
     bulan: [180, 44],
     lentera: [

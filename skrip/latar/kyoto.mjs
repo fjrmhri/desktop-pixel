@@ -12,7 +12,7 @@ import {
   tangga,
   WARNA_PAGODA,
 } from './pustaka.mjs';
-import { karpet, lampion, lantaiPapan, perabot } from './depan.mjs';
+import { kanvasDepan, karpet, lampion, lantaiPapan, perabot, propKyoto } from './depan.mjs';
 
 const VX = 240;
 const VY = 126;
@@ -131,25 +131,6 @@ function lenteraDinding(k, sisi, z, h, merah) {
   k.lampu(x, y + t / 2, 30 / z + 5, merah ? hex('#ff8a4a') : HANGAT, 0.42);
 }
 
-function orang(k, x, y, t, kimono, obi, payung) {
-  k.kotak(x - 1, y - t, 3, 3, hex('#2a1d28'));
-  k.kotak(x - 1, y - t + 2, 3, 1, hex('#e6b48f'));
-  k.kotak(x - 2, y - t + 3, 5, t - 4, kimono);
-  k.kotak(x + 2, y - t + 3, 1, t - 4, kali(kimono, 0.7));
-  k.kotak(x - 2, y - t + 6, 5, 2, obi);
-  k.kotak(x - 1, y - 1, 3, 1, hex('#2a1d28'));
-  if (!payung) return;
-  for (let j = 0; j < 4; j++)
-    k.kotak(
-      x - 2 - j * 2,
-      y - t - 6 + j,
-      5 + j * 4,
-      1,
-      j === 3 ? kali(payung, 0.75) : j === 0 ? hex('#f7e3bd') : payung,
-    );
-  k.kotak(x, y - t - 3, 1, 3, KAYU[0]);
-}
-
 export function gambarKyoto() {
   const k = new Kanvas();
   // Bukit musim gugur di kejauhan
@@ -240,13 +221,10 @@ export function gambarKyoto() {
       if (i < 5) k.lampu(VX - (sisi * A) / m, VY + 30 / m, 34 / m, HANGAT, 0.3);
     }
   }
-  k.haze = 0.05;
-  orang(k, 206, 150, 17, hex('#d0698a'), hex('#f0d9a0'), hex('#c8453d'));
-  orang(k, 278, 147, 15, hex('#4d6f9c'), hex('#e8c06a'), null);
-  orang(k, 286, 148, 15, hex('#7a5a92'), hex('#f0d9a0'), null);
   k.haze = 0;
 
   // Mapel pembingkai
+  k.mode = 3;
   k.garis(-2, 40, 44, 26, KAYU[0], 5);
   k.garis(44, 26, 92, 30, KAYU[0], 3);
   k.garis(40, 27, 66, 12, KAYU[0], 2);
@@ -283,7 +261,7 @@ export function gambarKyoto() {
 }
 
 export function depanKyoto() {
-  const k = new Kanvas();
+  const k = kanvasDepan();
   const G = ['#1f1720', '#33242b', '#4a3336', '#674640', '#8d6350'].map(hex);
   lantaiPapan(k, 201, ['#33222b', '#553834', '#6f4a3e', '#85594a', '#a5755a'].map(hex));
   // Pagar kisi bambu
@@ -303,8 +281,8 @@ export function depanKyoto() {
   k.kotak(0, 0, LEBAR, 7, G[2]);
   k.kotak(0, 1, LEBAR, 1, G[3]);
   k.kotak(0, 6, LEBAR, 1, G[0]);
-  lampion(k, 100, 14, 15, 22, hex('#f7e3bd'), hex('#cfa978'), hex('#dcbf93'));
-  lampion(k, 384, 14, 15, 22, hex('#f7e3bd'), hex('#cfa978'), hex('#dcbf93'));
+  lampion(k.gantung, 100, 14, 15, 22, hex('#f7e3bd'), hex('#cfa978'), hex('#dcbf93'));
+  lampion(k.gantung, 384, 14, 15, 22, hex('#f7e3bd'), hex('#cfa978'), hex('#dcbf93'));
   karpet(k, {
     dasar: hex('#8c3a3f'),
     motif: hex('#e8c58a'),
@@ -312,5 +290,6 @@ export function depanKyoto() {
     rumbai: hex('#e8c58a'),
   });
   perabot(k);
+  propKyoto(k);
   return k;
 }

@@ -1,7 +1,9 @@
 'use client';
 
+import type { NamaIkon } from '@/adegan/sprite/ikon';
 import { useDebug } from '@/kait/useDebug';
 import { useJam } from '@/kait/useJam';
+import { useKeadaanAdegan } from '@/kait/useKeadaanAdegan';
 import { perbaruiCuaca } from '@/layanan/penjadwalCuaca';
 import { cuacaDipaksa, labelCuacaTampil } from '@/logika/keadaanAdegan';
 import { dua, formatTanggalPanjang, sapaan } from '@/logika/tanggal';
@@ -14,7 +16,20 @@ import Tombol from '@/komponen/ui/Tombol';
 import { ukuranProps } from './ukuran';
 import gaya from './Jam.module.css';
 
+const WARNA_CUACA: Partial<Record<NamaIkon, string>> = {
+  cerah: '#e8a33a',
+  bulan: '#d9b45c',
+  hujan: '#4d8fc0',
+  badai: '#8a6cc0',
+};
+
 export default function Jam() {
+  const keadaan = useKeadaanAdegan();
+  const ikonCuaca: NamaIkon = keadaan.kabut
+    ? 'kabut'
+    : keadaan.kategori === 'cerah' && keadaan.fase === 'malam'
+      ? 'bulan'
+      : keadaan.kategori;
   const sekarang = useJam(1000);
   const d = new Date(sekarang);
   const nama = usePengaturan((s) => s.nama);
@@ -55,6 +70,11 @@ export default function Jam() {
         <div className={gaya.tanggal}>{formatTanggalPanjang(d)}</div>
         <div className={gaya.sapaan}>{sapaan(d, nama)}</div>
         <div className={gaya.cuaca} title={tooltip}>
+          {label && (
+            <span style={{ color: WARNA_CUACA[ikonCuaca] ?? 'var(--tinta-lembut)' }}>
+              <Ikon nama={ikonCuaca} skala={1.5} />
+            </span>
+          )}
           <span>{barisCuaca}</span>
           {!label && status === 'gagal' && (
             <Tombol

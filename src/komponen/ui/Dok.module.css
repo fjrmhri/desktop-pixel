@@ -1,31 +1,104 @@
 .dok {
   position: fixed;
-  bottom: 12px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 1000;
-  height: 48px;
+  height: 44px;
   display: flex;
-  gap: 4px;
-  padding: 4px;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
   background: var(--kertas);
-  border: 3px solid var(--bingkai);
-  box-shadow: 4px 4px 0 var(--bayangan);
+  color: var(--tinta);
+  box-shadow: var(--bingkai-piksel);
   transition: opacity 0.4s;
 }
 
 .tombol {
   position: relative;
   width: 40px;
-  height: 34px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 0;
   background: none;
-  color: var(--tinta);
+  color: var(--tinta-lembut);
   cursor: pointer;
   padding: 0;
+}
+
+.tombol > svg {
+  transition: transform 0.12s steps(3);
+}
+
+.tombol:hover:not(:disabled) > svg,
+.tombol:focus-visible > svg {
+  transform: translateY(-3px);
+}
+
+.tombol[aria-pressed='true'],
+.tombol[aria-expanded='true'],
+.tombol:hover:not(:disabled) {
+  color: var(--tinta);
+}
+
+.tombol[aria-expanded='true'] {
+  background: var(--kertas-2);
+}
+
+.tombol::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  padding: 4px 8px;
+  background: var(--bingkai);
+  color: #f4ead6;
+  font-size: 18px;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 0.1s steps(2),
+    transform 0.1s steps(2);
+  pointer-events: none;
+}
+
+.tombol:hover::after,
+.tombol:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.tombol[aria-expanded='true']::after {
+  opacity: 0;
+}
+
+.pemisah {
+  flex: none;
+  width: 2px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--kertas-garis);
+}
+
+@media (max-width: 600px) {
+  .dok {
+    gap: 0;
+    padding: 4px 2px;
+  }
+
+  .tombol {
+    width: calc((100vw - 40px) / 12);
+    max-width: 40px;
+  }
+
+  .pemisah {
+    display: none;
+  }
 }
 
 .tombol:hover:not(:disabled) {
@@ -39,15 +112,15 @@
 
 .garis {
   position: absolute;
-  left: 4px;
-  right: 4px;
-  bottom: -4px;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
   height: 3px;
 }
 
 .tambah {
   position: absolute;
-  right: 0;
+  right: 1px;
   bottom: 0;
   background: var(--kertas);
   line-height: 0;

@@ -5,7 +5,17 @@
   --tinta: #211937;
   --tinta-lembut: #524455;
   --bingkai: #110f17;
-  --bayangan: rgba(17, 15, 23, 0.55);
+  --bayangan: rgba(17, 15, 23, 0.45);
+  --masukan: #fffaf0;
+  --aksen: #2f6480;
+  --aktif: #211937;
+  --aktif-teks: #f0e6cf;
+  --utama: #c0483e;
+  --utama-teks: #fff6e4;
+  --bingkai-piksel:
+    0 -3px 0 var(--bingkai), 0 3px 0 var(--bingkai), -3px 0 0 var(--bingkai),
+    3px 0 0 var(--bingkai), 3px 9px 0 var(--bayangan), 9px 3px 0 var(--bayangan),
+    6px 6px 0 var(--bayangan);
   --fokus: #f0cb87;
   --teks-judul: #f0e6cf;
   --judul-jam: #6a4c8c;
@@ -29,6 +39,30 @@
   --font-isi: 'VT323', monospace;
 }
 
+[data-tema='gelap'] {
+  --kertas: #282140;
+  --kertas-2: #372e55;
+  --kertas-garis: #4d4270;
+  --tinta: #f4ead6;
+  --tinta-lembut: #bdb0cc;
+  --bingkai: #0c0912;
+  --masukan: #1a152b;
+  --aksen: #7cc4d4;
+  --aktif: #f0cb87;
+  --aktif-teks: #211937;
+  --utama: #d9604f;
+  --utama-teks: #1c0f16;
+  --merah-libur: #ff9486;
+  --jingga-cuti: #ffb45c;
+}
+
+/** Permukaan berwarna terang (catatan tempel) selalu memakai tinta gelap. */
+[data-tema] [data-terang] {
+  --tinta: #211937;
+  --tinta-lembut: #524455;
+  --kertas-garis: rgba(33, 25, 55, 0.22);
+}
+
 *,
 *::before,
 *::after {
@@ -43,7 +77,7 @@ body {
   height: 100%;
   overflow: hidden;
   background: #110f17;
-  color: var(--tinta);
+  color: #211937;
   font-family: var(--font-isi);
   font-size: 20px;
   line-height: 1.1;
@@ -56,6 +90,35 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tinta-lembut) transparent;
+}
+
+select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--tinta) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--tinta) 50%);
+  background-position:
+    right 14px center,
+    right 8px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 26px !important;
+}
+
+option {
+  background: var(--masukan);
+  color: var(--tinta);
+}
+
+@keyframes muncul {
+  from {
+    opacity: 0;
+  }
 }
 
 .piksel {

@@ -13,6 +13,30 @@
   box-shadow: 2px 2px 0 var(--bayangan);
 }
 
+.biasa:hover:not(:disabled),
+.ikon:hover:not(:disabled) {
+  background: var(--kertas-garis);
+}
+
+.utama {
+  border: 2px solid var(--bingkai);
+  background: var(--utama);
+  color: var(--utama-teks);
+  padding: 4px 10px;
+  box-shadow:
+    2px 2px 0 var(--bayangan),
+    inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.utama:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.utama:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
 .biasa:active:not(:disabled) {
   transform: translate(1px, 1px);
   box-shadow: none;

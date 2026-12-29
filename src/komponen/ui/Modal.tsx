@@ -8,6 +8,8 @@ interface Props {
   judul: string;
   warnaJudul?: string;
   lebar?: number;
+  /** Isi mengatur jarak dan gulirannya sendiri. */
+  rapat?: boolean;
   onTutup: () => void;
   children: ReactNode;
 }
@@ -19,6 +21,7 @@ export default function Modal({
   judul,
   warnaJudul = 'var(--judul-pengaturan)',
   lebar = 520,
+  rapat = false,
   onTutup,
   children,
 }: Props) {
@@ -72,7 +75,7 @@ export default function Modal({
             <Ikon nama="tutup" />
           </button>
         </div>
-        <div className={gaya.isi}>{children}</div>
+        <div className={rapat ? `${gaya.isi} ${gaya.rapat}` : gaya.isi}>{children}</div>
       </div>
     </div>
   );

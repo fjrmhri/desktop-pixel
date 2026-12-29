@@ -5,6 +5,7 @@ import { DAFTAR_LATAR, NAMA_LATAR } from '@/adegan/latar/daftar';
 import { PILIHAN_JEDA_LATAR } from '@/logika/gantiLatar';
 import Masukan from '@/komponen/ui/Masukan';
 import Modal from '@/komponen/ui/Modal';
+import Rentang from '@/komponen/ui/Rentang';
 import Tombol from '@/komponen/ui/Tombol';
 import { bunyiSelesai } from '@/layanan/audio';
 import { bacaFileCadangan, ekspor, hapusSemuaData, terapkanImpor } from '@/layanan/cadanganData';
@@ -13,7 +14,7 @@ import { perbaruiCuaca } from '@/layanan/penjadwalCuaca';
 import { cariKota, type HasilKota } from '@/layanan/openMeteo';
 import { useCatatan } from '@/penyimpanan/catatan';
 import { useCuacaStore } from '@/penyimpanan/cuaca';
-import { usePengaturan } from '@/penyimpanan/pengaturan';
+import { usePengaturan, type TemaPanel } from '@/penyimpanan/pengaturan';
 import { usePratinjau, type PratinjauCuaca } from '@/penyimpanan/pratinjau';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import { useToast } from '@/penyimpanan/toast';
@@ -23,7 +24,7 @@ import gaya from './Pengaturan.module.css';
 
 function Bagian({ judul, children }: { judul: string; children: ReactNode }) {
   return (
-    <section className={gaya.bagian}>
+    <section className={gaya.bagian} data-bagian={judul}>
       <h3 className={gaya.judul}>{judul}</h3>
       {children}
     </section>
@@ -121,6 +122,23 @@ function Pilih<T extends string>({
     </Baris>
   );
 }
+
+const DAFTAR_BAGIAN = [
+  'Latar',
+  'Tampilan',
+  'Profil',
+  'Lokasi & cuaca',
+  'Pomodoro',
+  'Suara suasana',
+  'Data',
+  'Tentang',
+];
+
+const PILIHAN_TEMA: { id: TemaPanel; label: string }[] = [
+  { id: 'otomatis', label: 'Otomatis (gelap saat malam)' },
+  { id: 'terang', label: 'Terang' },
+  { id: 'gelap', label: 'Gelap' },
+];
 
 const PILIHAN_FASE: { id: FaseWaktu | ''; label: string }[] = [
   { id: '', label: 'Otomatis' },
@@ -332,6 +350,9 @@ function Data({
 export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
   const p = usePengaturan();
   const pratinjau = usePratinjau();
+  const isi = useRef<HTMLDivElement>(null);
+  const lewatiGulir = useRef(false);
+  const [bagian, setBagian] = useState(DAFTAR_BAGIAN[0]);
   const [izin, setIzin] = useState<StatusIzin>(statusIzin);
   const [impor, setImpor] = useState<Record<string, string> | null>(null);
   const [hapus, setHapus] = useState(false);
@@ -356,6 +377,26 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
     setTimeout(() => setIzin(statusIzin()), 3000);
   }
 
+  function keBagian(nama: string) {
+    const sasaran = isi.current?.querySelector<HTMLElement>(`[data-bagian="${nama}"]`);
+    if (!sasaran || !isi.current) return;
+    isi.current.scrollTop = sasaran.offsetTop - 14;
+    setBagian(nama);
+    lewatiGulir.current = true;
+  }
+
+  function saatGulir() {
+    const el = isi.current;
+    if (!el) return;
+    if (lewatiGulir.current) {
+      lewatiGulir.current = false;
+      return;
+    }
+    const semua = [...el.querySelectorAll<HTMLElement>('[data-bagian]')];
+    const kini = semua.filter((b) => b.offsetTop <= el.scrollTop + 60).pop() ?? semua[0];
+    setBagian(kini.dataset.bagian!);
+  }
+
   function tutupHapus() {
     setHapus(false);
     setKetik('');
@@ -363,149 +404,161 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
 
   return (
     <>
-      <Modal judul="PENGATURAN" onTutup={onTutup} lebar={560}>
-        <div className={gaya.isi}>
-          <Bagian judul="Profil">
-            <Baris label="Nama">
-              <Masukan
-                value={p.nama}
-                maxLength={24}
-                onChange={(e) => p.ubah({ nama: e.target.value })}
+      <Modal judul="PENGATURAN" onTutup={onTutup} lebar={720} rapat>
+        <div className={gaya.tataan}>
+          <nav className={gaya.navigasi} aria-label="Bagian pengaturan">
+            {DAFTAR_BAGIAN.map((b) => (
+              <button key={b} type="button" aria-current={b === bagian} onClick={() => keBagian(b)}>
+                {b}
+              </button>
+            ))}
+          </nav>
+          <div ref={isi} className={gaya.isi} onScroll={saatGulir}>
+            <PilihLatar />
+
+            <Bagian judul="Tampilan">
+              <Pilih
+                label="Tema panel"
+                nilai={p.tema}
+                pilihan={PILIHAN_TEMA}
+                onUbah={(v) => p.ubah({ tema: v || 'otomatis' })}
               />
-            </Baris>
-            <Baris label="Nama kucing">
-              <Masukan
-                value={p.namaKucing}
-                maxLength={16}
-                onChange={(e) => p.ubah({ namaKucing: e.target.value })}
-                onBlur={() => {
-                  if (!p.namaKucing.trim()) p.ubah({ namaKucing: 'Oyen' });
-                }}
+              <Saklar
+                label="Kurangi animasi"
+                nilai={kurangi}
+                onUbah={(v) => p.ubah({ kurangiAnimasi: v })}
               />
-            </Baris>
-          </Bagian>
-
-          <PilihLatar />
-
-          <LokasiCuaca />
-
-          <Bagian judul="Pomodoro">
-            <Angka
-              label="Fokus (menit)"
-              nilai={p.durasi.fokus}
-              min={1}
-              maks={90}
-              onUbah={(n) => p.ubah({ durasi: { ...p.durasi, fokus: n } })}
-            />
-            <Angka
-              label="Istirahat (menit)"
-              nilai={p.durasi.istirahat}
-              min={1}
-              maks={30}
-              onUbah={(n) => p.ubah({ durasi: { ...p.durasi, istirahat: n } })}
-            />
-            <Angka
-              label="Istirahat panjang (menit)"
-              nilai={p.durasi.panjang}
-              min={1}
-              maks={60}
-              onUbah={(n) => p.ubah({ durasi: { ...p.durasi, panjang: n } })}
-            />
-            <Angka
-              label="Istirahat panjang setiap (sesi)"
-              nilai={p.intervalPanjang}
-              min={2}
-              maks={8}
-              onUbah={(n) => p.ubah({ intervalPanjang: n })}
-            />
-            <Saklar
-              label="Mulai otomatis sesi berikutnya"
-              nilai={p.mulaiOtomatis}
-              onUbah={(v) => p.ubah({ mulaiOtomatis: v })}
-            />
-            <Saklar label="Suara" nilai={p.suara} onUbah={(v) => p.ubah({ suara: v })} />
-            <Pilih
-              label="Bunyi selesai"
-              nilai={p.bunyi}
-              pilihan={[
-                { id: 'berkas', label: 'Naik level' },
-                { id: 'chiptune', label: 'Chiptune' },
-              ]}
-              onUbah={(v) => p.ubah({ bunyi: v === 'chiptune' ? 'chiptune' : 'berkas' })}
-            />
-            <div className={gaya.baris}>
-              <Tombol onClick={() => bunyiSelesai(true, p.bunyi)}>Uji bunyi</Tombol>
-              <span />
-            </div>
-            <div className={gaya.baris}>
-              <Tombol onClick={mintaIzin} disabled={izin === 'tidak didukung'}>
-                Izinkan notifikasi
-              </Tombol>
-              <span>Status: {teksIzin}</span>
-            </div>
-          </Bagian>
-
-          <Bagian judul="Suara suasana">
-            <Saklar
-              label="Suara hujan & kota"
-              nilai={p.suasana}
-              onUbah={(v) => p.ubah({ suasana: v })}
-            />
-            <Baris label="Volume suasana">
-              <input
-                className={gaya.rentang}
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(p.volumeSuasana * 100)}
-                disabled={!p.suasana}
-                onChange={(e) => p.ubah({ volumeSuasana: Number(e.target.value) / 100 })}
+              <Saklar
+                label="Tampilkan detik"
+                nilai={p.tampilkanDetik}
+                onUbah={(v) => p.ubah({ tampilkanDetik: v })}
               />
-            </Baris>
-            <div className={gaya.catatan}>
-              Mengikuti cuaca di adegan: desis dan rintik hujan, guntur saat kilat, serta lalu
-              lintas kota.
-            </div>
-          </Bagian>
+              <div className={gaya.catatan}>Pratinjau adegan (tidak disimpan)</div>
+              <Pilih
+                label="Fase waktu"
+                nilai={pratinjau.fase ?? ''}
+                pilihan={PILIHAN_FASE}
+                onUbah={(v) => pratinjau.setFase(v === '' ? null : v)}
+              />
+              <Pilih
+                label="Cuaca"
+                nilai={pratinjau.cuaca ?? ''}
+                pilihan={PILIHAN_CUACA}
+                onUbah={(v) => pratinjau.setCuaca(v === '' ? null : v)}
+              />
+            </Bagian>
 
-          <Bagian judul="Tampilan">
-            <Saklar
-              label="Kurangi animasi"
-              nilai={kurangi}
-              onUbah={(v) => p.ubah({ kurangiAnimasi: v })}
-            />
-            <Saklar
-              label="Tampilkan detik"
-              nilai={p.tampilkanDetik}
-              onUbah={(v) => p.ubah({ tampilkanDetik: v })}
-            />
-            <div className={gaya.catatan}>Pratinjau adegan (tidak disimpan)</div>
-            <Pilih
-              label="Fase waktu"
-              nilai={pratinjau.fase ?? ''}
-              pilihan={PILIHAN_FASE}
-              onUbah={(v) => pratinjau.setFase(v === '' ? null : v)}
-            />
-            <Pilih
-              label="Cuaca"
-              nilai={pratinjau.cuaca ?? ''}
-              pilihan={PILIHAN_CUACA}
-              onUbah={(v) => pratinjau.setCuaca(v === '' ? null : v)}
-            />
-          </Bagian>
+            <Bagian judul="Profil">
+              <Baris label="Nama">
+                <Masukan
+                  value={p.nama}
+                  maxLength={24}
+                  onChange={(e) => p.ubah({ nama: e.target.value })}
+                />
+              </Baris>
+              <Baris label="Nama kucing">
+                <Masukan
+                  value={p.namaKucing}
+                  maxLength={16}
+                  onChange={(e) => p.ubah({ namaKucing: e.target.value })}
+                  onBlur={() => {
+                    if (!p.namaKucing.trim()) p.ubah({ namaKucing: 'Oyen' });
+                  }}
+                />
+              </Baris>
+            </Bagian>
 
-          <Data onTutup={onTutup} onImpor={setImpor} onHapus={() => setHapus(true)} />
+            <LokasiCuaca />
 
-          <Bagian judul="Tentang">
-            <div>Desktop Pixel v{paket.version}</div>
-            <div>
-              Data cuaca:{' '}
-              <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
-                Open-Meteo.com (CC BY 4.0)
-              </a>
-            </div>
-            <div>Gaya visual terinspirasi karya pixel art Kirokaze.</div>
-          </Bagian>
+            <Bagian judul="Pomodoro">
+              <Angka
+                label="Fokus (menit)"
+                nilai={p.durasi.fokus}
+                min={1}
+                maks={90}
+                onUbah={(n) => p.ubah({ durasi: { ...p.durasi, fokus: n } })}
+              />
+              <Angka
+                label="Istirahat (menit)"
+                nilai={p.durasi.istirahat}
+                min={1}
+                maks={30}
+                onUbah={(n) => p.ubah({ durasi: { ...p.durasi, istirahat: n } })}
+              />
+              <Angka
+                label="Istirahat panjang (menit)"
+                nilai={p.durasi.panjang}
+                min={1}
+                maks={60}
+                onUbah={(n) => p.ubah({ durasi: { ...p.durasi, panjang: n } })}
+              />
+              <Angka
+                label="Istirahat panjang setiap (sesi)"
+                nilai={p.intervalPanjang}
+                min={2}
+                maks={8}
+                onUbah={(n) => p.ubah({ intervalPanjang: n })}
+              />
+              <Saklar
+                label="Mulai otomatis sesi berikutnya"
+                nilai={p.mulaiOtomatis}
+                onUbah={(v) => p.ubah({ mulaiOtomatis: v })}
+              />
+              <Saklar label="Suara" nilai={p.suara} onUbah={(v) => p.ubah({ suara: v })} />
+              <Pilih
+                label="Bunyi selesai"
+                nilai={p.bunyi}
+                pilihan={[
+                  { id: 'berkas', label: 'Naik level' },
+                  { id: 'chiptune', label: 'Chiptune' },
+                ]}
+                onUbah={(v) => p.ubah({ bunyi: v === 'chiptune' ? 'chiptune' : 'berkas' })}
+              />
+              <div className={gaya.baris}>
+                <Tombol onClick={() => bunyiSelesai(true, p.bunyi)}>Uji bunyi</Tombol>
+                <span />
+              </div>
+              <div className={gaya.baris}>
+                <Tombol onClick={mintaIzin} disabled={izin === 'tidak didukung'}>
+                  Izinkan notifikasi
+                </Tombol>
+                <span>Status: {teksIzin}</span>
+              </div>
+            </Bagian>
+
+            <Bagian judul="Suara suasana">
+              <Saklar
+                label="Suara hujan & kota"
+                nilai={p.suasana}
+                onUbah={(v) => p.ubah({ suasana: v })}
+              />
+              <Baris label="Volume suasana">
+                <Rentang
+                  max={100}
+                  nilai={Math.round(p.volumeSuasana * 100)}
+                  disabled={!p.suasana}
+                  onChange={(e) => p.ubah({ volumeSuasana: Number(e.target.value) / 100 })}
+                />
+              </Baris>
+              <div className={gaya.catatan}>
+                Mengikuti cuaca di adegan: desis dan rintik hujan, guntur saat kilat, serta lalu
+                lintas kota.
+              </div>
+            </Bagian>
+
+            <Data onTutup={onTutup} onImpor={setImpor} onHapus={() => setHapus(true)} />
+
+            <Bagian judul="Tentang">
+              <div>Desktop Pixel v{paket.version}</div>
+              <div>
+                Data cuaca:{' '}
+                <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
+                  Open-Meteo.com (CC BY 4.0)
+                </a>
+              </div>
+              <div>Gaya visual terinspirasi karya pixel art Kirokaze.</div>
+            </Bagian>
+          </div>
         </div>
       </Modal>
       {impor && (

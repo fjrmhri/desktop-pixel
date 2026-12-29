@@ -107,8 +107,7 @@
 .volume input {
   flex: 1;
   min-width: 0;
-  accent-color: var(--judul-musik);
-  height: 12px;
+  --isi-rentang: var(--judul-musik);
 }
 
 .kontrol {
@@ -142,12 +141,16 @@
 
 .utama {
   background: var(--judul-musik);
-  color: var(--kertas);
+  color: #fff6e4;
+}
+
+.tombol:hover:not(:disabled):not(.utama):not(.aktif) {
+  background: var(--kertas-garis);
 }
 
 .aktif {
-  background: var(--tinta);
-  color: var(--kertas);
+  background: var(--aktif);
+  color: var(--aktif-teks);
 }
 
 .volume {

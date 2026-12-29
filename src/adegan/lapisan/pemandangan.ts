@@ -5,8 +5,11 @@ import { MANIFEST } from '../manifest';
 import type { KonfigLatar } from '../latar/daftar';
 import { KONFIG_LATAR } from '../latar/daftar';
 import KILAU from '../latar/kilau.json';
+import { buatAyunan, pisahTopeng } from './ayunan';
+import { buatCahayaLantai } from './cahayaLantai';
 import { buatLangitLuas } from './langitLuas';
 import { buatPartikel } from './partikel';
+import { buatPenghuni } from './penghuni';
 import type { Konteks } from './konteks';
 
 type IdPemandangan = Exclude<IdLatar, 'kamar'>;
@@ -37,18 +40,26 @@ function muatGambar(src: string): Promise<HTMLImageElement> {
 
 export interface Pemandangan {
   konfig: KonfigLatar;
-  depan: HTMLImageElement;
+  /** Teras, cahaya lantai, dan benda gantung; digambar sebelum perabot yang bergerak. */
+  gambarTeras: (ctx: Ctx, c: Konteks) => void;
+  /** Cahaya lentera di lantai; digambar setelah tint. */
+  gambarCahaya: (ctx: Ctx, c: Konteks) => void;
+  gambarSinar: (ctx: Ctx, c: Konteks) => void;
   perbarui: (c: Konteks) => void;
   gambar: (ctx: Ctx, c: Konteks) => void;
 }
 
 export async function muatPemandangan(id: IdPemandangan, seed: number): Promise<Pemandangan> {
   const konfig = KONFIG_LATAR[id];
-  const [depan, ...perFase] = await Promise.all(
-    ['depan', ...FASE].map((b) => muatGambar(`/aset/latar/${id}-${b}.png`)),
+  const [depan, gantung, topeng, ...perFase] = await Promise.all(
+    ['depan', 'gantung', 'topeng', ...FASE].map((b) => muatGambar(`/aset/latar/${id}-${b}.png`)),
   );
   const langit = buatLangitLuas(konfig);
   const partikel = buatPartikel(konfig, seed);
+  const [air, penutup, daun] = pisahTopeng(topeng);
+  const ayunan = buatAyunan(konfig, air, daun);
+  const penghuni = buatPenghuni(id, seed, penutup);
+  const cahayaLantai = buatCahayaLantai(konfig);
   const acak = buatAcak(seed + 17);
   const kilau = (KILAU as unknown as Record<IdPemandangan, [number, number][]>)[id].map(
     ([x, y]) => ({ x, y, fase: rentang(acak, 0, 6.28), v: rentang(acak, 0.8, 2.2) }),
@@ -89,17 +100,31 @@ export async function muatPemandangan(id: IdPemandangan, seed: number): Promise<
 
   return {
     konfig,
-    depan,
+    gambarTeras(ctx, c) {
+      ctx.drawImage(depan, 0, 0);
+      ayunan.gambarGantung(ctx, gantung, c);
+    },
+    gambarCahaya(ctx, c) {
+      cahayaLantai.gambarLentera(ctx, c);
+    },
+    gambarSinar(ctx, c) {
+      cahayaLantai.gambar(ctx, c.k);
+    },
     perbarui(c) {
       langit.perbarui(c);
+      penghuni.perbarui(c);
       partikel.perbarui(c);
     },
     gambar(ctx, c) {
       langit.gambarLangit(ctx, c.k);
       langit.gambarBenda(ctx, c);
       langit.gambarAwan(ctx, c);
-      ctx.drawImage(latar(c.k), 0, 0);
+      const gambar = latar(c.k);
+      ctx.drawImage(gambar, 0, 0);
+      ayunan.gambarAir(ctx, gambar, c);
       gambarKilau(ctx, c);
+      penghuni.gambar(ctx, c);
+      ayunan.gambarDaun(ctx, gambar, c);
       partikel.gambar(ctx, c);
     },
   };

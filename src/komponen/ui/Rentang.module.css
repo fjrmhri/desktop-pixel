@@ -1,0 +1,54 @@
+.rentang {
+  appearance: none;
+  min-width: 0;
+  height: 16px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.rentang::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 2px solid var(--bingkai);
+  background: linear-gradient(
+    90deg,
+    var(--isi-rentang, var(--aksen)) var(--terisi),
+    var(--kertas-garis) var(--terisi)
+  );
+}
+
+.rentang::-moz-range-track {
+  height: 4px;
+  border: 2px solid var(--bingkai);
+  background: linear-gradient(
+    90deg,
+    var(--isi-rentang, var(--aksen)) var(--terisi),
+    var(--kertas-garis) var(--terisi)
+  );
+}
+
+.rentang::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 16px;
+  margin-top: -6px;
+  border: 2px solid var(--bingkai);
+  background: var(--masukan);
+}
+
+.rentang::-moz-range-thumb {
+  width: 6px;
+  height: 12px;
+  border: 2px solid var(--bingkai);
+  border-radius: 0;
+  background: var(--masukan);
+}
+
+.rentang:hover:not(:disabled)::-webkit-slider-thumb {
+  background: var(--fokus);
+}
+
+.rentang:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

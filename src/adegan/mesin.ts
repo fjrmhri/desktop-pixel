@@ -189,8 +189,10 @@ export function buatMesin(o: OpsiMesin): Mesin {
   function gambarDalam(c: Konteks) {
     const k = c.k;
     ctxDalam.clearRect(0, 0, stage.lebar, stage.tinggi);
-    if (pemandangan) ctxDalam.drawImage(pemandangan.depan, 0, 0);
-    else {
+    if (pemandangan) {
+      const p = pemandangan;
+      aman('teras', () => p.gambarTeras(ctxDalam, c));
+    } else {
       if (ruangan) ctxDalam.drawImage(ruangan, 0, 0);
       aman('jendela', () => {
         gambarBingkaiJendela(ctxDalam);
@@ -199,6 +201,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
         gambarLampuGantung(ctxDalam);
       });
     }
+    aman('sinar', () => pemandangan?.gambarSinar(ctxDalam, c));
     aman('perabot', () => perabot.gambar(ctxDalam, c, hover === 'buku', !pemandangan));
     const kucingDiMeja = kucing.lantai === 'meja' && kucing.state !== 'lompat';
     if (kucingDiMeja) aman('kucing', () => lapKucing.gambar(ctxDalam, kucing, c.gerak, c.t));
@@ -213,6 +216,7 @@ export function buatMesin(o: OpsiMesin): Mesin {
       ctxTopeng.drawImage(dalam, 0, 0);
       terapkanTint(ctxDalam, k, topeng);
     });
+    aman('cahayaLantai', () => pemandangan?.gambarCahaya(ctxDalam, c));
   }
 
   function gambarEksporRuangan() {
@@ -249,7 +253,14 @@ export function buatMesin(o: OpsiMesin): Mesin {
     aman('dekorasi', () => dekorasi.gambarAtas(ctx, c, o.ambilMusik(), !pemandangan));
     aman('glow', () => {
       const bara = karakter.anchorBara(k.pose, c.t, c.gerak);
-      gambarGlow(ctx, k, bara, karakter.hisap(k.pose, c.t, c.gerak), pemandangan?.konfig.lentera);
+      gambarGlow(
+        ctx,
+        k,
+        bara,
+        karakter.hisap(k.pose, c.t, c.gerak),
+        pemandangan?.konfig.lentera,
+        c.t,
+      );
       if (!pemandangan) gambarBerkas(ctx, k);
     });
     aman('debu', () => debu.gambar(ctx, c));

@@ -3,6 +3,7 @@
   inset: 0;
   overflow: hidden;
   background: #110f17;
+  color: var(--tinta);
 }
 
 .panelRingkas {

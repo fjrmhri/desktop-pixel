@@ -73,16 +73,24 @@ export default function Pomodoro() {
         <div className={gaya.waktu} role="timer" aria-label="Sisa waktu">
           {formatSisa(sisa)}
         </div>
-        <div className={gaya.progres} aria-hidden="true">
+        <div className={gaya.progres} data-mode={mode} aria-hidden="true">
           {Array.from({ length: SEGMEN }, (_, i) => (
             <span key={i} className={i < terisi ? `${gaya.segmen} ${gaya.penuh}` : gaya.segmen} />
           ))}
         </div>
         <div className={gaya.tombol}>
-          <Tombol onClick={tekanMulai}>{berjalan ? 'JEDA' : 'MULAI'}</Tombol>
+          <Tombol varian={berjalan ? 'biasa' : 'utama'} onClick={tekanMulai}>
+            {berjalan ? 'JEDA' : 'MULAI'}
+          </Tombol>
           <Tombol onClick={ulangTimer}>ULANG</Tombol>
         </div>
-        <div className={gaya.tugas}>{tugasFokus ? `Fokus: ${tugasFokus.teks}` : 'Siap fokus'}</div>
+        <div className={gaya.tugas}>
+          {tugasFokus
+            ? `Fokus: ${tugasFokus.teks}`
+            : mode === 'fokus'
+              ? 'Siap fokus'
+              : 'Waktunya istirahat'}
+        </div>
         <select
           className={gaya.pilih}
           aria-label="Pilih tugas fokus"

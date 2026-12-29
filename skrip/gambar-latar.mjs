@@ -12,6 +12,7 @@ import {
   hex,
   render,
 } from './latar/pustaka.mjs';
+import { animasiKarakter } from './sprite/karakter.mjs';
 
 const AKAR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KELUAR = path.join(AKAR, 'public/aset/latar');
@@ -48,15 +49,31 @@ function rgbaDepan(k) {
   return out;
 }
 
+/** Merah: air. Hijau: benda di depan penghuni bergerak. Biru: dedaunan yang ikut angin. */
+function topeng(k, { air }) {
+  const out = new Uint8ClampedArray(LEBAR * TINGGI * 4);
+  for (let y = 0; y < TINGGI; y++)
+    for (let x = 0; x < LEBAR; x++) {
+      const i = y * LEBAR + x;
+      const basah = air && y >= air.y0 && y < air.y1 && air.topeng(x, y);
+      out.set([basah ? 255 : 0, k.tanda[i] & 1 ? 255 : 0, k.tanda[i] & 2 ? 255 : 0, 255], i * 4);
+    }
+  return out;
+}
+
+function tumpuk(bawah, atas) {
+  const out = bawah.slice();
+  for (let i = 0; i < out.length; i += 4) if (atas[i + 3]) out.set(atas.subarray(i, i + 4), i);
+  return out;
+}
+
 const TINT = { pagi: '#e9dcea', siang: '#ffffff', sore: '#cf9ca6', malam: '#6d6490' };
+
+const ORANG = animasiKarakter().kerja.frame[0].lembar;
 
 function pratinjau(belakang, depan, fase) {
   const langit = LANGIT[fase].map(hex);
   const tint = hex(TINT[fase]);
-  const pose = JSON.parse(
-    readFileSync(path.join(AKAR, 'src/adegan/sprite/pose-gambar.json'), 'utf8'),
-  );
-  const baris = pose.karakter.kerja.baris;
   const out = new Uint8ClampedArray(LEBAR * TINGGI * 4);
   for (let y = 0; y < TINGGI; y++)
     for (let x = 0; x < LEBAR; x++) {
@@ -64,10 +81,9 @@ function pratinjau(belakang, depan, fase) {
       const t = Math.min(0.999, y / 135) * 3;
       let c = campur(langit[Math.floor(t)], langit[Math.floor(t) + 1], t % 1);
       if (belakang[i + 3]) c = [belakang[i], belakang[i + 1], belakang[i + 2]];
-      const sy = y - (212 - baris.length);
-      const huruf = baris[sy]?.[x - 221];
+      const orang = ORANG.ambil(x - 216, y - 140);
       if (depan[i + 3]) c = [0, 1, 2].map((j) => (depan[i + j] * tint[j]) / 255);
-      if (huruf && huruf !== '.') c = hex(pose.palet[huruf]).map((v, j) => (v * tint[j]) / 255);
+      if (orang) c = hex(orang).map((v, j) => (v * tint[j]) / 255);
       out.set([...c, 255], i);
     }
   return out;
@@ -100,23 +116,31 @@ mkdirSync(KELUAR, { recursive: true });
 for (const id of pilihan.length ? pilihan : Object.keys(PEMBUAT)) {
   const [{ kanvas, opsi }, kDepan] = await PEMBUAT[id]();
   const depan = rgbaDepan(kDepan);
+  const gantung = rgbaDepan(kDepan.gantung);
   kilau[id] = titikKilau(kanvas, opsi, depan);
   const png = { palette: true, colours: 128, dither: 0, effort: 10 };
   await gambar(depan)
     .png(png)
     .toFile(path.join(KELUAR, `${id}-depan.png`));
+  await gambar(gantung)
+    .png(png)
+    .toFile(path.join(KELUAR, `${id}-gantung.png`));
+  await gambar(topeng(kanvas, opsi))
+    .png({ palette: true, colours: 8, dither: 0, effort: 10 })
+    .toFile(path.join(KELUAR, `${id}-topeng.png`));
+  const teras = tumpuk(depan, gantung);
   for (const fase of NAMA_FASE) {
     const belakang = render(kanvas, fase, opsi);
     await gambar(belakang)
       .png(png)
       .toFile(path.join(KELUAR, `${id}-${fase}.png`));
     if (fase === 'siang')
-      await gambar(pratinjau(belakang, depan, fase))
+      await gambar(pratinjau(belakang, teras, fase))
         .resize(240, 135, { kernel: 'nearest' })
         .png(png)
         .toFile(path.join(KELUAR, `${id}-kecil.png`));
     if (folderPratinjau)
-      await gambar(pratinjau(belakang, depan, fase))
+      await gambar(pratinjau(belakang, teras, fase))
         .resize(LEBAR * 3, TINGGI * 3, { kernel: 'nearest' })
         .png()
         .toFile(path.join(folderPratinjau, `${id}-${fase}.png`));

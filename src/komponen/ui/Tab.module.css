@@ -1,6 +1,7 @@
 .daftar {
   display: flex;
-  gap: 4px;
+  border: 2px solid var(--bingkai);
+  background: var(--kertas-2);
 }
 
 .tab {
@@ -9,15 +10,23 @@
   font-size: 11px;
   letter-spacing: 1px;
   padding: 6px 4px;
-  border: 2px solid var(--bingkai);
-  background: var(--kertas-2);
+  border: 0;
+  background: none;
   color: var(--tinta);
   cursor: pointer;
 }
 
+.tab + .tab {
+  border-left: 2px solid var(--bingkai);
+}
+
+.tab:hover:not(:disabled):not(.aktif) {
+  background: var(--kertas-garis);
+}
+
 .aktif {
-  background: var(--tinta);
-  color: var(--kertas);
+  background: var(--aktif);
+  color: var(--aktif-teks);
 }
 
 .tab:disabled:not(.aktif) {

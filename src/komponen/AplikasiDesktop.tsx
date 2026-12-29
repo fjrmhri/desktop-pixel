@@ -32,6 +32,11 @@ import Tugas from './widget/Tugas';
 import { UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
 
+function alihWidget() {
+  const { widgetTersembunyi, ubah } = usePengaturan.getState();
+  ubah({ widgetTersembunyi: !widgetTersembunyi });
+}
+
 export default function AplikasiDesktop() {
   const viewport = useViewportState();
   const siapkan = useTataLetak((s) => s.siapkan);
@@ -66,6 +71,9 @@ export default function AplikasiDesktop() {
   const namaKucing = usePengaturan((s) => s.namaKucing);
   const daftarCatatan = useCatatan((s) => s.daftar);
   const musikMemutar = useStatusMusik((s) => s.memutar);
+  const tema = usePengaturan((s) => s.tema);
+  const tersembunyi = usePengaturan((s) => s.widgetTersembunyi);
+  const gelap = tema === 'gelap' || (tema === 'otomatis' && keadaan.fase === 'malam');
   const [pengaturanTerbuka, setPengaturanTerbuka] = useState(false);
 
   useEffect(() => {
@@ -99,7 +107,19 @@ export default function AplikasiDesktop() {
     ...daftarCatatan.map((c) => <CatatanTempel key={`catatan:${c.id}`} id={c.id} />),
   ];
 
+  useEffect(() => {
+    const tekan = (e: KeyboardEvent) => {
+      const sasaran = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.key.toLowerCase() !== 'h') return;
+      if (sasaran.closest('input, textarea, select, [role="dialog"]')) return;
+      alihWidget();
+    };
+    window.addEventListener('keydown', tekan);
+    return () => window.removeEventListener('keydown', tekan);
+  }, []);
+
   function catatanBaru() {
+    if (tersembunyi) alihWidget();
     const jumlah = useCatatan.getState().daftar.length;
     const id = useCatatan.getState().tambah();
     if (!id) return;
@@ -131,6 +151,7 @@ export default function AplikasiDesktop() {
   }
 
   function klikBuku() {
+    if (tersembunyi) alihWidget();
     const t = useTataLetak.getState();
     t.ubah('jurnal', { terlihat: true, diciutkan: false });
     t.depan('jurnal');
@@ -138,7 +159,11 @@ export default function AplikasiDesktop() {
 
   return (
     <KonteksViewport.Provider value={viewport}>
-      <div className={gaya.akar} data-ringkas={viewport.ringkas ? '1' : '0'}>
+      <div
+        className={gaya.akar}
+        data-ringkas={viewport.ringkas ? '1' : '0'}
+        data-tema={gelap ? 'gelap' : 'terang'}
+      >
         <KanvasAdegan
           keadaan={keadaan}
           namaKucing={namaKucing}
@@ -152,11 +177,13 @@ export default function AplikasiDesktop() {
           <Dok
             catatanPenuh={daftarCatatan.length >= MAKS_CATATAN}
             onCatatanBaru={catatanBaru}
+            tersembunyi={tersembunyi}
+            onAlihWidget={alihWidget}
             onGantiLatar={gantiLatar}
             onPengaturan={() => setPengaturanTerbuka(true)}
           />
         )}
-        {debug.sembunyikanWidget ? null : viewport.ringkas ? (
+        {debug.sembunyikanWidget || tersembunyi ? null : viewport.ringkas ? (
           <div className={gaya.panelRingkas}>
             {urutanRingkas.map((w) => (
               <BatasGalat key={w.key}>{w}</BatasGalat>

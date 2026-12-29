@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { NamaIkon } from '@/adegan/sprite/ikon';
 import type { IdWidget } from '@/tipe';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import Ikon from './Ikon';
+import PilihLatarCepat from './PilihLatarCepat';
 import gaya from './Dok.module.css';
 
 const WIDGET: { id: IdWidget; label: string; ikon: NamaIkon; warna: string }[] = [
@@ -21,11 +22,22 @@ const JEDA_PUDAR_MS = 8000;
 interface Props {
   catatanPenuh: boolean;
   onCatatanBaru: () => void;
+  tersembunyi: boolean;
+  onAlihWidget: () => void;
   onGantiLatar: () => void;
   onPengaturan: () => void;
 }
 
-export default function Dok({ catatanPenuh, onCatatanBaru, onGantiLatar, onPengaturan }: Props) {
+export default function Dok({
+  catatanPenuh,
+  tersembunyi,
+  onAlihWidget,
+  onCatatanBaru,
+  onGantiLatar,
+  onPengaturan,
+}: Props) {
+  const [panelLatar, setPanelLatar] = useState(false);
+  const tutupPanel = useCallback(() => setPanelLatar(false), []);
   const widget = useTataLetak((s) => s.widget);
   const ubah = useTataLetak((s) => s.ubah);
   const depan = useTataLetak((s) => s.depan);
@@ -67,7 +79,11 @@ export default function Dok({ catatanPenuh, onCatatanBaru, onGantiLatar, onPenga
   function alihWidget(id: IdWidget) {
     const s = widget[id];
     if (!s) return;
-    if (s.terlihat) ubah(id, { terlihat: false });
+    if (tersembunyi) {
+      onAlihWidget();
+      ubah(id, { terlihat: true });
+      depan(id);
+    } else if (s.terlihat) ubah(id, { terlihat: false });
     else {
       ubah(id, { terlihat: true });
       depan(id);
@@ -75,9 +91,13 @@ export default function Dok({ catatanPenuh, onCatatanBaru, onGantiLatar, onPenga
   }
 
   return (
-    <nav className={gaya.dok} style={{ opacity: pudar ? 0.25 : 1 }} aria-label="Dok">
+    <nav
+      className={gaya.dok}
+      style={{ opacity: !pudar || panelLatar ? 1 : tersembunyi ? 0 : 0.25 }}
+      aria-label="Dok"
+    >
       {WIDGET.map((w) => {
-        const aktif = widget[w.id]?.terlihat ?? false;
+        const aktif = !tersembunyi && (widget[w.id]?.terlihat ?? false);
         return (
           <button
             key={w.id}
@@ -85,7 +105,7 @@ export default function Dok({ catatanPenuh, onCatatanBaru, onGantiLatar, onPenga
             className={gaya.tombol}
             aria-label={w.label}
             aria-pressed={aktif}
-            title={w.label}
+            data-label={w.label}
             onClick={() => alihWidget(w.id)}
           >
             <Ikon nama={w.ikon} skala={2} />
@@ -97,7 +117,7 @@ export default function Dok({ catatanPenuh, onCatatanBaru, onGantiLatar, onPenga
         type="button"
         className={gaya.tombol}
         aria-label="Catatan baru"
-        title={catatanPenuh ? 'Maksimal 12 catatan' : 'Catatan baru'}
+        data-label={catatanPenuh ? 'Maksimal 12 catatan' : 'Catatan baru'}
         disabled={catatanPenuh}
         onClick={onCatatanBaru}
       >
@@ -106,12 +126,24 @@ export default function Dok({ catatanPenuh, onCatatanBaru, onGantiLatar, onPenga
           <Ikon nama="tambah" />
         </span>
       </button>
+      <span className={gaya.pemisah} aria-hidden="true" />
+      <button
+        type="button"
+        className={gaya.tombol}
+        aria-label={tersembunyi ? 'Tampilkan widget' : 'Sembunyikan widget'}
+        data-label={tersembunyi ? 'Tampilkan widget (H)' : 'Sembunyikan widget (H)'}
+        onClick={onAlihWidget}
+      >
+        <Ikon nama={tersembunyi ? 'mataTutup' : 'mata'} skala={2} />
+      </button>
       <button
         type="button"
         className={gaya.tombol}
         aria-label="Ganti latar"
-        title="Ganti latar"
-        onClick={onGantiLatar}
+        data-label="Ganti latar"
+        data-pemicu-latar
+        aria-expanded={panelLatar}
+        onClick={() => setPanelLatar((v) => !v)}
       >
         <Ikon nama="latar" skala={2} />
       </button>
@@ -119,7 +151,7 @@ export default function Dok({ catatanPenuh, onCatatanBaru, onGantiLatar, onPenga
         type="button"
         className={gaya.tombol}
         aria-label="Pengaturan"
-        title="Pengaturan"
+        data-label="Pengaturan"
         onClick={onPengaturan}
       >
         <Ikon nama="pengaturan" skala={2} />
@@ -128,11 +160,12 @@ export default function Dok({ catatanPenuh, onCatatanBaru, onGantiLatar, onPenga
         type="button"
         className={gaya.tombol}
         aria-label={layarPenuh ? 'Keluar layar penuh' : 'Layar penuh'}
-        title={layarPenuh ? 'Keluar layar penuh' : 'Layar penuh'}
+        data-label={layarPenuh ? 'Keluar layar penuh' : 'Layar penuh'}
         onClick={alihLayarPenuh}
       >
         <Ikon nama={layarPenuh ? 'keluarLayarPenuh' : 'layarPenuh'} skala={2} />
       </button>
+      {panelLatar && <PilihLatarCepat onBerikutnya={onGantiLatar} onTutup={tutupPanel} />}
     </nav>
   );
 }

@@ -27,6 +27,15 @@
 
 .penuh {
   background: var(--judul-pomodoro);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3);
+}
+
+.progres[data-mode='istirahat'] .penuh {
+  background: var(--judul-tugas);
+}
+
+.progres[data-mode='panjang'] .penuh {
+  background: var(--judul-kalender);
 }
 
 .tombol {
@@ -54,7 +63,7 @@
   font-family: var(--font-isi);
   font-size: 18px;
   border: 2px solid var(--bingkai);
-  background: #fffaf0;
+  background-color: var(--masukan);
   color: var(--tinta);
   border-radius: 0;
   padding: 2px 4px;

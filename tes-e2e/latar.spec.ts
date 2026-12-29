@@ -1,12 +1,52 @@
 import { expect, klikStage, test, tungguSiap } from './bantuan';
 
-test('tombol dok mengganti latar, tersimpan, dan posisi karakter tetap', async ({ page }) => {
+test('panel latar di dok: pilih gambar, tutup dengan Escape', async ({ page }) => {
+  await page.goto('/?debug=1&seed=2');
+  await tungguSiap(page);
+  const pemicu = page.getByRole('button', { name: 'Ganti latar' });
+  await pemicu.click();
+  const panel = page.getByRole('group', { name: 'Pilih latar' });
+  await panel.getByRole('button', { name: 'Pesisir Amalfi' }).click();
+  await expect(page.locator('[data-siap]')).toHaveAttribute('data-latar', 'amalfi');
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(pemicu).toBeFocused();
+});
+
+test('sembunyikan semua widget lewat dok dan tombol H, tersimpan', async ({ page }) => {
+  await page.goto('/?debug=1&seed=2');
+  await tungguSiap(page);
+  await page.getByRole('button', { name: 'Sembunyikan widget' }).click();
+  await expect(page.locator('[data-widget]')).toHaveCount(0);
+  await page.reload();
+  await tungguSiap(page);
+  await expect(page.locator('[data-widget]')).toHaveCount(0);
+  await page.keyboard.press('h');
+  await expect(page.locator('[data-widget="jam"]')).toBeVisible();
+  await page.getByPlaceholder('Tulis tugas, lalu Enter').pressSequentially('halo');
+  await expect(page.locator('[data-widget="jam"]')).toBeVisible();
+});
+
+test('tema panel: otomatis gelap saat malam, bisa dipaksa terang', async ({ page }) => {
+  await page.goto('/?debug=1&fase=malam');
+  await tungguSiap(page);
+  const akar = page.locator('[data-tema]');
+  await expect(akar).toHaveAttribute('data-tema', 'gelap');
+  await page.getByRole('button', { name: 'Pengaturan' }).click();
+  await page.getByLabel('Tema panel').selectOption('terang');
+  await expect(akar).toHaveAttribute('data-tema', 'terang');
+});
+
+test('tombol latar berikutnya mengganti latar, tersimpan, dan posisi karakter tetap', async ({
+  page,
+}) => {
   await page.goto('/?debug=1&seed=2');
   await tungguSiap(page);
   const wadah = page.locator('[data-siap]');
   await expect(wadah).toHaveAttribute('data-latar', 'fuji');
+  await page.getByRole('button', { name: 'Ganti latar' }).click();
   for (const id of ['kyoto', 'amalfi', 'venesia', 'kamar', 'fuji', 'kyoto']) {
-    await page.getByRole('button', { name: 'Ganti latar' }).click();
+    await page.getByRole('button', { name: 'Latar berikutnya' }).click();
     await expect(wadah).toHaveAttribute('data-latar', id);
   }
   const pose = await wadah.getAttribute('data-pose');

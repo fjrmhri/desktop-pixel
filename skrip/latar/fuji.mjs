@@ -76,17 +76,6 @@ function torii(k, cx, y) {
   }
 }
 
-function perahu(k, x, y) {
-  const g = hex('#3a2a34');
-  k.kotak(x, y, 20, 2, g);
-  k.kotak(x - 2, y - 1, 3, 1, g);
-  k.kotak(x + 19, y - 1, 3, 1, g);
-  k.kotak(x + 2, y + 2, 16, 1, hex('#5d4038'));
-  k.kotak(x + 6, y - 5, 9, 1, hex('#8a5f45'));
-  k.kotak(x + 7, y - 4, 7, 3, hex('#c99a62'), LAMPU, 0.9);
-  k.lampu(x + 10, y - 3, 11, LAMPU, 0.4);
-}
-
 function dahan(k, titik, tebal) {
   const g = hex('#3b2433');
   const t = hex('#6d4550');
@@ -130,9 +119,9 @@ export function gambarFuji() {
   k.kotak(0, 133, LEBAR, 70, hex('#4c86a8'));
   k.haze = 0.01;
   torii(k, 128, 151);
-  perahu(k, 178, 147);
 
   // Bukit pagoda kanan
+  k.mode = 1;
   k.haze = 0.04;
   const tebing = (x) => 170 - 32 * jepit((x - 268) / 46, 0, 1) ** 0.7 - derauHalus(x / 6, 8) * 4;
   k.isi(262, 118, LEBAR, 200, (x, y) => {
@@ -167,6 +156,7 @@ export function gambarFuji() {
   k.lampu(342, 85, 34, LAMPU, 0.16);
 
   k.haze = 0;
+  k.mode = 3;
   k.rumpun(
     [
       [292, 160, 16, 9],
@@ -181,6 +171,7 @@ export function gambarFuji() {
     19,
     { r: 4 },
   );
+  k.mode = 1;
   // Pohon kiri bawah
   k.isi(0, 150, 150, 203, (x, y) => {
     const t = 158 + x * 0.2 + Math.max(0, x - 70) ** 1.4 * 0.09 + derauHalus(x / 5, 6) * 4;
@@ -190,6 +181,7 @@ export function gambarFuji() {
   k.garis(34, 190, 40, 120, hex('#3b2433'), 5);
   k.garis(40, 135, 64, 116, hex('#3b2433'), 3);
   k.garis(39, 130, 16, 108, hex('#3b2433'), 3);
+  k.mode = 3;
   k.rumpun(
     [
       [14, 118, 24, 18],
@@ -202,6 +194,8 @@ export function gambarFuji() {
     23,
     { r: 5 },
   );
+  k.mode = 1;
+  k.mode = 3;
   k.rumpun(
     [
       [10, 170, 18, 9],
@@ -213,6 +207,7 @@ export function gambarFuji() {
     29,
     { r: 4 },
   );
+  k.mode = 1;
   // Dahan dari atas
   dahan(
     k,
@@ -245,6 +240,7 @@ export function gambarFuji() {
     ],
     2,
   );
+  k.mode = 3;
   k.rumpun(
     [
       [10, 20, 22, 14],
@@ -263,6 +259,7 @@ export function gambarFuji() {
     31,
     { r: 4 },
   );
+  k.mode = 1;
   dahan(
     k,
     [
@@ -273,6 +270,7 @@ export function gambarFuji() {
     ],
     5,
   );
+  k.mode = 3;
   k.rumpun(
     [
       [470, 14, 20, 14],
@@ -285,6 +283,7 @@ export function gambarFuji() {
     37,
     { r: 4 },
   );
+  k.mode = 1;
 
   const danau = (x, y) => {
     const i = y * LEBAR + x;

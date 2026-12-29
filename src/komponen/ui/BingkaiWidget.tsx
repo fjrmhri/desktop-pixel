@@ -4,6 +4,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode
 import { useViewport } from '@/kait/useViewport';
 import { jepit, kePiksel } from '@/logika/tataLetak';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
+import type { NamaIkon } from '@/adegan/sprite/ikon';
 import Ikon from './Ikon';
 import gaya from './BingkaiWidget.module.css';
 
@@ -168,6 +169,7 @@ export default function BingkaiWidget({
       style={gayaBingkai}
       data-widget={id}
       aria-label={judul}
+      data-terang={warnaLatar ? '' : undefined}
       onPointerDownCapture={() => depan(id)}
     >
       <div
@@ -182,6 +184,7 @@ export default function BingkaiWidget({
         onPointerCancel={lepasTarik}
         onKeyDown={tombolPanah}
       >
+        <Ikon nama={(id.startsWith('catatan') ? 'catatan' : id) as NamaIkon} />
         <span className={gaya.judul}>{judul}</span>
         <span className={gaya.aksi}>
           {aksiTambahan}

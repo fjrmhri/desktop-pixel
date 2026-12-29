@@ -64,16 +64,16 @@
 }
 
 .hariIni {
-  background: var(--tinta);
-  color: var(--kertas);
+  background: var(--aktif);
+  color: var(--aktif-teks);
 }
 
 .hariIni:hover {
-  background: var(--tinta);
+  background: var(--aktif);
 }
 
 .terpilih {
-  border-color: var(--judul-kalender);
+  border-color: var(--aksen);
 }
 
 .titik {

@@ -42,7 +42,7 @@
 .aktif {
   border-color: var(--bingkai);
   background: var(--kertas-2);
-  color: var(--judul-jurnal);
+  color: var(--aksen);
 }
 
 .teks {
@@ -50,7 +50,7 @@
   min-height: 80px;
   resize: none;
   border: 2px solid var(--bingkai);
-  background: #fffaf0;
+  background: var(--masukan);
   font-family: var(--font-isi);
   font-size: 20px;
   line-height: 1.1;

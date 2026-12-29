@@ -15,10 +15,31 @@
   gap: 4px;
 }
 
+.daftar[hidden] {
+  display: none;
+}
+
+.kosong {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  color: var(--tinta-lembut);
+  text-align: center;
+}
+
 .baris {
   display: flex;
   align-items: center;
   gap: 6px;
+  padding: 2px 4px;
+}
+
+.baris:hover {
+  background: var(--kertas-2);
 }
 
 .baris:hover .hapus,
@@ -31,7 +52,7 @@
   width: 20px;
   height: 20px;
   border: 2px solid var(--bingkai);
-  background: #fffaf0;
+  background: var(--masukan);
   color: var(--judul-tugas);
   padding: 0;
   display: flex;

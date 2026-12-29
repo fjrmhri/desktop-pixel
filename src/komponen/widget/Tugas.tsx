@@ -17,6 +17,12 @@ const FILTER: { id: FilterTugas; label: string }[] = [
   { id: 'selesai', label: 'Selesai' },
 ];
 
+const PESAN_KOSONG: Record<FilterTugas, string> = {
+  semua: 'Belum ada tugas. Tulis di atas, lalu tekan Enter.',
+  aktif: 'Semua tugas sudah beres.',
+  selesai: 'Belum ada tugas yang selesai.',
+};
+
 function BarisTugas({ tugas }: { tugas: ItemTugas }) {
   const alih = useTugas((s) => s.alihSelesai);
   const ubahTeks = useTugas((s) => s.ubahTeks);
@@ -147,7 +153,13 @@ export default function Tugas() {
           onKeyDown={kirim}
         />
         <Tab pilihan={FILTER} aktif={filter} onPilih={setFilter} label="Filter tugas" />
-        <ul className={gaya.daftar}>
+        {tampil.length === 0 && (
+          <div className={gaya.kosong}>
+            <Ikon nama="tugas" skala={2} />
+            <span>{PESAN_KOSONG[daftar.length === 0 ? 'semua' : filter]}</span>
+          </div>
+        )}
+        <ul className={gaya.daftar} hidden={tampil.length === 0}>
           {tampil.map((t) => (
             <BarisTugas key={t.id} tugas={t} />
           ))}
