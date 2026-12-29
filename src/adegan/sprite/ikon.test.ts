@@ -7,6 +7,7 @@ describe('set ikon 16x16', () => {
       'jam',
       'cangkir',
       'suasana',
+      'statistik',
       'kalender',
       'tugas',
       'pomodoro',

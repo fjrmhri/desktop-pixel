@@ -73,6 +73,15 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
     maksLebar: 480,
     maksTinggi: 340,
   },
+  statistik: {
+    lebar: 340,
+    tinggi: 440,
+    dapatDiubahUkuran: true,
+    minLebar: 300,
+    minTinggi: 400,
+    maksLebar: 560,
+    maksTinggi: 600,
+  },
   catatan: {
     lebar: 220,
     tinggi: 180,
@@ -99,7 +108,7 @@ export interface TataLetak {
   zTertinggi: number;
 }
 
-export const URUTAN_KOLOM_KIRI: IdWidget[] = ['jam', 'kalender', 'tugas'];
+export const URUTAN_KOLOM_KIRI: IdWidget[] = ['jam', 'kalender', 'tugas', 'statistik'];
 export const URUTAN_KOLOM_KANAN: IdWidget[] = ['pomodoro', 'jurnal', 'musik'];
 export const URUTAN_RINGKAS: (IdWidget | 'catatan')[] = [
   'jam',
@@ -108,6 +117,7 @@ export const URUTAN_RINGKAS: (IdWidget | 'catatan')[] = [
   'tugas',
   'kalender',
   'jurnal',
+  'statistik',
   'catatan',
 ];
 
