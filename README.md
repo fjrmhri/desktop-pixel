@@ -12,7 +12,7 @@ Wallpaper desktop pixel art interaktif. Karakter bekerja di depan laptop dengan 
 - **Karakter berganti pose**: mengetik saat sesi fokus, merokok dan bersandar saat istirahat. Klik karakter untuk mengganti pose secara manual.
 - **Pemandangan jadi pusat**: saat pertama dibuka hanya jam dan catatan yang tampil. Panel lain dibuka dari dok, yang juga memuat pemutar musik ringkas dan timer fokus. Tombol mata di dok (atau tombol **H**) menyembunyikan semua panel.
 - **Panel Suasana** di dok: latar, waktu, cuaca, dan suara dalam satu tempat.
-- **Panel**: Jam (sapaan dan cuaca), Kalender (libur nasional dan cuti bersama 2026–2027, agenda per tanggal), Tugas, Catatan tempel (sampai 12), Fokus (timer Pomodoro berupa cangkir teh yang menyusut, dengan tugas fokus), Jurnal harian dengan suasana hati, dan Musik. Semua panel bisa digeser dan diubah ukurannya dalam batas tertentu.
+- **Panel**: Jam (sapaan dan cuaca), Kalender (libur nasional dan cuti bersama 2026–2027, agenda per tanggal), Tugas, Catatan tempel (sampai 12), Fokus (timer Pomodoro berupa cangkir teh yang menyusut, dengan tugas fokus), Jurnal harian dengan suasana hati, Musik, dan Token AI (pemakaian token Claude dan Antigravity). Semua panel bisa digeser dan diubah ukurannya dalam batas tertentu.
 - **Tema panel** terang, gelap, atau otomatis (gelap saat malam dan saat sistem operasi memakai mode gelap), dipilih di Pengaturan → Tampilan. Pada tema gelap, latar pagi sampai sore ikut diredupkan dan lampu dinyalakan; bisa dimatikan di tempat yang sama.
 - **Pemutar musik** dengan tiga genre (Chill, Jazzy, Sleepy), putar/jeda, lagu sebelum/berikutnya, acak, volume, dan sampul pixel art yang digambar oleh kode. Radio di adegan mengeluarkan not musik saat lagu diputar.
 - **Suara suasana** (aktifkan di panel Suasana): desis dan rintik hujan yang mengikuti intensitas hujan, tetesan talang, guntur yang muncul setelah kilat di jendela, serta dengung lalu lintas dan mobil yang lewat (lebih basah saat hujan, lebih sepi saat malam). Semua suara dibangkitkan langsung oleh browser, tanpa berkas audio.
@@ -79,6 +79,32 @@ Pratinjau fase dan cuaca juga tersedia di panel Suasana.
 ## Memakai sebagai wallpaper
 
 Buka aplikasi di browser, lalu tekan tombol layar penuh di dok (atau F11). Aplikasi wallpaper berbasis web seperti Lively Wallpaper bisa memuat alamat deploy-mu sebagai wallpaper, tetapi cara ini belum diuji.
+
+## Panel Token AI
+
+Panel **Token** di dok menampilkan pemakaian token Claude dan Antigravity per hari dan per model, untuk 7 atau 30 hari terakhir. Angkanya dibaca oleh program kecil di komputermu, bukan dari internet. Butuh Node.js 22.13 atau lebih baru.
+
+1. Di folder proyek jalankan `node skrip/pemakaian-ai.mjs` dan biarkan jendelanya terbuka.
+2. Buka panel **Token**, tekan **Hubungkan**, lalu izinkan akses jaringan lokal bila browser memintanya.
+
+Untuk memeriksa hasil bacaan tanpa panel, jalankan `node skrip/pemakaian-ai.mjs --sekali`. Agar program berjalan otomatis di Windows, tekan Win+R, buka `shell:startup`, lalu buat berkas `pemakaian-ai.cmd` di sana berisi:
+
+```bat
+start "Pemakaian AI" /min node "D:\lokasi\desktop-pixel\skrip\pemakaian-ai.mjs"
+```
+
+| Sumber                                              | Status                                                    |
+| --------------------------------------------------- | --------------------------------------------------------- |
+| Claude Code di terminal dan tab Code Claude Desktop | dihitung                                                  |
+| Cowork lokal di Claude Desktop                      | dihitung bila transkripnya ada di komputer; belum diuji   |
+| Obrolan biasa di Claude Desktop dan claude.ai       | tidak tersedia; jumlah tokennya tidak dicatat di komputer |
+| Percakapan Antigravity (`.db`)                      | dihitung                                                  |
+| Percakapan Antigravity lama (`.pb`)                 | tidak terbaca; panel menampilkan jumlah berkasnya         |
+| Sisa kuota paket Claude dan Antigravity             | tidak ditampilkan; lihat Settings → Usage di aplikasinya  |
+
+- Angka utama adalah token baru (masuk, tulis cache, dan keluar). Pembacaan ulang cache ditampilkan terpisah. Angka ini bukan tagihan.
+- Format catatan kedua aplikasi bersifat internal dan bisa berubah setelah pembaruan aplikasi.
+- Program hanya melayani `127.0.0.1` dan hanya menjawab halaman produksi serta `http://localhost:3000`. Alamat lain bisa ditambahkan dengan `--asal=https://alamat-lain`. Yang dikirim ke halaman hanya tanggal, nama model, dan jumlah token.
 
 ## Musik dan bunyi
 

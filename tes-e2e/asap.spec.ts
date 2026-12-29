@@ -22,6 +22,7 @@ test('asap: adegan, widget, dan dok tampil', async ({ page }) => {
     ['pomodoro', 'Fokus'],
     ['jurnal', 'Jurnal'],
     ['musik', 'Musik'],
+    ['token', 'Token'],
   ]) {
     await bukaPanel(page, nama);
     await expect(page.locator(`[data-widget="${id}"]`)).toBeVisible();
