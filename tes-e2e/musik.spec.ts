@@ -1,6 +1,7 @@
 import { expect, test, tungguSiap } from './bantuan';
 
-test('musik: memuat daftar, ganti genre, putar, dan lagu berikutnya', async ({ page }) => {
+test('musik: memuat daftar, ganti genre, putar, dan lagu berikutnya', async ({ page, request }) => {
+  const daftar = await (await request.get('/musik/daftar-musik.json')).json();
   await page.goto('/');
   await tungguSiap(page);
   const musik = page.locator('[data-widget="musik"]');
@@ -8,7 +9,7 @@ test('musik: memuat daftar, ganti genre, putar, dan lagu berikutnya', async ({ p
   const judul = musik.locator('[data-judul-lagu]');
   await expect(judul).not.toHaveText('Memuat musik…');
   await expect(judul).not.toHaveText('Musik belum tersedia');
-  await expect(musik.getByText('1/30')).toBeVisible();
+  await expect(musik.getByText(`1/${daftar.chill.length}`)).toBeVisible();
   const awal = await judul.textContent();
 
   await musik.getByRole('tab', { name: 'JAZZY' }).click();
@@ -17,7 +18,7 @@ test('musik: memuat daftar, ganti genre, putar, dan lagu berikutnya', async ({ p
   await musik.getByRole('button', { name: 'Putar musik' }).click();
   await expect(musik.getByRole('button', { name: 'Jeda musik' })).toBeVisible();
   await musik.getByRole('button', { name: 'Lagu berikutnya' }).click();
-  await expect(musik.getByText('2/30')).toBeVisible();
+  await expect(musik.getByText(`2/${daftar.jazzy.length}`)).toBeVisible();
   await musik.getByRole('button', { name: 'Jeda musik' }).click();
   await expect(musik.getByRole('button', { name: 'Putar musik' })).toBeVisible();
 
@@ -26,5 +27,7 @@ test('musik: memuat daftar, ganti genre, putar, dan lagu berikutnya', async ({ p
   await expect(
     page.locator('[data-widget="musik"]').getByRole('tab', { name: 'JAZZY' }),
   ).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('[data-widget="musik"]').getByText('2/30')).toBeVisible();
+  await expect(
+    page.locator('[data-widget="musik"]').getByText(`2/${daftar.jazzy.length}`),
+  ).toBeVisible();
 });
