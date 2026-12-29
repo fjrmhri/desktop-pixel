@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { DAFTAR_LATAR, NAMA_LATAR } from '@/adegan/latar/daftar';
+import { PILIHAN_JEDA_LATAR } from '@/logika/gantiLatar';
 import Masukan from '@/komponen/ui/Masukan';
 import Modal from '@/komponen/ui/Modal';
 import Tombol from '@/komponen/ui/Tombol';
@@ -137,6 +139,39 @@ const PILIHAN_CUACA: { id: PratinjauCuaca | ''; label: string }[] = [
   { id: 'badai', label: 'Badai' },
   { id: 'kabut', label: 'Kabut' },
 ];
+
+function PilihLatar() {
+  const latar = usePengaturan((s) => s.latar);
+  const jeda = usePengaturan((s) => s.jedaLatar);
+  const ubah = usePengaturan((s) => s.ubah);
+  return (
+    <Bagian judul="Latar">
+      <div className={gaya.latar} role="radiogroup" aria-label="Pilihan latar">
+        {DAFTAR_LATAR.map((id) => (
+          <label key={id} data-aktif={id === latar ? '1' : '0'}>
+            <input
+              type="radio"
+              name="latar"
+              checked={id === latar}
+              onChange={() => ubah({ latar: id, latarSejak: Date.now() })}
+            />
+            <span
+              className={`${gaya.gambarLatar} piksel`}
+              style={{ backgroundImage: `url(/aset/latar/${id}-kecil.png)` }}
+            />
+            <span>{NAMA_LATAR[id]}</span>
+          </label>
+        ))}
+      </div>
+      <Pilih
+        label="Ganti otomatis"
+        nilai={jeda}
+        pilihan={PILIHAN_JEDA_LATAR}
+        onUbah={(v) => ubah({ jedaLatar: v || 'mati', latarSejak: Date.now() })}
+      />
+    </Bagian>
+  );
+}
 
 type StatusCari = 'diam' | 'mencari' | 'kosong' | 'gagal';
 
@@ -350,6 +385,8 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
             </Baris>
           </Bagian>
 
+          <PilihLatar />
+
           <LokasiCuaca />
 
           <Bagian judul="Pomodoro">
@@ -426,7 +463,7 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
               />
             </Baris>
             <div className={gaya.catatan}>
-              Mengikuti cuaca di jendela: desis dan rintik hujan, guntur saat kilat, serta lalu
+              Mengikuti cuaca di adegan: desis dan rintik hujan, guntur saat kilat, serta lalu
               lintas kota.
             </div>
           </Bagian>

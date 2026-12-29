@@ -77,8 +77,8 @@ export function buatPerabot() {
   }
 
   return {
-    gambar(ctx: Ctx, c: Konteks, hoverBuku: boolean) {
-      jamDinding(ctx);
+    gambar(ctx: Ctx, c: Konteks, hoverBuku: boolean, diKamar: boolean) {
+      if (diKamar) jamDinding(ctx);
       layar(ctx, c);
       uapMug(ctx, c);
       const b = MANIFEST.bukuJurnal;

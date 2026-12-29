@@ -2,6 +2,7 @@ import type { FaseWaktu, KategoriCuaca, KeadaanAdegan } from '@/tipe';
 import { buatAcak, rentang } from '../acak';
 import { cincin, kotak, type Ctx } from '../gambar';
 import { MANIFEST } from '../manifest';
+import type { Lentera } from '../latar/daftar';
 import { lampuGantungMenyala, lampuMejaMenyala, type Konteks } from './konteks';
 
 const MULTIPLY: Record<FaseWaktu, string> = {
@@ -24,7 +25,7 @@ const CUACA: Partial<Record<KategoriCuaca, string>> = {
   badai: '#A0A0B4',
 };
 
-export function terapkanTint(ctx: Ctx, k: KeadaanAdegan) {
+export function terapkanTint(ctx: Ctx, k: KeadaanAdegan, topeng: HTMLCanvasElement | null = null) {
   const { lebar, tinggi } = MANIFEST.stage;
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
@@ -40,6 +41,13 @@ export function terapkanTint(ctx: Ctx, k: KeadaanAdegan) {
     kotak(ctx, 0, 0, lebar, tinggi, sc[0]);
   }
   ctx.restore();
+  if (topeng) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(topeng, 0, 0);
+    ctx.restore();
+    return;
+  }
   const { kaca } = MANIFEST.jendela;
   ctx.clearRect(kaca.x, kaca.y, kaca.w, kaca.h);
 }
@@ -49,8 +57,13 @@ export function gambarGlow(
   k: KeadaanAdegan,
   bara: [number, number] | null,
   hisap: boolean,
+  lentera: Lentera[] | null = null,
 ) {
-  if (lampuGantungMenyala(k)) {
+  if (lentera) {
+    if (lampuMejaMenyala(k))
+      for (const l of lentera)
+        cincin(ctx, l.x, l.y, [7, 13, 22, 34], [0.34, 0.16, 0.1, 0.05], l.warna);
+  } else if (lampuGantungMenyala(k)) {
     const [cx, cy] = MANIFEST.lampuGantung.pusatCahaya;
     cincin(ctx, cx, cy, [14, 26, 40, 58], [0.16, 0.11, 0.07, 0.04], '#ECB040');
   }
@@ -61,7 +74,9 @@ export function gambarGlow(
   const { layar } = MANIFEST.laptop;
   const lx = layar.x + layar.w / 2;
   const ly = layar.y + layar.h / 2;
-  if (k.pose === 'kerja') cincin(ctx, lx, ly, [6, 12, 20], [0.16, 0.11, 0.07], '#7E9EA9');
+  if (lentera) {
+    if (k.fase === 'malam') cincin(ctx, lx, ly, [12, 20], [0.05, 0.05], '#7E9EA9');
+  } else if (k.pose === 'kerja') cincin(ctx, lx, ly, [6, 12, 20], [0.16, 0.11, 0.07], '#7E9EA9');
   else cincin(ctx, lx, ly, [4, 8], [0.08, 0.055], '#7E9EA9');
   if (bara) cincin(ctx, bara[0], bara[1], [2, 4], [0.5, 0.25], '#ECB040', hisap ? 1 : 0.6);
 }

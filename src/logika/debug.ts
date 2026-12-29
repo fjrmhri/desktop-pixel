@@ -1,4 +1,5 @@
-import type { FaseWaktu, Intensitas, Pose } from '@/tipe';
+import { DAFTAR_LATAR } from '@/adegan/latar/daftar';
+import type { FaseWaktu, IdLatar, Intensitas, Pose } from '@/tipe';
 
 export type CuacaDebug = 'cerah' | 'berawan' | 'hujan' | 'badai' | 'kabut';
 
@@ -7,6 +8,7 @@ export interface ParamDebug {
   fase: FaseWaktu | null;
   cuaca: CuacaDebug | null;
   intensitas: Intensitas;
+  latar: IdLatar | null;
   pose: Pose | null;
   sembunyikanWidget: boolean;
   seed: number | null;
@@ -31,6 +33,7 @@ export function bacaDebug(search: string): ParamDebug {
     fase: null,
     cuaca: null,
     intensitas: 'sedang',
+    latar: null,
     pose: null,
     sembunyikanWidget: false,
     seed: null,
@@ -45,6 +48,7 @@ export function bacaDebug(search: string): ParamDebug {
     fase: pilih(p.get('fase'), FASE),
     cuaca: pilih(p.get('cuaca'), CUACA),
     intensitas: pilih(p.get('intensitas'), INTENSITAS) ?? 'sedang',
+    latar: pilih(p.get('latar'), DAFTAR_LATAR),
     pose: pilih(p.get('pose'), POSE),
     sembunyikanWidget: p.get('widget') === '0',
     seed,
