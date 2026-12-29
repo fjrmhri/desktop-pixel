@@ -33,7 +33,7 @@ fn claude(id: &str, keluar: u64, waktu: &str) -> String {
         "type": "assistant", "timestamp": waktu, "requestId": "req",
         "message": {
             "id": id, "model": "claude-opus-5-6",
-            "content": [{ "type": "text", "text": "RAHASIA" }],
+            "content": [{ "type": "text", "text": "RAHASIA\u{2028}" }],
             "usage": {
                 "input_tokens": 10, "output_tokens": keluar,
                 "cache_creation_input_tokens": 5, "cache_read_input_tokens": 100
