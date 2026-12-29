@@ -116,6 +116,7 @@ start "Pemakaian AI" /min node "D:\lokasi\desktop-pixel\skrip\pemakaian-ai.mjs"
 - Bunyi selesai Pomodoro dibaca dari `public/suara/selesai.mp3`. Bila berkas tidak ada, aplikasi memakai nada chiptune bawaan.
 - Tanpa berkas musik, widget Musik menampilkan "Musik belum tersedia" dan aplikasi tetap berjalan normal.
 - Pastikan lisensi setiap lagu dan bunyi mengizinkan distribusi ulang sebelum mengunggahnya ke repo publik.
+- Untuk setiap lagu baru, tambahkan baris di [Kredit musik](#kredit-musik): berkas, judul, pencipta, tautan sumber, dan lisensi.
 
 ## Status komputer lewat Lively
 
@@ -167,6 +168,10 @@ Footer kalender otomatis menampilkan "Data libur {tahun} belum tersedia" bila ta
 - Gaya visual terinspirasi karya pixel art Kirokaze.
 - Font: Jersey 15 (OFL-1.1) melalui paket `@fontsource`.
 
+### Kredit musik
+
+Belum ada lagu bawaan. Lagu pengganti hanya diambil dari karya berlisensi CC0 1.0.
+
 ## Lisensi
 
-MIT. Lihat berkas [LICENSE](LICENSE).
+MIT. Lihat berkas [LICENSE](LICENSE). Lisensi MIT hanya mencakup kode; musik, bunyi, dan font mengikuti lisensi masing-masing.
