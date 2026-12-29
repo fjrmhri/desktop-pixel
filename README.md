@@ -13,6 +13,7 @@ Wallpaper desktop pixel art interaktif. Karakter bekerja di depan laptop dengan 
 - **Pemandangan jadi pusat**: saat pertama dibuka hanya jam dan catatan yang tampil. Panel lain dibuka dari dok, yang juga memuat pemutar musik ringkas dan timer fokus. Tombol mata di dok (atau tombol **H**) menyembunyikan semua panel.
 - **Panel Suasana** di dok: latar, waktu, cuaca, dan suara dalam satu tempat.
 - **Panel**: Jam (sapaan dan cuaca), Kalender (libur nasional dan cuti bersama 2026–2027, agenda per tanggal), Tugas, Catatan tempel (sampai 12), Fokus (timer Pomodoro berupa cangkir teh yang menyusut, dengan tugas fokus), Jurnal harian dengan suasana hati, Musik, dan Token AI (pemakaian token Claude dan Antigravity). Semua panel bisa digeser dan diubah ukurannya dalam batas tertentu.
+- **Panel GitHub**: status CI commit terbaru, 10 commit terakhir, serta PR dan issue terbuka dari satu repo publik. Akun dan repo dipilih di panel. Data diambil langsung dari API GitHub tanpa login, jadi repo privat tidak didukung dan jatahnya [60 permintaan per jam per alamat IP](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). Panel yang terbuka memperbarui diri tiap 15 menit; panel yang tertutup tidak meminta data. Jangan menaruh token di kode, karena halaman ini terbuka untuk publik.
 - **Tema panel** terang, gelap, atau otomatis (gelap saat malam dan saat sistem operasi memakai mode gelap), dipilih di Pengaturan → Tampilan. Pada tema gelap, latar pagi sampai sore ikut diredupkan dan lampu dinyalakan; bisa dimatikan di tempat yang sama.
 - **Pemutar musik** dengan tiga genre (Chill, Jazzy, Sleepy), putar/jeda, lagu sebelum/berikutnya, acak, volume, dan sampul pixel art yang digambar oleh kode. Radio di adegan mengeluarkan not musik saat lagu diputar.
 - **Suara suasana** (aktifkan di panel Suasana): desis dan rintik hujan yang mengikuti intensitas hujan, tetesan talang, guntur yang muncul setelah kilat di jendela, serta dengung lalu lintas dan mobil yang lewat (lebih basah saat hujan, lebih sepi saat malam). Semua suara dibangkitkan langsung oleh browser, tanpa berkas audio.
@@ -78,7 +79,9 @@ Pratinjau fase dan cuaca juga tersedia di panel Suasana.
 
 ## Memakai sebagai wallpaper
 
-Buka aplikasi di browser, lalu tekan tombol layar penuh di dok (atau F11). Aplikasi wallpaper berbasis web seperti Lively Wallpaper bisa memuat alamat deploy-mu sebagai wallpaper, tetapi cara ini belum diuji.
+Buka aplikasi di browser, lalu tekan tombol layar penuh di dok (atau F11). Aplikasi wallpaper berbasis web seperti Lively Wallpaper bisa memuat alamat deploy-mu sebagai wallpaper.
+
+Dok dan panel otomatis diberi jarak setinggi taskbar Windows saat aplikasi menutupi seluruh layar. Bila jaraknya tidak pas, atur di Pengaturan → Tampilan → Dok, atau pindahkan dok ke atas atau ke bawah. Bawaannya di samping kanan, jauh dari ikon desktop.
 
 ## Panel Token AI
 

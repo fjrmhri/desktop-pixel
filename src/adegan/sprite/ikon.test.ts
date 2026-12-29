@@ -30,6 +30,7 @@ describe('set ikon 16x16', () => {
       'lelah',
       'sedih',
       'musik',
+      'github',
       'token',
       'putar',
       'jeda',

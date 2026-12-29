@@ -60,9 +60,15 @@ describe('validasiCadangan', () => {
 });
 
 describe('buatCadangan', () => {
-  it('mengumpulkan kunci dp:* kecuali dp:cuaca dan mengabaikan kunci lain', () => {
+  it('mengumpulkan kunci dp:* kecuali data cuaca dan GitHub, dan mengabaikan kunci lain', () => {
     const c = buatCadangan(
-      simpanan({ 'dp:tugas': '1', 'dp:cuaca': '2', 'lain:x': '3', 'dp:jurnal': '4' }),
+      simpanan({
+        'dp:tugas': '1',
+        'dp:cuaca': '2',
+        'dp:github-data': '5',
+        'lain:x': '3',
+        'dp:jurnal': '4',
+      }),
       new Date('2026-11-29T05:00:00Z'),
     );
     expect(c.aplikasi).toBe('desktop-pixel');

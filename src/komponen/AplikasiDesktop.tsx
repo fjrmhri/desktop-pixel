@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import KanvasAdegan from '@/adegan/KanvasAdegan';
 import { useDebug } from '@/kait/useDebug';
 import { useGantiLatar } from '@/kait/useGantiLatar';
@@ -22,6 +22,7 @@ import BatasGalat from './ui/BatasGalat';
 import Dok from './ui/Dok';
 import Toast from './ui/Toast';
 import CatatanTempel from './widget/CatatanTempel';
+import GitHub from './widget/GitHub';
 import Jam from './widget/Jam';
 import Jurnal from './widget/Jurnal';
 import Kalender from './widget/Kalender';
@@ -30,7 +31,7 @@ import Pengaturan from './widget/Pengaturan';
 import Pomodoro from './widget/Pomodoro';
 import Token from './widget/Token';
 import Tugas from './widget/Tugas';
-import { TINGGI_DOK, UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
+import { UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
 
 function alihWidget() {
@@ -93,8 +94,8 @@ export default function AplikasiDesktop() {
 
   const kunciCatatan = daftarCatatan.map((c) => c.id).join(',');
   useEffect(() => {
-    siapkan(window.innerWidth, window.innerHeight, kunciCatatan ? kunciCatatan.split(',') : []);
-  }, [siapkan, kunciCatatan]);
+    siapkan(viewport, kunciCatatan ? kunciCatatan.split(',') : []);
+  }, [siapkan, kunciCatatan, viewport]);
 
   const urutanRingkas = [
     <Jam key="jam" />,
@@ -103,6 +104,7 @@ export default function AplikasiDesktop() {
     <Tugas key="tugas" />,
     <Kalender key="kalender" />,
     <Jurnal key="jurnal" />,
+    <GitHub key="github" />,
     <Token key="token" />,
     ...daftarCatatan.map((c) => <CatatanTempel key={`catatan:${c.id}`} id={c.id} />),
   ];
@@ -124,16 +126,16 @@ export default function AplikasiDesktop() {
     const id = useCatatan.getState().tambah();
     if (!id) return;
     const u = UKURAN_WIDGET.catatan;
-    const lw = window.innerWidth;
-    const lt = window.innerHeight;
+    const { lebar: lw, tinggi: lt, dok } = viewport;
     const { x, y } = jepit(
       (lw - u.lebar) / 2 + 24 * jumlah,
-      (lt - TINGGI_DOK - u.tinggi) / 2 + 24 * jumlah,
+      (lt - dok - u.tinggi) / 2 + 24 * jumlah,
       u.lebar,
       u.tinggi,
       false,
       lw,
       lt,
+      dok,
     );
     const tata = useTataLetak.getState();
     tata.tambah(`catatan:${id}`, {
@@ -162,6 +164,8 @@ export default function AplikasiDesktop() {
       <div
         className={gaya.akar}
         data-ringkas={viewport.ringkas ? '1' : '0'}
+        data-dok={viewport.posisiDok}
+        style={{ '--taskbar': `${viewport.taskbar}px` } as CSSProperties}
         data-tema={keadaan.gelap ? 'gelap' : 'terang'}
       >
         <KanvasAdegan

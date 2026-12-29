@@ -1,4 +1,4 @@
-import { bukaPanel, expect, test } from './bantuan';
+import { bukaPanel, bukaPengaturan, expect, test } from './bantuan';
 
 test('seret bar judul Jam lalu reload mempertahankan posisi', async ({ page }) => {
   await page.goto('/');
@@ -50,7 +50,7 @@ test('tata letak versi lama: panel ditutup, posisi catatan dipertahankan', async
   await page.goto('/');
   const catatan = page.locator('[data-widget="catatan:a"]');
   await expect(catatan).toBeVisible();
-  expect(Math.round((await catatan.boundingBox())!.x)).toBe(Math.round(0.4 * 1920));
+  expect(Math.round((await catatan.boundingBox())!.x)).toBe(Math.round(0.4 * (1920 - 104)));
   await expect(page.locator('[data-widget="tugas"]')).toHaveCount(0);
   await expect(page.locator('[data-widget="jam"]')).toBeVisible();
 });
@@ -91,4 +91,37 @@ test('jam dan pomodoro bisa diubah ukuran dengan batas maksimum', async ({ page 
   const lagi = (await page.locator('[data-widget="jam"]').boundingBox())!;
   expect(Math.abs(lagi.width - jam.width)).toBeLessThanOrEqual(2);
   expect(Math.abs(lagi.height - jam.height)).toBeLessThanOrEqual(2);
+});
+
+test('dok tidak tertutup taskbar saat menjadi wallpaper', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(screen, 'height', { get: () => innerHeight });
+    Object.defineProperty(screen, 'availHeight', { get: () => innerHeight - 48 });
+  });
+  await page.goto('/');
+  const batas = page.viewportSize()!.height - 48;
+  const papan = (await page.getByRole('navigation', { name: 'Dok' }).boundingBox())!;
+  expect(papan.y).toBeGreaterThanOrEqual(0);
+  expect(papan.y + papan.height).toBeLessThanOrEqual(batas);
+});
+
+test('dok berada di samping kanan dan tidak menutupi panel', async ({ page }) => {
+  await page.goto('/');
+  await bukaPanel(page, 'Fokus');
+  const papan = (await page.getByRole('navigation', { name: 'Dok' }).boundingBox())!;
+  const fokus = (await page.locator('[data-widget="pomodoro"]').boundingBox())!;
+  expect(papan.height).toBeGreaterThan(papan.width);
+  expect(fokus.x + fokus.width).toBeLessThanOrEqual(papan.x);
+});
+
+test('dok bisa dipindah ke atas dan tersimpan', async ({ page }) => {
+  await page.goto('/');
+  const dialog = await bukaPengaturan(page, 'Tampilan');
+  await dialog.getByLabel('Posisi dok').selectOption('atas');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  const papan = (await page.getByRole('navigation', { name: 'Dok' }).boundingBox())!;
+  const jam = (await page.locator('[data-widget="jam"]').boundingBox())!;
+  expect(papan.y).toBeLessThan(40);
+  expect(jam.y).toBeGreaterThanOrEqual(papan.y + papan.height);
 });

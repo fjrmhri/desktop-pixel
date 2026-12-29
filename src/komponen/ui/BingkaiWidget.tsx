@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useViewport } from '@/kait/useViewport';
-import { jepit, kePiksel, TINGGI_DOK } from '@/logika/tataLetak';
+import { jepit, kePiksel } from '@/logika/tataLetak';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import type { NamaIkon } from '@/adegan/sprite/ikon';
 import Ikon from './Ikon';
@@ -67,7 +67,7 @@ export default function BingkaiWidget({
   labelTutup = 'Tutup',
   children,
 }: Props) {
-  const { lebar: lw, tinggi: lt, ringkas } = useViewport();
+  const { lebar: lw, tinggi: lt, atas, dok, ringkas } = useViewport();
   const status = useTataLetak((s) => s.widget[id]);
   const ubah = useTataLetak((s) => s.ubah);
   const pindah = useTataLetak((s) => s.pindah);
@@ -84,11 +84,11 @@ export default function BingkaiWidget({
   const lebar = ukur?.lebar ?? status.lebar ?? lebarAwal;
   const tinggi = ukur?.tinggi ?? status.tinggi ?? tinggiAwal;
   const dasar = kePiksel(status, lw, lt);
-  const aman = jepit(dasar.x, dasar.y, lebar, tinggi, diciutkan, lw, lt);
+  const aman = jepit(dasar.x, dasar.y, lebar, tinggi, diciutkan, lw, lt, dok);
   const posisi = geser ?? aman;
 
   function jepitBaru(x: number, y: number) {
-    return jepit(x, y, lebar, tinggi, diciutkan, lw, lt);
+    return jepit(x, y, lebar, tinggi, diciutkan, lw, lt, dok);
   }
 
   function mulaiTarik(e: PointerEvent<HTMLDivElement>) {
@@ -142,7 +142,7 @@ export default function BingkaiWidget({
     const m = mulaiUkur.current;
     if (!m) return null;
     const maksL = Math.min(maksLebar, Math.max(minLebar, lw - posisi.x));
-    const maksT = Math.min(maksTinggi, Math.max(minTinggi, lt - TINGGI_DOK - posisi.y));
+    const maksT = Math.min(maksTinggi, Math.max(minTinggi, lt - dok - posisi.y));
     return {
       lebar: batasi(m.lebar + e.clientX - m.px, minLebar, maksL),
       tinggi: batasi(m.tinggi + e.clientY - m.py, minTinggi, maksT),
@@ -174,7 +174,7 @@ export default function BingkaiWidget({
     ? { height: diciutkan ? undefined : tinggi }
     : {
         left: posisi.x,
-        top: posisi.y,
+        top: atas + posisi.y,
         width: lebar,
         height: diciutkan ? undefined : tinggi,
         zIndex: status.z,

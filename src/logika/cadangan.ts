@@ -3,7 +3,7 @@ import { tanggalLokal } from './tanggal';
 export const NAMA_APLIKASI = 'desktop-pixel';
 export const VERSI_FORMAT = 1;
 export const AWALAN_KUNCI = 'dp:';
-export const KUNCI_DIKECUALIKAN = ['dp:cuaca'];
+export const KUNCI_DIKECUALIKAN = ['dp:cuaca', 'dp:github-data'];
 
 export interface FileCadangan {
   aplikasi: string;

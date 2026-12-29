@@ -22,6 +22,7 @@ test('asap: adegan, widget, dan dok tampil', async ({ page }) => {
     ['pomodoro', 'Fokus'],
     ['jurnal', 'Jurnal'],
     ['musik', 'Musik'],
+    ['github', 'GitHub'],
     ['token', 'Token'],
   ]) {
     await bukaPanel(page, nama);
