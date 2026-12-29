@@ -68,9 +68,8 @@ export default function CatatanTempel({ id }: { id: string }) {
   return (
     <BingkaiWidget
       id={`catatan:${id}`}
-      judul="CATATAN"
-      warnaJudul={warna}
-      warnaTeksJudul="var(--tinta)"
+      judul="Catatan"
+      warnaJudul="var(--tinta-lembut)"
       warnaLatar={warna}
       {...ukuranProps('catatan')}
       aksiTambahan={

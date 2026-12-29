@@ -1,17 +1,25 @@
 'use client';
 
-import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { useViewport } from '@/kait/useViewport';
 import { jepit, kePiksel } from '@/logika/tataLetak';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
+import type { NamaIkon } from '@/adegan/sprite/ikon';
 import Ikon from './Ikon';
 import gaya from './BingkaiWidget.module.css';
 
 interface Props {
   id: string;
   judul: string;
+  ikon?: NamaIkon;
   warnaJudul: string;
-  warnaTeksJudul?: string;
   warnaLatar?: string;
   lebarAwal?: number;
   tinggiAwal?: number;
@@ -20,6 +28,8 @@ interface Props {
   maksLebar: number;
   maksTinggi: number;
   dapatDiubahUkuran: boolean;
+  /** Tanpa kertas dan bilah; isi melayang di atas pemandangan. */
+  polos?: boolean;
   aksiTambahan?: ReactNode;
   onTutup?: () => void;
   labelTutup?: string;
@@ -41,8 +51,8 @@ const batasi = (n: number, min: number, maks: number) => Math.min(Math.max(n, mi
 export default function BingkaiWidget({
   id,
   judul,
+  ikon,
   warnaJudul,
-  warnaTeksJudul,
   warnaLatar,
   lebarAwal = 320,
   tinggiAwal = 240,
@@ -51,12 +61,13 @@ export default function BingkaiWidget({
   maksLebar,
   maksTinggi,
   dapatDiubahUkuran,
+  polos = false,
   aksiTambahan,
   onTutup,
   labelTutup = 'Tutup',
   children,
 }: Props) {
-  const { lebar: lw, tinggi: lt, ringkas } = useViewport();
+  const { lebar: lw, tinggi: lt, atas, dok, ringkas } = useViewport();
   const status = useTataLetak((s) => s.widget[id]);
   const ubah = useTataLetak((s) => s.ubah);
   const pindah = useTataLetak((s) => s.pindah);
@@ -69,15 +80,15 @@ export default function BingkaiWidget({
 
   if (!status || !status.terlihat) return null;
 
-  const diciutkan = status.diciutkan;
+  const diciutkan = status.diciutkan && !polos;
   const lebar = ukur?.lebar ?? status.lebar ?? lebarAwal;
   const tinggi = ukur?.tinggi ?? status.tinggi ?? tinggiAwal;
   const dasar = kePiksel(status, lw, lt);
-  const aman = jepit(dasar.x, dasar.y, lebar, tinggi, status.diciutkan, lw, lt);
+  const aman = jepit(dasar.x, dasar.y, lebar, tinggi, diciutkan, lw, lt, dok);
   const posisi = geser ?? aman;
 
   function jepitBaru(x: number, y: number) {
-    return jepit(x, y, lebar, tinggi, diciutkan, lw, lt);
+    return jepit(x, y, lebar, tinggi, diciutkan, lw, lt, dok);
   }
 
   function mulaiTarik(e: PointerEvent<HTMLDivElement>) {
@@ -131,7 +142,7 @@ export default function BingkaiWidget({
     const m = mulaiUkur.current;
     if (!m) return null;
     const maksL = Math.min(maksLebar, Math.max(minLebar, lw - posisi.x));
-    const maksT = Math.min(maksTinggi, Math.max(minTinggi, lt - 60 - posisi.y));
+    const maksT = Math.min(maksTinggi, Math.max(minTinggi, lt - dok - posisi.y));
     return {
       lebar: batasi(m.lebar + e.clientX - m.px, minLebar, maksL),
       tinggi: batasi(m.tinggi + e.clientY - m.py, minTinggi, maksT),
@@ -152,48 +163,61 @@ export default function BingkaiWidget({
     setUkur(null);
   }
 
-  const gayaBingkai = ringkas
-    ? { height: status.diciutkan ? undefined : tinggi }
+  const seret = {
+    onPointerDown: mulaiTarik,
+    onPointerMove: tarik,
+    onPointerUp: lepasTarik,
+    onPointerCancel: lepasTarik,
+  };
+  const warnaKertas = { '--warna-kertas': warnaLatar } as CSSProperties;
+  const gayaBingkai: CSSProperties = ringkas
+    ? { height: diciutkan ? undefined : tinggi }
     : {
         left: posisi.x,
-        top: posisi.y,
+        top: atas + posisi.y,
         width: lebar,
-        height: status.diciutkan ? undefined : tinggi,
+        height: diciutkan ? undefined : tinggi,
         zIndex: status.z,
       };
 
   return (
     <section
-      className={ringkas ? `${gaya.bingkai} ${gaya.ringkas}` : gaya.bingkai}
-      style={gayaBingkai}
+      className={[gaya.bingkai, ringkas && gaya.ringkas, polos ? gaya.polos : 'kertas']
+        .filter(Boolean)
+        .join(' ')}
+      style={{ ...gayaBingkai, ...warnaKertas }}
       data-widget={id}
       aria-label={judul}
+      data-terang={warnaLatar ? '' : undefined}
       onPointerDownCapture={() => depan(id)}
     >
       <div
         className={gaya.bar}
-        style={{ background: warnaJudul, color: warnaTeksJudul }}
         role="toolbar"
         aria-label={`Bilah judul ${judul}`}
         tabIndex={0}
-        onPointerDown={mulaiTarik}
-        onPointerMove={tarik}
-        onPointerUp={lepasTarik}
-        onPointerCancel={lepasTarik}
+        {...seret}
         onKeyDown={tombolPanah}
       >
+        {!warnaLatar && (
+          <span style={{ color: warnaJudul }}>
+            <Ikon nama={ikon ?? (id as NamaIkon)} />
+          </span>
+        )}
         <span className={gaya.judul}>{judul}</span>
         <span className={gaya.aksi}>
           {aksiTambahan}
-          <button
-            type="button"
-            className={gaya.tombolBar}
-            aria-label={status.diciutkan ? 'Bentangkan' : 'Ciutkan'}
-            title={status.diciutkan ? 'Bentangkan' : 'Ciutkan'}
-            onClick={() => ubah(id, { diciutkan: !status.diciutkan })}
-          >
-            <Ikon nama="ciutkan" />
-          </button>
+          {!polos && (
+            <button
+              type="button"
+              className={gaya.tombolBar}
+              aria-label={status.diciutkan ? 'Bentangkan' : 'Ciutkan'}
+              title={status.diciutkan ? 'Bentangkan' : 'Ciutkan'}
+              onClick={() => ubah(id, { diciutkan: !status.diciutkan })}
+            >
+              <Ikon nama="ciutkan" />
+            </button>
+          )}
           <button
             type="button"
             className={gaya.tombolBar}
@@ -205,12 +229,12 @@ export default function BingkaiWidget({
           </button>
         </span>
       </div>
-      {!status.diciutkan && (
-        <div className={gaya.isi} style={warnaLatar ? { background: warnaLatar } : undefined}>
+      {!diciutkan && (
+        <div className={gaya.isi} {...(polos ? seret : {})}>
           {children}
         </div>
       )}
-      {!status.diciutkan && dapatDiubahUkuran && !ringkas && (
+      {!diciutkan && dapatDiubahUkuran && !ringkas && (
         <div
           className={gaya.pegangan}
           aria-hidden="true"

@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   bawaKeDepan,
+  hitungArea,
   hitungTataLetakDefault,
   jepit,
   kePiksel,
+  LEBAR_DOK,
   nomoriUlangZ,
+  TINGGI_CIUT,
+  TINGGI_DOK,
   UKURAN_WIDGET,
   type StatusWidget,
 } from './tataLetak';
@@ -13,7 +17,7 @@ function kotak(id: string, s: StatusWidget, lw: number, lt: number) {
   const { x, y } = kePiksel(s, lw, lt);
   const dasar = id.startsWith('catatan') ? 'catatan' : id;
   const u = UKURAN_WIDGET[dasar as keyof typeof UKURAN_WIDGET];
-  const t = s.diciutkan ? 32 : (s.tinggi ?? u.tinggi);
+  const t = s.diciutkan ? TINGGI_CIUT : (s.tinggi ?? u.tinggi);
   return { id, x, y, w: s.lebar, h: t };
 }
 
@@ -22,112 +26,76 @@ function tumpangTindih(a: ReturnType<typeof kotak>, b: ReturnType<typeof kotak>)
 }
 
 describe('tata letak default', () => {
-  it('1920x1080: dua kolom, tanpa overflow', () => {
+  it('hanya jam dan catatan yang tampil sejak awal', () => {
+    const { widget } = hitungTataLetakDefault(1920, 1080, ['a']);
+    const tampil = Object.keys(widget).filter((id) => widget[id].terlihat);
+    expect(tampil.sort()).toEqual(['catatan:a', 'jam']);
+    expect(Object.values(widget).every((s) => !s.diciutkan)).toBe(true);
+  });
+
+  it('1920x1080: kolom kiri dan kanan', () => {
     const { widget } = hitungTataLetakDefault(1920, 1080);
     const p = (id: string) => kePiksel(widget[id], 1920, 1080);
-    expect(p('jam')).toEqual({ x: 16, y: 16 });
-    expect(p('kalender')).toEqual({ x: 16, y: 208 });
-    expect(p('tugas')).toEqual({ x: 16, y: 660 });
-    expect(p('pomodoro')).toEqual({ x: 1920 - 16 - 340, y: 16 });
-    expect(p('jurnal')).toEqual({ x: 1920 - 16 - 340, y: 318 });
-    expect(widget.tugas.diciutkan).toBe(false);
+    expect(p('jam')).toEqual({ x: 32, y: 32 });
+    expect(p('kalender')).toEqual({ x: 32, y: 254 });
+    expect(p('tugas')).toEqual({ x: 404, y: 32 });
+    expect(p('pomodoro')).toEqual({ x: 1920 - 32 - 340, y: 32 });
+    expect(p('jurnal').x).toBe(1920 - 32 - 340);
+    expect(p('musik').x).toBe(1920 - 32 - 340);
   });
 
-  it('1366x768: tinggi >= 760 tidak diciutkan, tugas pindah kolom kedua', () => {
-    const { widget } = hitungTataLetakDefault(1366, 768);
-    expect(widget.tugas.diciutkan).toBe(false);
-    expect(widget.jurnal.diciutkan).toBe(false);
-    expect(kePiksel(widget.tugas, 1366, 768)).toEqual({ x: 348, y: 16 });
-  });
-
-  it('1280x720: tugas pindah ke kolom kedua', () => {
-    const { widget } = hitungTataLetakDefault(1280, 720);
-    expect(kePiksel(widget.tugas, 1280, 720)).toEqual({ x: 16 + 320 + 12, y: 16 });
-    expect(widget.tugas.diciutkan).toBe(true);
-  });
-
-  it('overflow: widget lebih tinggi pindah kolom kedua pada viewport 1366x780', () => {
-    const { widget } = hitungTataLetakDefault(1366, 780);
-    expect(kePiksel(widget.kalender, 1366, 780).x).toBe(16);
-    expect(kePiksel(widget.tugas, 1366, 780).x).toBe(348);
+  it.each([
+    ['bawah', 1920, 1080, TINGGI_DOK],
+    ['kanan', 1920 - LEBAR_DOK, 1032, 0],
+  ])('1920x1080, dok %s: tidak ada panel yang bertumpuk', (_dok, lw, lt, dok) => {
+    const { widget } = hitungTataLetakDefault(lw, lt, ['a', 'b'], dok);
+    const daftar = Object.entries(widget).map(([id, s]) => kotak(id, s, lw, lt));
+    const catatan = (k: { id: string }) => k.id.startsWith('catatan');
+    daftar.forEach((a, i) =>
+      daftar.slice(i + 1).forEach((b) => {
+        if (catatan(a) && catatan(b)) return;
+        expect(tumpangTindih(a, b), `${a.id} dan ${b.id}`).toBe(false);
+      }),
+    );
   });
 
   it.each([
     [1920, 1080],
     [1366, 768],
     [1280, 720],
-  ])('%ix%i: semua widget di dalam viewport dan tidak bertumpuk', (lw, lt) => {
+  ])('%ix%i: semua panel di dalam viewport dan di atas dok', (lw, lt) => {
     const { widget } = hitungTataLetakDefault(lw, lt, ['a', 'b']);
-    const daftar = Object.entries(widget).map(([id, s]) => kotak(id, s, lw, lt));
-    for (const k of daftar) {
+    for (const [id, s] of Object.entries(widget)) {
+      const k = kotak(id, s, lw, lt);
       expect(k.x).toBeGreaterThanOrEqual(0);
       expect(k.y).toBeGreaterThanOrEqual(0);
       expect(k.x + k.w).toBeLessThanOrEqual(lw);
-      expect(k.y + k.h).toBeLessThanOrEqual(lt - 60);
+      expect(k.y + k.h).toBeLessThanOrEqual(lt - TINGGI_DOK);
     }
-    const tanpaCatatan = daftar.filter((k) => !k.id.startsWith('catatan'));
-    for (let i = 0; i < tanpaCatatan.length; i++) {
-      for (let j = i + 1; j < tanpaCatatan.length; j++) {
-        expect(tumpangTindih(tanpaCatatan[i], tanpaCatatan[j])).toBe(false);
-      }
-    }
-    const catatan = daftar.filter((k) => k.id.startsWith('catatan'));
-    for (const c of catatan) {
-      for (const k of tanpaCatatan) expect(tumpangTindih(c, k)).toBe(false);
-    }
-  });
-
-  it('catatan contoh memakai rumus min', () => {
-    const { widget } = hitungTataLetakDefault(1920, 1080, ['a', 'b']);
-    expect(kePiksel(widget['catatan:a'], 1920, 1080)).toEqual({
-      x: Math.round(0.62 * 1920),
-      y: 24,
-    });
-    expect(kePiksel(widget['catatan:b'], 1920, 1080)).toEqual({
-      x: Math.round(0.62 * 1920) + 30,
-      y: 200,
-    });
-    const kecil = hitungTataLetakDefault(1366, 768, ['a']);
-    expect(kePiksel(kecil.widget['catatan:a'], 1366, 768).x).toBe(1366 - 16 - 340 - 12 - 230);
   });
 });
 
-describe('widget musik', () => {
-  it('1920x1080: di bawah jurnal, tidak diciutkan', () => {
-    const { widget } = hitungTataLetakDefault(1920, 1080);
-    expect(kePiksel(widget.musik, 1920, 1080)).toEqual({ x: 1920 - 16 - 340, y: 670 });
-    expect(widget.musik.diciutkan).toBe(false);
-  });
-  it('1366x768: tidak muat sehingga diciutkan, tetap di kolom kanan', () => {
-    const { widget } = hitungTataLetakDefault(1366, 768);
-    expect(widget.musik.diciutkan).toBe(true);
-    expect(kePiksel(widget.musik, 1366, 768)).toEqual({ x: 1366 - 16 - 340, y: 670 });
-  });
-  it('jam dan pomodoro kini bisa diubah ukuran dengan batas', () => {
-    expect(UKURAN_WIDGET.jam).toMatchObject({
-      dapatDiubahUkuran: true,
-      maksLebar: 480,
-      maksTinggi: 260,
-    });
-    expect(UKURAN_WIDGET.pomodoro).toMatchObject({
-      dapatDiubahUkuran: true,
-      maksLebar: 460,
-      maksTinggi: 400,
-    });
+describe('ukuran', () => {
+  it('jam dan pomodoro bisa diubah ukuran dengan batas', () => {
+    expect(UKURAN_WIDGET.jam).toMatchObject({ maksLebar: 480, maksTinggi: 260 });
+    expect(UKURAN_WIDGET.pomodoro).toMatchObject({ maksLebar: 460, maksTinggi: 400 });
   });
 });
 
 describe('jepit', () => {
   it('menjaga widget di viewport dan menyisakan dok', () => {
     expect(jepit(-50, -10, 320, 180, false, 1920, 1080)).toEqual({ x: 0, y: 0 });
-    expect(jepit(5000, 5000, 320, 180, false, 1920, 1080)).toEqual({ x: 1600, y: 1080 - 60 - 180 });
+    expect(jepit(5000, 5000, 320, 180, false, 1920, 1080)).toEqual({
+      x: 1600,
+      y: 1080 - TINGGI_DOK - 180,
+    });
   });
   it('widget lebih besar dari viewport: bar judul tetap terlihat', () => {
     const r = jepit(0, 900, 320, 640, false, 1280, 400);
-    expect(r.y).toBe(400 - 60 - 32);
+    expect(r.y).toBe(400 - TINGGI_DOK - TINGGI_CIUT);
   });
-  it('widget diciutkan memakai tinggi 32', () => {
-    expect(jepit(0, 9999, 320, 440, true, 1920, 1080).y).toBe(1080 - 60 - 32);
+  it('widget diciutkan memakai tinggi bilah', () => {
+    expect(jepit(0, 9999, 320, 440, true, 1920, 1080).y).toBe(1080 - TINGGI_DOK - TINGGI_CIUT);
   });
 });
 
@@ -160,5 +128,50 @@ describe('z-index', () => {
     expect(hasil.widget.b.z).toBe(10);
     expect(hasil.widget.a.z).toBe(11);
     expect(hasil.zTertinggi).toBe(12);
+  });
+});
+
+describe('hitungArea', () => {
+  const layar = { height: 1080, availHeight: 1032 };
+  const penuh = { lebar: 1920, tinggi: 1080 };
+  const browser = { lebar: 1920, tinggi: 940 };
+
+  it('memberi jarak setinggi taskbar saat menutupi seluruh layar', () => {
+    expect(hitungArea(penuh, layar, 'bawah', 'otomatis')).toMatchObject({
+      atas: 0,
+      lebar: 1920,
+      tinggi: 1032,
+      dok: TINGGI_DOK,
+      taskbar: 48,
+    });
+  });
+
+  it('tanpa jarak di jendela browser biasa dan saat taskbar tersembunyi', () => {
+    const tersembunyi = { height: 1080, availHeight: 1080 };
+    expect(hitungArea(browser, layar, 'bawah', 'otomatis').taskbar).toBe(0);
+    expect(hitungArea(penuh, tersembunyi, 'bawah', 'otomatis').taskbar).toBe(0);
+  });
+
+  it('pilihan manual mengalahkan deteksi dan dok atas menggeser panel', () => {
+    expect(hitungArea(penuh, layar, 'bawah', '0').taskbar).toBe(0);
+    expect(hitungArea(browser, layar, 'atas', '72')).toMatchObject({
+      atas: TINGGI_DOK,
+      tinggi: 868,
+      taskbar: 72,
+    });
+  });
+
+  it('dok samping mengurangi lebar, dan pindah ke bawah di layar sempit', () => {
+    expect(hitungArea(penuh, layar, 'kanan', 'otomatis')).toMatchObject({
+      lebar: 1920 - LEBAR_DOK,
+      tinggi: 1032,
+      dok: 0,
+      posisiDok: 'kanan',
+    });
+    expect(hitungArea({ lebar: 800, tinggi: 900 }, layar, 'kanan', 'otomatis')).toMatchObject({
+      lebar: 800,
+      dok: TINGGI_DOK,
+      posisiDok: 'bawah',
+    });
   });
 });

@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import KanvasAdegan from '@/adegan/KanvasAdegan';
 import { useDebug } from '@/kait/useDebug';
+import { useGantiLatar } from '@/kait/useGantiLatar';
 import { useKeadaanAdegan } from '@/kait/useKeadaanAdegan';
 import { usePomodoroLatar } from '@/kait/usePomodoroLatar';
 import { KonteksViewport, useViewportState } from '@/kait/useViewport';
 import { isiDataContohJikaPerlu } from '@/layanan/dataContoh';
+import { pasangInfoSistem } from '@/layanan/infoSistem';
 import { hentikanPemutar, muatDaftarMusik } from '@/layanan/pemutarMusik';
 import { aturSuasana, guntur, hentikanSuasana } from '@/layanan/suasana';
 import { mulaiPenjadwalCuaca } from '@/layanan/penjadwalCuaca';
@@ -21,15 +23,24 @@ import BatasGalat from './ui/BatasGalat';
 import Dok from './ui/Dok';
 import Toast from './ui/Toast';
 import CatatanTempel from './widget/CatatanTempel';
+import GitHub from './widget/GitHub';
 import Jam from './widget/Jam';
 import Jurnal from './widget/Jurnal';
 import Kalender from './widget/Kalender';
+import Komputer from './widget/Komputer';
 import Musik from './widget/Musik';
 import Pengaturan from './widget/Pengaturan';
 import Pomodoro from './widget/Pomodoro';
+import Token from './widget/Token';
+import Statistik from './widget/Statistik';
 import Tugas from './widget/Tugas';
 import { UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
+
+function alihWidget() {
+  const { widgetTersembunyi, ubah } = usePengaturan.getState();
+  ubah({ widgetTersembunyi: !widgetTersembunyi });
+}
 
 export default function AplikasiDesktop() {
   const viewport = useViewportState();
@@ -37,6 +48,7 @@ export default function AplikasiDesktop() {
   const debug = useDebug();
   const keadaan = useKeadaanAdegan();
   usePomodoroLatar();
+  const gantiLatar = useGantiLatar(!keadaan.beku);
   const suasanaAktif = usePengaturan((s) => s.suasana);
   const volumeSuasana = usePengaturan((s) => s.volumeSuasana);
 
@@ -59,11 +71,13 @@ export default function AplikasiDesktop() {
     keadaan.anginKmh,
   ]);
 
+  useEffect(() => pasangInfoSistem(), []);
   useEffect(() => () => hentikanSuasana(), []);
   const setOverridePose = usePomodoro((s) => s.setOverridePose);
   const namaKucing = usePengaturan((s) => s.namaKucing);
   const daftarCatatan = useCatatan((s) => s.daftar);
   const musikMemutar = useStatusMusik((s) => s.memutar);
+  const tersembunyi = usePengaturan((s) => s.widgetTersembunyi);
   const [pengaturanTerbuka, setPengaturanTerbuka] = useState(false);
 
   useEffect(() => {
@@ -84,8 +98,8 @@ export default function AplikasiDesktop() {
 
   const kunciCatatan = daftarCatatan.map((c) => c.id).join(',');
   useEffect(() => {
-    siapkan(window.innerWidth, window.innerHeight, kunciCatatan ? kunciCatatan.split(',') : []);
-  }, [siapkan, kunciCatatan]);
+    siapkan(viewport, kunciCatatan ? kunciCatatan.split(',') : []);
+  }, [siapkan, kunciCatatan, viewport]);
 
   const urutanRingkas = [
     <Jam key="jam" />,
@@ -94,24 +108,40 @@ export default function AplikasiDesktop() {
     <Tugas key="tugas" />,
     <Kalender key="kalender" />,
     <Jurnal key="jurnal" />,
+    <GitHub key="github" />,
+    <Token key="token" />,
+    <Statistik key="statistik" />,
+    <Komputer key="komputer" />,
     ...daftarCatatan.map((c) => <CatatanTempel key={`catatan:${c.id}`} id={c.id} />),
   ];
 
+  useEffect(() => {
+    const tekan = (e: KeyboardEvent) => {
+      const sasaran = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.key.toLowerCase() !== 'h') return;
+      if (sasaran.closest('input, textarea, select, [role="dialog"]')) return;
+      alihWidget();
+    };
+    window.addEventListener('keydown', tekan);
+    return () => window.removeEventListener('keydown', tekan);
+  }, []);
+
   function catatanBaru() {
+    if (tersembunyi) alihWidget();
     const jumlah = useCatatan.getState().daftar.length;
     const id = useCatatan.getState().tambah();
     if (!id) return;
     const u = UKURAN_WIDGET.catatan;
-    const lw = window.innerWidth;
-    const lt = window.innerHeight;
+    const { lebar: lw, tinggi: lt, dok } = viewport;
     const { x, y } = jepit(
       (lw - u.lebar) / 2 + 24 * jumlah,
-      (lt - 60 - u.tinggi) / 2 + 24 * jumlah,
+      (lt - dok - u.tinggi) / 2 + 24 * jumlah,
       u.lebar,
       u.tinggi,
       false,
       lw,
       lt,
+      dok,
     );
     const tata = useTataLetak.getState();
     tata.tambah(`catatan:${id}`, {
@@ -129,6 +159,7 @@ export default function AplikasiDesktop() {
   }
 
   function klikBuku() {
+    if (tersembunyi) alihWidget();
     const t = useTataLetak.getState();
     t.ubah('jurnal', { terlihat: true, diciutkan: false });
     t.depan('jurnal');
@@ -136,7 +167,13 @@ export default function AplikasiDesktop() {
 
   return (
     <KonteksViewport.Provider value={viewport}>
-      <div className={gaya.akar} data-ringkas={viewport.ringkas ? '1' : '0'}>
+      <div
+        className={gaya.akar}
+        data-ringkas={viewport.ringkas ? '1' : '0'}
+        data-dok={viewport.posisiDok}
+        style={{ '--taskbar': `${viewport.taskbar}px` } as CSSProperties}
+        data-tema={keadaan.gelap ? 'gelap' : 'terang'}
+      >
         <KanvasAdegan
           keadaan={keadaan}
           namaKucing={namaKucing}
@@ -150,10 +187,13 @@ export default function AplikasiDesktop() {
           <Dok
             catatanPenuh={daftarCatatan.length >= MAKS_CATATAN}
             onCatatanBaru={catatanBaru}
+            tersembunyi={tersembunyi}
+            onAlihWidget={alihWidget}
+            onGantiLatar={gantiLatar}
             onPengaturan={() => setPengaturanTerbuka(true)}
           />
         )}
-        {debug.sembunyikanWidget ? null : viewport.ringkas ? (
+        {debug.sembunyikanWidget || tersembunyi ? null : viewport.ringkas ? (
           <div className={gaya.panelRingkas}>
             {urutanRingkas.map((w) => (
               <BatasGalat key={w.key}>{w}</BatasGalat>

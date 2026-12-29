@@ -1,5 +1,9 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { latarSah } from '@/adegan/latar/daftar';
+import type { JedaLatar } from '@/logika/gantiLatar';
+import type { JarakTaskbar, PosisiDok } from '@/logika/tataLetak';
+import type { IdLatar } from '@/tipe';
 import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
 
@@ -9,6 +13,8 @@ export interface Kota {
   lon: number;
   label: string;
 }
+
+export type TemaPanel = 'otomatis' | 'terang' | 'gelap';
 
 export interface DataPengaturan {
   nama: string;
@@ -23,6 +29,14 @@ export interface DataPengaturan {
   volumeSuasana: number;
   kurangiAnimasi: boolean | null;
   tampilkanDetik: boolean;
+  latar: IdLatar;
+  jedaLatar: JedaLatar;
+  latarSejak: number;
+  tema: TemaPanel;
+  redupkanLatar: boolean;
+  widgetTersembunyi: boolean;
+  posisiDok: PosisiDok;
+  jarakTaskbar: JarakTaskbar;
 }
 
 interface StorePengaturan extends DataPengaturan {
@@ -42,6 +56,14 @@ export const PENGATURAN_AWAL: DataPengaturan = {
   volumeSuasana: 0.5,
   kurangiAnimasi: null,
   tampilkanDetik: true,
+  latar: 'fuji',
+  jedaLatar: 'mati',
+  latarSejak: 0,
+  tema: 'otomatis',
+  redupkanLatar: true,
+  widgetTersembunyi: false,
+  posisiDok: 'kanan',
+  jarakTaskbar: 'otomatis',
 };
 
 export const usePengaturan = create<StorePengaturan>()(
@@ -57,7 +79,10 @@ export const usePengaturan = create<StorePengaturan>()(
       version: 1,
       storage: createJSONStorage(() => penyimpananAman),
       migrate: (state) => state as StorePengaturan,
-      merge: (simpan, kini) => ({ ...kini, ...(simpan as Partial<StorePengaturan>) }),
+      merge: (simpan, kini) => {
+        const gabung = { ...kini, ...(simpan as Partial<StorePengaturan>) };
+        return { ...gabung, latar: latarSah(gabung.latar) };
+      },
       partialize: (s) => {
         const { ubah, ...data } = s;
         void ubah;

@@ -1,0 +1,121 @@
+.isi {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.pilih,
+.form {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.pilih select,
+.form input {
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.akun {
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ci {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tinta-lembut);
+  text-decoration: none;
+}
+
+.ci > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tinta);
+}
+
+.ci:hover > span {
+  text-decoration: underline;
+}
+
+.ci[data-ci='lulus'] {
+  color: var(--judul-tugas);
+}
+
+.ci[data-ci='gagal'] {
+  color: var(--merah-libur);
+}
+
+.ci[data-ci='berjalan'] {
+  color: var(--jingga-cuti);
+}
+
+.daftar {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.daftar li + li {
+  border-top: 2px dashed var(--kertas-garis);
+}
+
+.daftar a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.daftar a:hover {
+  background: var(--kertas-2);
+}
+
+.daftar span,
+.daftar small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.daftar small {
+  font-size: 17px;
+  color: var(--tinta-lembut);
+}
+
+.kosong {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--tinta-lembut);
+  text-align: center;
+}
+
+.kaki {
+  flex: none;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 2px dashed var(--kertas-garis);
+  font-size: 17px;
+  color: var(--tinta-lembut);
+}

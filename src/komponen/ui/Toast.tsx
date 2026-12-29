@@ -11,7 +11,7 @@ export default function Toast() {
   return (
     <div className={gaya.wadah} role="status" aria-live="polite">
       {daftar.map((t) => (
-        <div key={t.id} className={gaya.toast}>
+        <div key={t.id} className={`${gaya.toast} kertas`}>
           <span>{t.teks}</span>
           {t.aksi && (
             <Tombol

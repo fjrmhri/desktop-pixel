@@ -5,6 +5,9 @@ describe('set ikon 16x16', () => {
   it('memuat semua ikon yang diwajibkan', () => {
     const wajib = [
       'jam',
+      'cangkir',
+      'suasana',
+      'statistik',
       'kalender',
       'tugas',
       'pomodoro',
@@ -28,12 +31,24 @@ describe('set ikon 16x16', () => {
       'lelah',
       'sedih',
       'musik',
+      'github',
+      'token',
+      'komputer',
       'putar',
       'jeda',
       'sebelum',
       'berikut',
       'acak',
       'volume',
+      'latar',
+      'mata',
+      'mataTutup',
+      'cerah',
+      'bulan',
+      'berawan',
+      'hujan',
+      'badai',
+      'kabut',
     ];
     for (const n of wajib) expect(IKON[n], n).toBeDefined();
   });

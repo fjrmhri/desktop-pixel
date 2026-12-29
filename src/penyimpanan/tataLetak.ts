@@ -4,15 +4,18 @@ import {
   bawaKeDepan,
   hitungTataLetakDefault,
   keRelatif,
+  type AreaPanel,
   type StatusWidget,
   type TataLetak,
 } from '@/logika/tataLetak';
 import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
 
+type Area = Pick<AreaPanel, 'lebar' | 'tinggi' | 'dok'>;
+
 interface StoreTataLetak extends TataLetak {
-  siapkan: (lw: number, lt: number, idCatatan: string[]) => void;
-  aturUlang: (lw: number, lt: number, idCatatan: string[]) => void;
+  siapkan: (area: Area, idCatatan: string[]) => void;
+  aturUlang: (area: Area, idCatatan: string[]) => void;
   ubah: (id: string, patch: Partial<StatusWidget>) => void;
   pindah: (id: string, x: number, y: number, lw: number, lt: number) => void;
   depan: (id: string) => void;
@@ -26,9 +29,9 @@ export const useTataLetak = create<StoreTataLetak>()(
     (set) => ({
       widget: {},
       zTertinggi: 10,
-      siapkan: (lw, lt, idCatatan) =>
+      siapkan: ({ lebar, tinggi, dok }, idCatatan) =>
         set((s) => {
-          const bawaan = hitungTataLetakDefault(lw, lt, idCatatan);
+          const bawaan = hitungTataLetakDefault(lebar, tinggi, idCatatan, dok);
           const widget = { ...s.widget };
           let berubah = false;
           for (const [id, status] of Object.entries(bawaan.widget)) {
@@ -40,7 +43,8 @@ export const useTataLetak = create<StoreTataLetak>()(
           if (!berubah) return s;
           return { widget, zTertinggi: Math.max(s.zTertinggi, bawaan.zTertinggi) };
         }),
-      aturUlang: (lw, lt, idCatatan) => set(() => hitungTataLetakDefault(lw, lt, idCatatan)),
+      aturUlang: ({ lebar, tinggi, dok }, idCatatan) =>
+        set(() => hitungTataLetakDefault(lebar, tinggi, idCatatan, dok)),
       ubah: (id, patch) =>
         set((s) =>
           s.widget[id] ? { widget: { ...s.widget, [id]: { ...s.widget[id], ...patch } } } : s,
@@ -69,9 +73,17 @@ export const useTataLetak = create<StoreTataLetak>()(
       name: 'dp:tata-letak',
       onRehydrateStorage: () => (_state, galat) =>
         pulihkanJikaGalat('dp:tata-letak', 'tata letak', galat),
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => penyimpananAman),
-      migrate: (state) => state as StoreTataLetak,
+      migrate: (state, versi) => {
+        const lama = state as StoreTataLetak;
+        if (versi >= 2) return lama;
+        // Tata letak v1 dibuat untuk panel lama yang selalu terbuka; hanya catatan yang dibawa.
+        const widget = Object.fromEntries(
+          Object.entries(lama.widget ?? {}).filter(([id]) => id.startsWith('catatan:')),
+        );
+        return { ...lama, widget };
+      },
       partialize: (s) => ({ widget: s.widget, zTertinggi: s.zTertinggi }) as StoreTataLetak,
     },
   ),

@@ -1,4 +1,4 @@
-import { kotak, type Ctx } from '../gambar';
+import { elips, kotak, type Ctx } from '../gambar';
 import { MANIFEST } from '../manifest';
 import { bangunSprite } from '../sprite/format';
 import { SPRITE_KUCING } from '../sprite/kucing';
@@ -37,6 +37,12 @@ export function buatLapisanKucing() {
       const pos = posisiGambar(k);
       const left = Math.round(pos.x - m.frameW / 2);
       const top = Math.round(pos.y - m.frameH);
+      const tanah =
+        k.state === 'lompat' ? Math.max(k.lompat?.dari.y ?? 0, k.lompat?.ke.y ?? 0) : k.y;
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      elips(ctx, pos.x, tanah - 1, k.state === 'lompat' ? 9 : 13, 2, '#1A1020');
+      ctx.restore();
       ctx.drawImage(sprite.frame(anim, idx, k.arah === -1), left, top);
 
       if (k.state === 'tidur') {

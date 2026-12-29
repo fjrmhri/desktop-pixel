@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { gabungkanKeadaan } from '@/logika/keadaanAdegan';
 import { tentukanPose } from '@/logika/pose';
 import { useCuacaStore } from '@/penyimpanan/cuaca';
@@ -10,10 +10,7 @@ import { usePratinjau } from '@/penyimpanan/pratinjau';
 import type { KeadaanAdegan } from '@/tipe';
 import { useDebug } from './useDebug';
 import { useJam } from './useJam';
-
-function kurangiGerakSistem() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+import { useMedia } from './useMedia';
 
 export function useKeadaanAdegan(): KeadaanAdegan {
   const debug = useDebug();
@@ -25,15 +22,12 @@ export function useKeadaanAdegan(): KeadaanAdegan {
   const pratinjauFase = usePratinjau((s) => s.fase);
   const pratinjauCuaca = usePratinjau((s) => s.cuaca);
   const kurangiPengaturan = usePengaturan((s) => s.kurangiAnimasi);
+  const latar = usePengaturan((s) => s.latar);
   const [seedSesi] = useState<number>(() => Date.now() % 2 ** 31);
-  const [kurangiSistem, setKurangiSistem] = useState<boolean>(kurangiGerakSistem);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const ubah = () => setKurangiSistem(mq.matches);
-    mq.addEventListener('change', ubah);
-    return () => mq.removeEventListener('change', ubah);
-  }, []);
+  const tema = usePengaturan((s) => s.tema);
+  const redupkanLatar = usePengaturan((s) => s.redupkanLatar);
+  const sistemGelap = useMedia('(prefers-color-scheme: dark)');
+  const kurangiSistem = useMedia('(prefers-reduced-motion: reduce)');
 
   return useMemo<KeadaanAdegan>(
     () =>
@@ -43,7 +37,11 @@ export function useKeadaanAdegan(): KeadaanAdegan {
         pratinjauCuaca,
         debug,
         sekarang,
+        latar,
         pose: tentukanPose({ berjalan, mode: modePomodoro, override }),
+        tema,
+        sistemGelap,
+        redupkanLatar,
         kurangiSistem,
         kurangiPengaturan,
         seedSesi,
@@ -54,9 +52,13 @@ export function useKeadaanAdegan(): KeadaanAdegan {
       pratinjauCuaca,
       debug,
       sekarang,
+      latar,
       override,
       berjalan,
       modePomodoro,
+      tema,
+      sistemGelap,
+      redupkanLatar,
       kurangiSistem,
       kurangiPengaturan,
       seedSesi,

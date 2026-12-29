@@ -33,6 +33,45 @@ export function buatRespons(kode = 63, suhu = 27) {
   };
 }
 
+const commitGithub = (sha: string, pesan: string, jamLalu: number) => ({
+  sha,
+  html_url: `https://github.com/fjrmhri/desktop-pixel/commit/${sha}`,
+  author: { login: 'fjrmhri' },
+  commit: {
+    message: pesan,
+    committer: { date: new Date(Date.now() - jamLalu * 3600_000).toISOString() },
+  },
+});
+
+const issueGithub = (number: number, title: string, pr: boolean) => ({
+  number,
+  title,
+  html_url: `https://github.com/fjrmhri/desktop-pixel/issues/${number}`,
+  created_at: new Date(Date.now() - number * 3600_000).toISOString(),
+  draft: pr,
+  ...(pr ? { pull_request: {} } : {}),
+});
+
+export function responsGithub(url: string): unknown {
+  if (url.includes('/users/'))
+    return ['desktop-pixel', 'repo-lain'].map((name) => ({ name, default_branch: 'main' }));
+  if (url.includes('/check-runs'))
+    return { check_runs: [{ name: 'periksa', status: 'completed', conclusion: 'success' }] };
+  if (url.includes('/status')) return { statuses: [{ context: 'Vercel', state: 'success' }] };
+  if (url.includes('/issues'))
+    return [
+      issueGithub(6, 'Beri jarak dok dari taskbar Windows', true),
+      issueGithub(3, 'Ganti lagu dengan lagu CC0', true),
+      issueGithub(8, 'Uji di Lively', false),
+    ];
+  if (url.includes('/repo-lain/')) return [commitGithub('fedcba987', 'commit repo lain', 5)];
+  return [
+    commitGithub('9af0ff412', 'feat(tampilan): rombak UI/UX dan suasana cozy\n\nrincian', 2),
+    commitGithub('f982e9f34', 'feat(latar): empat latar pixel art baru', 30),
+    commitGithub('322170456', 'feat(suara): suara hujan, guntur, dan kota', 80),
+  ];
+}
+
 export const test = dasar.extend<{ dataContoh: boolean }>({
   dataContoh: [false, { option: true }],
   page: async ({ page, dataContoh }, gunakan) => {
@@ -49,6 +88,9 @@ export const test = dasar.extend<{ dataContoh: boolean }>({
     await page.route('**/api.open-meteo.com/**', (route) => route.fulfill({ json: buatRespons() }));
     await page.route('**/geocoding-api.open-meteo.com/**', (route) =>
       route.fulfill({ json: geocoding }),
+    );
+    await page.route('https://api.github.com/**', (route) =>
+      route.fulfill({ json: responsGithub(route.request().url()) }),
     );
     await page.addInitScript(() => {
       navigator.geolocation.getCurrentPosition = (_ok, galat) => {
@@ -70,4 +112,19 @@ export async function klikStage(page: Page, x: number, y: number) {
   const kotak = (await kanvas.boundingBox())!;
   const skala = Number(await page.locator('[data-siap]').getAttribute('data-skala'));
   await page.mouse.click(kotak.x + x * skala, kotak.y + y * skala);
+}
+
+/** Membuka panel dari dok bila belum tampil. */
+export async function bukaPanel(page: Page, nama: string) {
+  const tombol = page
+    .getByRole('navigation', { name: 'Dok' })
+    .getByRole('button', { name: nama, exact: true });
+  if ((await tombol.getAttribute('aria-pressed')) !== 'true') await tombol.click();
+}
+
+export async function bukaPengaturan(page: Page, halaman?: string) {
+  await page.getByRole('button', { name: 'Pengaturan' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Pengaturan' });
+  if (halaman) await dialog.getByRole('tab', { name: halaman }).click();
+  return dialog;
 }

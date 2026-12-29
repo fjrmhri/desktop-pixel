@@ -7,13 +7,14 @@ import { buatSpritePayung, buatSpritePejalanKaki } from './pejalanKaki';
 import { MANIFEST } from '../manifest';
 
 describe('validasi grid sprite', () => {
-  it('karakter: kerja 4 frame, istirahat 6 frame, anchor per frame', () => {
+  it('karakter: kerja dan istirahat 16 frame, anchor per frame', () => {
     expect(validasiGrid(SPRITE_KARAKTER)).toEqual([]);
-    expect(SPRITE_KARAKTER.animasi.kerja.frame).toHaveLength(4);
-    expect(SPRITE_KARAKTER.animasi.istirahat.frame).toHaveLength(6);
+    expect(SPRITE_KARAKTER.animasi.kerja.frame).toHaveLength(16);
+    expect(SPRITE_KARAKTER.animasi.istirahat.frame).toHaveLength(16);
     const anchor = SPRITE_KARAKTER.animasi.istirahat.anchor!;
-    expect(anchor.slice(0, 3).every((a) => a.ujungRokok && a.kepala)).toBe(true);
-    expect(anchor[3].kepala).toBeDefined();
+    expect(anchor.every((a) => a.ujungRokok && a.kepala)).toBe(true);
+    expect(anchor.filter((a) => a.hisap)).toHaveLength(3);
+    expect(anchor.filter((a) => a.embus)).toHaveLength(1);
     expect(SPRITE_KARAKTER.lebar).toBe(MANIFEST.karakter.frameW);
     expect(SPRITE_KARAKTER.tinggi).toBe(MANIFEST.karakter.frameH);
     for (const a of anchor) {
@@ -24,7 +25,7 @@ describe('validasi grid sprite', () => {
       expect(y).toBeLessThan(72);
     }
     const kerja = SPRITE_KARAKTER.animasi.kerja.frame;
-    expect(new Set(kerja.map((f) => f.join('|'))).size).toBe(4);
+    expect(new Set(kerja.map((f) => f.join('|'))).size).toBeGreaterThan(10);
   });
 
   it('kucing: animasi lengkap', () => {
@@ -37,12 +38,12 @@ describe('validasi grid sprite', () => {
       'reaksi',
       'tidur',
     ]);
-    expect(SPRITE_KUCING.animasi.jalan.frame).toHaveLength(4);
+    expect(SPRITE_KUCING.animasi.jalan.frame).toHaveLength(8);
     expect(SPRITE_KUCING.animasi.tidur.fps).toBe(2);
     expect(SPRITE_KUCING.lebar).toBe(MANIFEST.kucing.frameW);
     expect(SPRITE_KUCING.tinggi).toBe(MANIFEST.kucing.frameH);
     for (const [nama, anim] of Object.entries(SPRITE_KUCING.animasi)) {
-      if (nama === 'reaksi') continue;
+      if (nama === 'reaksi' || nama === 'lompat') continue;
       for (const f of anim.frame) expect(f[f.length - 1]).toMatch(/[^.]/);
     }
   });

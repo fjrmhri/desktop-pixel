@@ -1,23 +1,31 @@
 .daftar {
   display: flex;
-  gap: 4px;
+  gap: 3px;
+  padding: 3px;
+  background: var(--kertas-2);
+  clip-path: var(--sudut-kecil);
 }
 
 .tab {
   flex: 1;
-  font-family: var(--font-judul);
-  font-size: 11px;
-  letter-spacing: 1px;
-  padding: 6px 4px;
-  border: 2px solid var(--bingkai);
-  background: var(--kertas-2);
-  color: var(--tinta);
+  min-width: 0;
+  padding: 5px 8px 6px;
+  border: 0;
+  background: none;
+  color: var(--tinta-lembut);
+  line-height: 1.1;
+  white-space: nowrap;
   cursor: pointer;
+  clip-path: var(--sudut-kecil);
+}
+
+.tab:hover:not(:disabled):not(.aktif) {
+  color: var(--tinta);
 }
 
 .aktif {
-  background: var(--tinta);
-  color: var(--kertas);
+  background: var(--masukan);
+  color: var(--tinta);
 }
 
 .tab:disabled:not(.aktif) {

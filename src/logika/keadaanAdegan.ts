@@ -1,7 +1,8 @@
 import { CUACA_TIDAK_DIKETAHUI, labelPratinjau, type InfoCuaca } from '@/data/labelCuaca';
 import type { DataCuaca } from '@/layanan/openMeteo';
+import type { TemaPanel } from '@/penyimpanan/pengaturan';
 import type { PratinjauCuaca } from '@/penyimpanan/pratinjau';
-import type { FaseWaktu, KeadaanAdegan, Pose } from '@/tipe';
+import type { FaseWaktu, IdLatar, KeadaanAdegan, Pose } from '@/tipe';
 import type { ParamDebug } from './debug';
 import { petakanKodeCuaca } from './cuaca';
 import { hitungFaseWaktu } from './waktu';
@@ -12,7 +13,11 @@ export interface MasukanKeadaan {
   pratinjauCuaca: PratinjauCuaca | null;
   debug: ParamDebug;
   sekarang: number;
+  latar: IdLatar;
   pose: Pose;
+  tema: TemaPanel;
+  sistemGelap: boolean;
+  redupkanLatar: boolean;
   kurangiSistem: boolean;
   kurangiPengaturan: boolean | null;
   seedSesi: number;
@@ -65,15 +70,21 @@ export function gabungkanKeadaan(m: MasukanKeadaan): KeadaanAdegan {
   const paksa = cuacaDipaksa(m.debug, m.pratinjauCuaca);
   const nyata: InfoCuaca = m.data ? petakanKodeCuaca(m.data.kode) : CUACA_TIDAK_DIKETAHUI;
   const cuaca = paksa ?? nyata;
+  const fase =
+    m.debug.fase ??
+    m.pratinjauFase ??
+    hitungFaseWaktu(m.sekarang, m.data?.terbit, m.data?.terbenam);
+  const gelap =
+    m.tema === 'gelap' || (m.tema === 'otomatis' && (m.sistemGelap || fase === 'malam'));
   return {
-    fase:
-      m.debug.fase ??
-      m.pratinjauFase ??
-      hitungFaseWaktu(m.sekarang, m.data?.terbit, m.data?.terbenam),
+    fase,
+    gelap,
+    redup: gelap && m.redupkanLatar && fase !== 'malam',
     kategori: cuaca.kategori,
     intensitas: cuaca.intensitas,
     kabut: cuaca.kabut,
     anginKmh: paksa ? 0 : (m.data?.anginKmh ?? 0),
+    latar: m.debug.ekspor === 'ruangan' ? 'kamar' : (m.debug.latar ?? m.latar),
     pose: m.debug.pose ?? m.pose,
     kurangiAnimasi: m.kurangiPengaturan ?? m.kurangiSistem,
     beku: m.debug.beku,

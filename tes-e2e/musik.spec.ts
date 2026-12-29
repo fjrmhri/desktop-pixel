@@ -1,8 +1,9 @@
-import { expect, test, tungguSiap } from './bantuan';
+import { bukaPanel, expect, test, tungguSiap } from './bantuan';
 
 test('musik: memuat daftar, ganti genre, putar, dan lagu berikutnya', async ({ page }) => {
   await page.goto('/');
   await tungguSiap(page);
+  await bukaPanel(page, 'Musik');
   const musik = page.locator('[data-widget="musik"]');
   await expect(musik).toBeVisible();
   const judul = musik.locator('[data-judul-lagu]');

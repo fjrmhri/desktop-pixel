@@ -45,7 +45,7 @@
   "kucing": {
     "frameW": 36,
     "frameH": 26,
-    "lantai": { "minX": 110, "maxX": 380, "minY": 222, "maxY": 246 },
+    "lantai": { "minX": 158, "maxX": 350, "minY": 224, "maxY": 246 },
     "meja": { "minX": 190, "maxX": 206, "y": 170 },
     "titikNaik": [198, 224],
     "kasur": [437, 206],

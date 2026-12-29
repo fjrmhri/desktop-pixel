@@ -2,17 +2,31 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #110f17;
+  --ruang-dok: 80px;
+  background: #2a1a22;
+  color: var(--tinta);
 }
 
 .panelRingkas {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  width: min(360px, calc(100vw - 24px));
-  height: calc(100vh - 76px);
+  top: 0;
+  left: 0;
+  width: min(400px, 100vw);
+  height: calc(100vh - 112px - var(--taskbar));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
   overflow-y: auto;
   overflow-x: hidden;
-  padding-right: 4px;
+  padding: 16px 16px 20px;
   z-index: 10;
+}
+
+.akar[data-dok='atas'],
+.akar[data-dok='kanan'] {
+  --ruang-dok: 0px;
+}
+
+.akar[data-dok='atas'] .panelRingkas {
+  top: 112px;
 }

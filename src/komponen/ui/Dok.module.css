@@ -1,35 +1,126 @@
 .dok {
   position: fixed;
-  bottom: 12px;
+  bottom: calc(18px + var(--taskbar));
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
   z-index: 1000;
-  height: 48px;
+  max-width: calc(100vw - 16px);
+  transition:
+    opacity 0.6s,
+    translate 0.6s;
+}
+
+/** Saat tidak disentuh, dok turun agar pemandangan utuh. */
+.dok[data-pudar='true'] {
+  opacity: 0;
+  translate: -50% 24px;
+}
+
+.dok[data-posisi='atas'] {
+  top: 18px;
+  bottom: auto;
+}
+
+.dok[data-posisi='atas'][data-pudar='true'] {
+  translate: -50% -24px;
+}
+
+.papan {
+  position: relative;
+  height: 72px;
   display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+}
+
+.musik {
+  display: flex;
+  min-width: 0;
+  align-items: center;
   gap: 4px;
-  padding: 4px;
-  background: var(--kertas);
-  border: 3px solid var(--bingkai);
-  box-shadow: 4px 4px 0 var(--bayangan);
-  transition: opacity 0.4s;
+}
+
+.sampul {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: 6px;
+  clip-path: var(--sudut-kecil);
+}
+
+.lagu {
+  flex: 0 1 116px;
+  width: 116px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 19px;
+  line-height: 1.15;
+}
+
+.lagu > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lagu small {
+  min-height: 1.15em;
+  font-size: 17px;
+  color: var(--tinta-lembut);
+}
+
+.menu {
+  display: flex;
+  min-width: 0;
+  gap: 2px;
+  padding: 0 12px;
+  border: dashed var(--kertas-garis);
+  border-width: 0 2px;
 }
 
 .tombol {
-  position: relative;
-  width: 40px;
-  height: 34px;
+  flex: 0 1 66px;
+  width: 66px;
+  min-width: 52px;
+  height: 56px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 5px;
+  padding: 0;
   border: 0;
   background: none;
-  color: var(--tinta);
+  color: var(--tinta-lembut);
+  font-size: 17px;
+  line-height: 1;
   cursor: pointer;
-  padding: 0;
+  clip-path: var(--sudut-kecil);
+}
+
+.tombol > svg {
+  transition: translate 0.15s steps(3);
 }
 
 .tombol:hover:not(:disabled) {
+  color: var(--tinta);
+}
+
+.tombol:hover:not(:disabled) > svg {
+  translate: 0 -3px;
+}
+
+.tombol[aria-pressed='true'],
+.tombol[aria-expanded='true'] {
   background: var(--kertas-2);
+  color: var(--aksen);
+}
+
+.tombol[aria-pressed='true'] > span,
+.tombol[aria-expanded='true'] > span {
+  color: var(--tinta);
 }
 
 .tombol:disabled {
@@ -37,18 +128,213 @@
   cursor: not-allowed;
 }
 
-.garis {
-  position: absolute;
-  left: 4px;
-  right: 4px;
-  bottom: -4px;
-  height: 3px;
+.alat {
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
-.tambah {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  background: var(--kertas);
-  line-height: 0;
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin-right: 8px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  background: var(--kertas-2);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  clip-path: var(--sudut-kecil);
+}
+
+.timer > span {
+  min-width: 58px;
+  text-align: left;
+}
+
+.timer[data-berjalan='true'] {
+  background: linear-gradient(90deg, var(--aksen) var(--sisa), var(--tinta-lembut) var(--sisa));
+  color: var(--aksen-teks);
+}
+
+.timer:hover {
+  filter: brightness(1.05);
+}
+
+@media (max-width: 1080px) {
+  .lagu {
+    display: none;
+  }
+
+  .tombol {
+    width: 58px;
+  }
+}
+
+@media (max-width: 900px) {
+  .musik {
+    display: none;
+  }
+
+  .papan {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .menu {
+    padding: 0 6px;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .dok {
+    width: calc(100vw - 16px);
+    bottom: calc(8px + var(--taskbar));
+  }
+
+  .dok[data-posisi='atas'] {
+    top: 8px;
+  }
+
+  .papan {
+    height: 92px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .menu {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    gap: 0;
+  }
+
+  .tombol {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: 48px;
+    font-size: 15px;
+    gap: 3px;
+  }
+
+  .timer {
+    height: 32px;
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 440px) {
+  .tombol {
+    font-size: 15px;
+  }
+}
+
+/** Dok tegak di sisi kanan: jauh dari ikon desktop dan tidak menutupi tengah pemandangan. */
+.dok[data-posisi='kanan'] {
+  top: calc((100vh - var(--taskbar)) / 2);
+  right: 14px;
+  bottom: auto;
+  left: auto;
+  translate: 0 -50%;
+}
+
+.dok[data-posisi='kanan'][data-pudar='true'] {
+  translate: 24px -50%;
+}
+
+.dok[data-posisi='kanan'] .papan {
+  width: 86px;
+  height: auto;
+  max-height: calc(100vh - 16px - var(--taskbar));
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.dok[data-posisi='kanan'] .musik {
+  order: 1;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 70px;
+}
+
+.dok[data-posisi='kanan'] .sampul {
+  margin: 0 8px 2px;
+}
+
+.dok[data-posisi='kanan'] .lagu {
+  display: none;
+}
+
+.dok[data-posisi='kanan'] .menu {
+  width: 70px;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 0 10px;
+  border-width: 0 0 2px;
+}
+
+.dok[data-posisi='kanan'] .tombol {
+  flex: 0 1 54px;
+  width: 70px;
+  height: auto;
+  min-height: 24px;
+}
+
+.dok[data-posisi='kanan'] .alat {
+  order: 2;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 0;
+  width: 74px;
+}
+
+.dok[data-posisi='kanan'] .alat > :not(.timer) {
+  width: 24px;
+}
+
+.dok[data-posisi='kanan'] .timer {
+  width: 70px;
+  height: 34px;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font-size: 20px;
+}
+
+.dok[data-posisi='kanan'] .timer > span {
+  min-width: 0;
+}
+
+@media (max-height: 820px) {
+  .dok[data-posisi='kanan'] .papan {
+    gap: 6px;
+    padding: 8px 0;
+  }
+
+  .dok[data-posisi='kanan'] .tombol {
+    flex-basis: 46px;
+    gap: 3px;
+  }
+
+  .dok[data-posisi='kanan'] .sampul {
+    display: none;
+  }
+}
+
+@media (max-height: 620px) {
+  .dok[data-posisi='kanan'] .tombol {
+    flex-basis: 34px;
+  }
+
+  .dok[data-posisi='kanan'] .tombol > span {
+    position: absolute;
+    clip-path: inset(50%);
+  }
 }
