@@ -21,6 +21,7 @@ const WIDGET: { id: IdWidget; label: string; ikon: NamaIkon }[] = [
   { id: 'tugas', label: 'Tugas', ikon: 'tugas' },
   { id: 'jurnal', label: 'Jurnal', ikon: 'jurnal' },
   { id: 'pomodoro', label: 'Fokus', ikon: 'cangkir' },
+  { id: 'statistik', label: 'Statistik', ikon: 'statistik' },
   { id: 'musik', label: 'Musik', ikon: 'musik' },
   { id: 'github', label: 'GitHub', ikon: 'github' },
   { id: 'token', label: 'Token', ikon: 'token' },

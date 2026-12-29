@@ -30,6 +30,7 @@ import Musik from './widget/Musik';
 import Pengaturan from './widget/Pengaturan';
 import Pomodoro from './widget/Pomodoro';
 import Token from './widget/Token';
+import Statistik from './widget/Statistik';
 import Tugas from './widget/Tugas';
 import { UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
@@ -106,6 +107,7 @@ export default function AplikasiDesktop() {
     <Jurnal key="jurnal" />,
     <GitHub key="github" />,
     <Token key="token" />,
+    <Statistik key="statistik" />,
     ...daftarCatatan.map((c) => <CatatanTempel key={`catatan:${c.id}`} id={c.id} />),
   ];
 
