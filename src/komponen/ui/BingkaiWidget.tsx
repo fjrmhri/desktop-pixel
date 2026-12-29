@@ -67,7 +67,7 @@ export default function BingkaiWidget({
   labelTutup = 'Tutup',
   children,
 }: Props) {
-  const { lebar: lw, tinggi: lt, ringkas } = useViewport();
+  const { lebar: lw, tinggi: lt, atas, ringkas } = useViewport();
   const status = useTataLetak((s) => s.widget[id]);
   const ubah = useTataLetak((s) => s.ubah);
   const pindah = useTataLetak((s) => s.pindah);
@@ -174,7 +174,7 @@ export default function BingkaiWidget({
     ? { height: diciutkan ? undefined : tinggi }
     : {
         left: posisi.x,
-        top: posisi.y,
+        top: atas + posisi.y,
         width: lebar,
         height: diciutkan ? undefined : tinggi,
         zIndex: status.z,

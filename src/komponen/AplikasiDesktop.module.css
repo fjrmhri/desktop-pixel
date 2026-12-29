@@ -11,7 +11,7 @@
   top: 0;
   left: 0;
   width: min(400px, 100vw);
-  height: calc(100vh - 112px);
+  height: calc(100vh - 112px - var(--taskbar));
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -19,4 +19,8 @@
   overflow-x: hidden;
   padding: 16px 16px 20px;
   z-index: 10;
+}
+
+.akar[data-dok='atas'] .panelRingkas {
+  top: 112px;
 }

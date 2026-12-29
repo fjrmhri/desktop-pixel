@@ -1,4 +1,4 @@
-import { bukaPanel, expect, test } from './bantuan';
+import { bukaPanel, bukaPengaturan, expect, test } from './bantuan';
 
 test('seret bar judul Jam lalu reload mempertahankan posisi', async ({ page }) => {
   await page.goto('/');
@@ -91,4 +91,27 @@ test('jam dan pomodoro bisa diubah ukuran dengan batas maksimum', async ({ page 
   const lagi = (await page.locator('[data-widget="jam"]').boundingBox())!;
   expect(Math.abs(lagi.width - jam.width)).toBeLessThanOrEqual(2);
   expect(Math.abs(lagi.height - jam.height)).toBeLessThanOrEqual(2);
+});
+
+test('dok tidak tertutup taskbar saat menjadi wallpaper', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(screen, 'height', { get: () => innerHeight });
+    Object.defineProperty(screen, 'availHeight', { get: () => innerHeight - 48 });
+  });
+  await page.goto('/');
+  const batas = page.viewportSize()!.height - 48;
+  const papan = (await page.getByRole('navigation', { name: 'Dok' }).boundingBox())!;
+  expect(papan.y + papan.height).toBeLessThanOrEqual(batas);
+});
+
+test('dok bisa dipindah ke atas dan tersimpan', async ({ page }) => {
+  await page.goto('/');
+  const dialog = await bukaPengaturan(page, 'Tampilan');
+  await dialog.getByLabel('Posisi dok').selectOption('atas');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  const papan = (await page.getByRole('navigation', { name: 'Dok' }).boundingBox())!;
+  const jam = (await page.locator('[data-widget="jam"]').boundingBox())!;
+  expect(papan.y).toBeLessThan(40);
+  expect(jam.y).toBeGreaterThanOrEqual(papan.y + papan.height);
 });

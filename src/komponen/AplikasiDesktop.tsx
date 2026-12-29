@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import KanvasAdegan from '@/adegan/KanvasAdegan';
 import { useDebug } from '@/kait/useDebug';
 import { useGantiLatar } from '@/kait/useGantiLatar';
@@ -71,6 +71,7 @@ export default function AplikasiDesktop() {
   const namaKucing = usePengaturan((s) => s.namaKucing);
   const daftarCatatan = useCatatan((s) => s.daftar);
   const musikMemutar = useStatusMusik((s) => s.memutar);
+  const posisiDok = usePengaturan((s) => s.posisiDok);
   const tersembunyi = usePengaturan((s) => s.widgetTersembunyi);
   const [pengaturanTerbuka, setPengaturanTerbuka] = useState(false);
 
@@ -92,8 +93,8 @@ export default function AplikasiDesktop() {
 
   const kunciCatatan = daftarCatatan.map((c) => c.id).join(',');
   useEffect(() => {
-    siapkan(window.innerWidth, window.innerHeight, kunciCatatan ? kunciCatatan.split(',') : []);
-  }, [siapkan, kunciCatatan]);
+    siapkan(viewport.lebar, viewport.tinggi, kunciCatatan ? kunciCatatan.split(',') : []);
+  }, [siapkan, kunciCatatan, viewport.lebar, viewport.tinggi]);
 
   const urutanRingkas = [
     <Jam key="jam" />,
@@ -122,8 +123,7 @@ export default function AplikasiDesktop() {
     const id = useCatatan.getState().tambah();
     if (!id) return;
     const u = UKURAN_WIDGET.catatan;
-    const lw = window.innerWidth;
-    const lt = window.innerHeight;
+    const { lebar: lw, tinggi: lt } = viewport;
     const { x, y } = jepit(
       (lw - u.lebar) / 2 + 24 * jumlah,
       (lt - TINGGI_DOK - u.tinggi) / 2 + 24 * jumlah,
@@ -160,6 +160,8 @@ export default function AplikasiDesktop() {
       <div
         className={gaya.akar}
         data-ringkas={viewport.ringkas ? '1' : '0'}
+        data-dok={posisiDok}
+        style={{ '--taskbar': `${viewport.taskbar}px` } as CSSProperties}
         data-tema={keadaan.gelap ? 'gelap' : 'terang'}
       >
         <KanvasAdegan

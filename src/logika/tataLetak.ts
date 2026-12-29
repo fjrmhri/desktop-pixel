@@ -8,6 +8,33 @@ export const Z_AWAL = 10;
 export const Z_MAKS = 900;
 export const LEBAR_RINGKAS = 900;
 
+export type PosisiDok = 'bawah' | 'atas';
+export type JarakTaskbar = 'otomatis' | '0' | '48' | '72' | '96';
+
+export interface AreaPanel {
+  /** Jarak area panel dari tepi atas layar. */
+  atas: number;
+  /** Tinggi area termasuk dok, tanpa bagian yang tertutup taskbar. */
+  tinggi: number;
+  taskbar: number;
+}
+
+/**
+ * Wallpaper menutupi seluruh monitor sehingga bagian bawahnya berada di balik taskbar.
+ * Jendela browser biasa lebih pendek daripada layar dan tidak perlu jarak.
+ */
+export function hitungArea(
+  tinggiJendela: number,
+  layar: { height: number; availHeight: number },
+  dok: PosisiDok,
+  jarak: JarakTaskbar,
+): AreaPanel {
+  const tertutup = tinggiJendela >= layar.height - 2 ? layar.height - layar.availHeight : 0;
+  const diminta = jarak === 'otomatis' ? tertutup : Number(jarak);
+  const taskbar = Math.min(Math.max(0, diminta || 0), Math.round(tinggiJendela * 0.2));
+  return { atas: dok === 'atas' ? TINGGI_DOK : 0, tinggi: tinggiJendela - taskbar, taskbar };
+}
+
 export interface UkuranWidget {
   lebar: number;
   tinggi: number;

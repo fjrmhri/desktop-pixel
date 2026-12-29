@@ -6,6 +6,7 @@ import { useLagu } from '@/kait/useLagu';
 import { useTimerFokus } from '@/kait/useTimerFokus';
 import { alihPutar, berikut } from '@/layanan/pemutarMusik';
 import { formatSisa } from '@/logika/pomodoro';
+import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import type { IdWidget } from '@/tipe';
 import Ikon from './Ikon';
@@ -91,6 +92,7 @@ export default function Dok({
 }: Props) {
   const [panelSuasana, setPanelSuasana] = useState(false);
   const tutupPanel = useCallback(() => setPanelSuasana(false), []);
+  const posisi = usePengaturan((s) => s.posisiDok);
   const widget = useTataLetak((s) => s.widget);
   const ubah = useTataLetak((s) => s.ubah);
   const depan = useTataLetak((s) => s.depan);
@@ -157,7 +159,12 @@ export default function Dok({
   ];
 
   return (
-    <nav className={gaya.dok} data-pudar={pudar && !panelSuasana} aria-label="Dok">
+    <nav
+      className={gaya.dok}
+      data-posisi={posisi}
+      data-pudar={pudar && !panelSuasana}
+      aria-label="Dok"
+    >
       <div className={`${gaya.papan} kertas`}>
         <MusikMini />
         <div className={gaya.menu}>
@@ -204,7 +211,9 @@ export default function Dok({
           ))}
         </div>
       </div>
-      {panelSuasana && <PanelSuasana onBerikutnya={onGantiLatar} onTutup={tutupPanel} />}
+      {panelSuasana && (
+        <PanelSuasana dok={posisi} onBerikutnya={onGantiLatar} onTutup={tutupPanel} />
+      )}
     </nav>
   );
 }

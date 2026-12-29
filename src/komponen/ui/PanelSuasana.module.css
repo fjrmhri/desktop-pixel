@@ -4,12 +4,17 @@
   left: 50%;
   translate: -50% 0;
   width: min(780px, calc(100vw - 24px));
-  max-height: calc(100vh - 130px);
+  max-height: calc(100vh - 130px - var(--taskbar));
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 18px 22px 22px;
   animation: naik 0.24s steps(5);
+}
+
+.panel[data-dok='atas'] {
+  top: calc(100% + 14px);
+  bottom: auto;
 }
 
 @keyframes naik {

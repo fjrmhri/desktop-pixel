@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bawaKeDepan,
+  hitungArea,
   hitungTataLetakDefault,
   jepit,
   kePiksel,
@@ -123,5 +124,33 @@ describe('z-index', () => {
     expect(hasil.widget.b.z).toBe(10);
     expect(hasil.widget.a.z).toBe(11);
     expect(hasil.zTertinggi).toBe(12);
+  });
+});
+
+describe('hitungArea', () => {
+  const layar = { height: 1080, availHeight: 1032 };
+
+  it('memberi jarak setinggi taskbar saat menutupi seluruh layar', () => {
+    expect(hitungArea(1080, layar, 'bawah', 'otomatis')).toEqual({
+      atas: 0,
+      tinggi: 1032,
+      taskbar: 48,
+    });
+  });
+
+  it('tanpa jarak di jendela browser biasa dan saat taskbar tersembunyi', () => {
+    expect(hitungArea(940, layar, 'bawah', 'otomatis').taskbar).toBe(0);
+    expect(hitungArea(1080, { height: 1080, availHeight: 1080 }, 'bawah', 'otomatis').taskbar).toBe(
+      0,
+    );
+  });
+
+  it('pilihan manual mengalahkan deteksi dan dok atas menggeser panel', () => {
+    expect(hitungArea(1080, layar, 'bawah', '0').taskbar).toBe(0);
+    expect(hitungArea(940, layar, 'atas', '72')).toEqual({
+      atas: TINGGI_DOK,
+      tinggi: 868,
+      taskbar: 72,
+    });
   });
 });
