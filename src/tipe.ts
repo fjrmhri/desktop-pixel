@@ -4,7 +4,17 @@ export type Intensitas = 'ringan' | 'sedang' | 'lebat';
 export type IdLatar = 'fuji' | 'kyoto' | 'amalfi' | 'venesia' | 'kamar';
 export type Pose = 'kerja' | 'istirahat';
 export type ModePomodoro = 'fokus' | 'istirahat' | 'panjang';
-export type IdWidget = 'jam' | 'kalender' | 'tugas' | 'pomodoro' | 'jurnal' | 'musik' | 'komputer';
+export type IdWidget =
+  | 'jam'
+  | 'kalender'
+  | 'tugas'
+  | 'pomodoro'
+  | 'jurnal'
+  | 'musik'
+  | 'github'
+  | 'token'
+  | 'statistik'
+  | 'komputer';
 export type WarnaCatatan = 'kuning' | 'pink' | 'hijau' | 'biru';
 export type WarnaAgenda = 'biru' | 'merah' | 'hijau' | 'kuning';
 export type Suasana = 'senang' | 'semangat' | 'biasa' | 'lelah' | 'sedih';

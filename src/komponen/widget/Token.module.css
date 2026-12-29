@@ -1,0 +1,159 @@
+.isi {
+  --claude: #b4573a;
+  --antigravity: #2a7fa8;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+}
+
+:global([data-tema='gelap']) .isi {
+  --claude: #e07a52;
+  --antigravity: #3a9cc9;
+}
+
+.isi [data-sumber='claude'] {
+  background: var(--claude);
+}
+
+.isi [data-sumber='antigravity'] {
+  background: var(--antigravity);
+}
+
+.sumber {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  column-gap: 9px;
+  line-height: 1.15;
+}
+
+.tanda {
+  width: 12px;
+  height: 12px;
+}
+
+.nama {
+  font-size: 22px;
+}
+
+.sumber strong {
+  font-size: 28px;
+  font-weight: normal;
+  line-height: 1;
+}
+
+.sumber small {
+  grid-column: 2 / -1;
+  font-size: 18px;
+  color: var(--tinta-lembut);
+}
+
+.grafik {
+  margin: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.batang {
+  flex: 1;
+  min-height: 64px;
+  display: flex;
+  border-bottom: 1px solid var(--kertas-garis);
+}
+
+.kolom {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 2px;
+}
+
+.kolom[data-aktif='true'] {
+  background: var(--kertas-2);
+}
+
+.kolom span {
+  width: 70%;
+  max-width: 24px;
+  min-height: 2px;
+}
+
+.grafik figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--tinta-lembut);
+}
+
+.tabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.model {
+  margin: 0;
+  padding: 8px 0 0;
+  border-top: 2px dashed var(--kertas-garis);
+  list-style: none;
+  font-size: 18px;
+}
+
+.model li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.namaModel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.footer {
+  font-size: 17px;
+  line-height: 1;
+  color: var(--tinta-lembut);
+}
+
+.panduan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panduan p {
+  margin: 0;
+}
+
+.panduan code {
+  padding: 8px 10px;
+  background: var(--masukan);
+  font-family: inherit;
+  overflow-wrap: anywhere;
+  user-select: all;
+  clip-path: var(--sudut-kecil);
+}
+
+.aksi {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.aksi a {
+  color: var(--aksen);
+}

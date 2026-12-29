@@ -2,12 +2,15 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
+import { useStatistik } from './statistik';
 
 export interface ItemTugas {
   id: string;
   teks: string;
   selesai: boolean;
   dibuat: number;
+  /** Kosong pada tugas yang selesai sebelum statistik ada. */
+  selesaiPada?: number;
 }
 
 export type FilterTugas = 'semua' | 'aktif' | 'selesai';
@@ -26,7 +29,7 @@ interface StoreTugas {
 
 export const useTugas = create<StoreTugas>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       daftar: [],
       filter: 'semua',
       tambah: (teks) =>
@@ -40,10 +43,19 @@ export const useTugas = create<StoreTugas>()(
                 ],
               },
         ),
-      alihSelesai: (id) =>
+      alihSelesai: (id) => {
+        const tugas = get().daftar.find((t) => t.id === id);
+        if (!tugas) return;
+        const selesaiPada = tugas.selesai ? undefined : Date.now();
+        const { catatTugas } = useStatistik.getState();
+        if (selesaiPada !== undefined) catatTugas(selesaiPada, 1);
+        else if (tugas.selesaiPada !== undefined) catatTugas(tugas.selesaiPada, -1);
         set((s) => ({
-          daftar: s.daftar.map((t) => (t.id === id ? { ...t, selesai: !t.selesai } : t)),
-        })),
+          daftar: s.daftar.map((t) =>
+            t.id === id ? { ...t, selesai: !t.selesai, selesaiPada } : t,
+          ),
+        }));
+      },
       ubahTeks: (id, teks) =>
         set((s) => ({ daftar: s.daftar.map((t) => (t.id === id ? { ...t, teks } : t)) })),
       hapus: (id) => set((s) => ({ daftar: s.daftar.filter((t) => t.id !== id) })),
