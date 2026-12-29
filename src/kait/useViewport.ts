@@ -5,7 +5,6 @@ import { LEBAR_RINGKAS, hitungArea, type AreaPanel } from '@/logika/tataLetak';
 import { usePengaturan } from '@/penyimpanan/pengaturan';
 
 export interface UkuranViewport extends AreaPanel {
-  lebar: number;
   ringkas: boolean;
 }
 
@@ -40,8 +39,12 @@ export function useViewportState(): UkuranViewport {
   return useMemo(() => {
     const { lebar, jendela, layar, tersedia } = ukuran;
     return {
-      ...hitungArea(jendela, { height: layar, availHeight: tersedia }, posisiDok, jarak),
-      lebar,
+      ...hitungArea(
+        { lebar, tinggi: jendela },
+        { height: layar, availHeight: tersedia },
+        posisiDok,
+        jarak,
+      ),
       ringkas: lebar < LEBAR_RINGKAS,
     };
   }, [ukuran, posisiDok, jarak]);
@@ -51,6 +54,8 @@ export const KonteksViewport = createContext<UkuranViewport>({
   lebar: 1920,
   tinggi: 1080,
   atas: 0,
+  dok: 0,
+  posisiDok: 'kanan',
   taskbar: 0,
   ringkas: false,
 });

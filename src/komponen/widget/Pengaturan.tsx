@@ -119,8 +119,9 @@ const PILIHAN_TEMA: { id: TemaPanel; label: string }[] = [
 ];
 
 const PILIHAN_DOK: { id: PosisiDok; label: string }[] = [
-  { id: 'bawah', label: 'Bawah' },
+  { id: 'kanan', label: 'Samping kanan' },
   { id: 'atas', label: 'Atas' },
+  { id: 'bawah', label: 'Bawah' },
 ];
 
 const PILIHAN_TASKBAR: { id: JarakTaskbar; label: string }[] = [
@@ -283,7 +284,7 @@ function Data({
   onHapus: () => void;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
-  const { lebar, tinggi } = useViewport();
+  const viewport = useViewport();
 
   async function saatPilihFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -296,7 +297,7 @@ function Data({
 
   function aturUlangTata() {
     const ids = useCatatan.getState().daftar.map((c) => c.id);
-    useTataLetak.getState().aturUlang(lebar, tinggi, ids);
+    useTataLetak.getState().aturUlang(viewport, ids);
     useToast.getState().tampilkan('Tata letak diatur ulang.');
     onTutup();
   }
@@ -390,7 +391,7 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
               label="Posisi dok"
               nilai={p.posisiDok}
               pilihan={PILIHAN_DOK}
-              onUbah={(v) => p.ubah({ posisiDok: v || 'bawah' })}
+              onUbah={(v) => p.ubah({ posisiDok: v || 'kanan' })}
             />
             <Pilih
               label="Jarak dari taskbar"

@@ -62,7 +62,7 @@ export const PENGATURAN_AWAL: DataPengaturan = {
   tema: 'otomatis',
   redupkanLatar: true,
   widgetTersembunyi: false,
-  posisiDok: 'bawah',
+  posisiDok: 'kanan',
   jarakTaskbar: 'otomatis',
 };
 

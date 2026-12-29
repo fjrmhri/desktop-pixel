@@ -29,7 +29,7 @@ import Musik from './widget/Musik';
 import Pengaturan from './widget/Pengaturan';
 import Pomodoro from './widget/Pomodoro';
 import Tugas from './widget/Tugas';
-import { TINGGI_DOK, UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
+import { UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
 
 function alihWidget() {
@@ -71,7 +71,6 @@ export default function AplikasiDesktop() {
   const namaKucing = usePengaturan((s) => s.namaKucing);
   const daftarCatatan = useCatatan((s) => s.daftar);
   const musikMemutar = useStatusMusik((s) => s.memutar);
-  const posisiDok = usePengaturan((s) => s.posisiDok);
   const tersembunyi = usePengaturan((s) => s.widgetTersembunyi);
   const [pengaturanTerbuka, setPengaturanTerbuka] = useState(false);
 
@@ -93,8 +92,8 @@ export default function AplikasiDesktop() {
 
   const kunciCatatan = daftarCatatan.map((c) => c.id).join(',');
   useEffect(() => {
-    siapkan(viewport.lebar, viewport.tinggi, kunciCatatan ? kunciCatatan.split(',') : []);
-  }, [siapkan, kunciCatatan, viewport.lebar, viewport.tinggi]);
+    siapkan(viewport, kunciCatatan ? kunciCatatan.split(',') : []);
+  }, [siapkan, kunciCatatan, viewport]);
 
   const urutanRingkas = [
     <Jam key="jam" />,
@@ -123,15 +122,16 @@ export default function AplikasiDesktop() {
     const id = useCatatan.getState().tambah();
     if (!id) return;
     const u = UKURAN_WIDGET.catatan;
-    const { lebar: lw, tinggi: lt } = viewport;
+    const { lebar: lw, tinggi: lt, dok } = viewport;
     const { x, y } = jepit(
       (lw - u.lebar) / 2 + 24 * jumlah,
-      (lt - TINGGI_DOK - u.tinggi) / 2 + 24 * jumlah,
+      (lt - dok - u.tinggi) / 2 + 24 * jumlah,
       u.lebar,
       u.tinggi,
       false,
       lw,
       lt,
+      dok,
     );
     const tata = useTataLetak.getState();
     tata.tambah(`catatan:${id}`, {
@@ -160,7 +160,7 @@ export default function AplikasiDesktop() {
       <div
         className={gaya.akar}
         data-ringkas={viewport.ringkas ? '1' : '0'}
-        data-dok={posisiDok}
+        data-dok={viewport.posisiDok}
         style={{ '--taskbar': `${viewport.taskbar}px` } as CSSProperties}
         data-tema={keadaan.gelap ? 'gelap' : 'terang'}
       >

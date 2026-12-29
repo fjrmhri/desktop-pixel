@@ -17,6 +17,25 @@
   bottom: auto;
 }
 
+.panel[data-dok='kanan'] {
+  top: 50%;
+  right: calc(100% + 14px);
+  bottom: auto;
+  left: auto;
+  width: min(780px, calc(100vw - 130px));
+  max-height: calc(100vh - 32px - var(--taskbar));
+  translate: 0 -50%;
+  overflow: auto;
+  animation-name: geser;
+}
+
+@keyframes geser {
+  from {
+    opacity: 0;
+    translate: 12px -50%;
+  }
+}
+
 @keyframes naik {
   from {
     opacity: 0;

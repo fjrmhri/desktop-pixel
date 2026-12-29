@@ -50,7 +50,7 @@ test('tata letak versi lama: panel ditutup, posisi catatan dipertahankan', async
   await page.goto('/');
   const catatan = page.locator('[data-widget="catatan:a"]');
   await expect(catatan).toBeVisible();
-  expect(Math.round((await catatan.boundingBox())!.x)).toBe(Math.round(0.4 * 1920));
+  expect(Math.round((await catatan.boundingBox())!.x)).toBe(Math.round(0.4 * (1920 - 104)));
   await expect(page.locator('[data-widget="tugas"]')).toHaveCount(0);
   await expect(page.locator('[data-widget="jam"]')).toBeVisible();
 });
@@ -101,7 +101,17 @@ test('dok tidak tertutup taskbar saat menjadi wallpaper', async ({ page }) => {
   await page.goto('/');
   const batas = page.viewportSize()!.height - 48;
   const papan = (await page.getByRole('navigation', { name: 'Dok' }).boundingBox())!;
+  expect(papan.y).toBeGreaterThanOrEqual(0);
   expect(papan.y + papan.height).toBeLessThanOrEqual(batas);
+});
+
+test('dok berada di samping kanan dan tidak menutupi panel', async ({ page }) => {
+  await page.goto('/');
+  await bukaPanel(page, 'Fokus');
+  const papan = (await page.getByRole('navigation', { name: 'Dok' }).boundingBox())!;
+  const fokus = (await page.locator('[data-widget="pomodoro"]').boundingBox())!;
+  expect(papan.height).toBeGreaterThan(papan.width);
+  expect(fokus.x + fokus.width).toBeLessThanOrEqual(papan.x);
 });
 
 test('dok bisa dipindah ke atas dan tersimpan', async ({ page }) => {

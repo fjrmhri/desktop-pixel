@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { NamaIkon } from '@/adegan/sprite/ikon';
 import { useLagu } from '@/kait/useLagu';
+import { useViewport } from '@/kait/useViewport';
 import { useTimerFokus } from '@/kait/useTimerFokus';
 import { alihPutar, berikut } from '@/layanan/pemutarMusik';
 import { formatSisa } from '@/logika/pomodoro';
-import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import type { IdWidget } from '@/tipe';
 import Ikon from './Ikon';
@@ -92,7 +92,7 @@ export default function Dok({
 }: Props) {
   const [panelSuasana, setPanelSuasana] = useState(false);
   const tutupPanel = useCallback(() => setPanelSuasana(false), []);
-  const posisi = usePengaturan((s) => s.posisiDok);
+  const { posisiDok: posisi } = useViewport();
   const widget = useTataLetak((s) => s.widget);
   const ubah = useTataLetak((s) => s.ubah);
   const depan = useTataLetak((s) => s.depan);
