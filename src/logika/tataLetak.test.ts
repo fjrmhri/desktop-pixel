@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   bawaKeDepan,
+  hitungArea,
   hitungTataLetakDefault,
   jepit,
   kePiksel,
+  LEBAR_DOK,
   nomoriUlangZ,
   TINGGI_CIUT,
   TINGGI_DOK,
@@ -123,5 +125,50 @@ describe('z-index', () => {
     expect(hasil.widget.b.z).toBe(10);
     expect(hasil.widget.a.z).toBe(11);
     expect(hasil.zTertinggi).toBe(12);
+  });
+});
+
+describe('hitungArea', () => {
+  const layar = { height: 1080, availHeight: 1032 };
+  const penuh = { lebar: 1920, tinggi: 1080 };
+  const browser = { lebar: 1920, tinggi: 940 };
+
+  it('memberi jarak setinggi taskbar saat menutupi seluruh layar', () => {
+    expect(hitungArea(penuh, layar, 'bawah', 'otomatis')).toMatchObject({
+      atas: 0,
+      lebar: 1920,
+      tinggi: 1032,
+      dok: TINGGI_DOK,
+      taskbar: 48,
+    });
+  });
+
+  it('tanpa jarak di jendela browser biasa dan saat taskbar tersembunyi', () => {
+    const tersembunyi = { height: 1080, availHeight: 1080 };
+    expect(hitungArea(browser, layar, 'bawah', 'otomatis').taskbar).toBe(0);
+    expect(hitungArea(penuh, tersembunyi, 'bawah', 'otomatis').taskbar).toBe(0);
+  });
+
+  it('pilihan manual mengalahkan deteksi dan dok atas menggeser panel', () => {
+    expect(hitungArea(penuh, layar, 'bawah', '0').taskbar).toBe(0);
+    expect(hitungArea(browser, layar, 'atas', '72')).toMatchObject({
+      atas: TINGGI_DOK,
+      tinggi: 868,
+      taskbar: 72,
+    });
+  });
+
+  it('dok samping mengurangi lebar, dan pindah ke bawah di layar sempit', () => {
+    expect(hitungArea(penuh, layar, 'kanan', 'otomatis')).toMatchObject({
+      lebar: 1920 - LEBAR_DOK,
+      tinggi: 1032,
+      dok: 0,
+      posisiDok: 'kanan',
+    });
+    expect(hitungArea({ lebar: 800, tinggi: 900 }, layar, 'kanan', 'otomatis')).toMatchObject({
+      lebar: 800,
+      dok: TINGGI_DOK,
+      posisiDok: 'bawah',
+    });
   });
 });

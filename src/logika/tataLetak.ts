@@ -3,10 +3,53 @@ import type { IdWidget } from '@/tipe';
 export const MARGIN = 32;
 export const JARAK = 12;
 export const TINGGI_DOK = 100;
+export const LEBAR_DOK = 104;
 export const TINGGI_CIUT = 56;
 export const Z_AWAL = 10;
 export const Z_MAKS = 900;
 export const LEBAR_RINGKAS = 900;
+
+export type PosisiDok = 'kanan' | 'atas' | 'bawah';
+export type JarakTaskbar = 'otomatis' | '0' | '48' | '72' | '96';
+
+export interface AreaPanel {
+  /** Jarak area panel dari tepi atas layar. */
+  atas: number;
+  /** Lebar area tanpa dok samping. */
+  lebar: number;
+  /** Tinggi area tanpa bagian yang tertutup taskbar, tetapi termasuk dok atas atau bawah. */
+  tinggi: number;
+  /** Bagian dari `tinggi` yang dipakai dok. */
+  dok: number;
+  posisiDok: PosisiDok;
+  taskbar: number;
+}
+
+/**
+ * Wallpaper menutupi seluruh monitor sehingga bagian bawahnya berada di balik taskbar.
+ * Jendela browser biasa lebih pendek daripada layar dan tidak perlu jarak.
+ */
+export function hitungArea(
+  jendela: { lebar: number; tinggi: number },
+  layar: { height: number; availHeight: number },
+  pilihan: PosisiDok,
+  jarak: JarakTaskbar,
+): AreaPanel {
+  // Layar sempit tidak punya ruang untuk dok samping.
+  const posisiDok = pilihan === 'kanan' && jendela.lebar < LEBAR_RINGKAS ? 'bawah' : pilihan;
+  const samping = posisiDok === 'kanan';
+  const tertutup = jendela.tinggi >= layar.height - 2 ? layar.height - layar.availHeight : 0;
+  const diminta = jarak === 'otomatis' ? tertutup : Number(jarak);
+  const taskbar = Math.min(Math.max(0, diminta || 0), Math.round(jendela.tinggi * 0.2));
+  return {
+    atas: posisiDok === 'atas' ? TINGGI_DOK : 0,
+    lebar: jendela.lebar - (samping ? LEBAR_DOK : 0),
+    tinggi: jendela.tinggi - taskbar,
+    dok: samping ? 0 : TINGGI_DOK,
+    posisiDok,
+    taskbar,
+  };
+}
 
 export interface UkuranWidget {
   lebar: number;
@@ -127,9 +170,10 @@ export function jepit(
   diciutkan: boolean,
   lw: number,
   lt: number,
+  dok = TINGGI_DOK,
 ) {
   const t = diciutkan ? TINGGI_CIUT : tinggi;
-  const areaY = lt - TINGGI_DOK;
+  const areaY = lt - dok;
   const maksX = Math.max(0, lw - lebar);
   const maksY = Math.max(0, t <= areaY ? areaY - t : areaY - TINGGI_CIUT);
   return {
@@ -156,9 +200,10 @@ export function hitungTataLetakDefault(
   lw: number,
   lt: number,
   idCatatan: string[] = [],
+  dok = TINGGI_DOK,
 ): TataLetak {
   const widget: Record<string, StatusWidget> = {};
-  const batasBawah = lt - TINGGI_DOK;
+  const batasBawah = lt - dok;
   let z = Z_AWAL;
 
   const susun = (urutan: IdWidget[], xKolom1: number, xKolom2: number) => {
@@ -170,7 +215,7 @@ export function hitungTataLetakDefault(
         x = xKolom2;
         y = MARGIN;
       }
-      const aman = jepit(x, y, u.lebar, u.tinggi, false, lw, lt);
+      const aman = jepit(x, y, u.lebar, u.tinggi, false, lw, lt, dok);
       widget[id] = buatStatus(aman.x, aman.y, u.lebar, u.tinggi, lw, lt, z++, id === 'jam');
       y += u.tinggi + JARAK;
     }
@@ -190,7 +235,7 @@ export function hitungTataLetakDefault(
       x = x1 + 30 + (i - 1) * 24;
       y = MARGIN + 192 + (i - 1) * 24;
     }
-    ({ x, y } = jepit(x, y, u.lebar, tinggi, false, lw, lt));
+    ({ x, y } = jepit(x, y, u.lebar, tinggi, false, lw, lt, dok));
     widget[`catatan:${id}`] = buatStatus(x, y, u.lebar, tinggi, lw, lt, z++);
   });
 

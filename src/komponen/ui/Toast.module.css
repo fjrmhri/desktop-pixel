@@ -1,7 +1,7 @@
 .wadah {
   position: fixed;
   left: 50%;
-  bottom: 104px;
+  bottom: calc(24px + var(--ruang-dok) + var(--taskbar));
   transform: translateX(-50%);
   z-index: 1100;
   display: flex;
