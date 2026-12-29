@@ -1,0 +1,14 @@
+{
+  "AppVersion": "2.2.1.0",
+  "Title": "Desktop Pixel",
+  "Thumbnail": "thumbnail.jpg",
+  "Preview": null,
+  "Desc": "Wallpaper pixel art interaktif dengan status komputer.",
+  "Author": "fjrmhri",
+  "License": "MIT",
+  "Contact": "https://github.com/fjrmhri/desktop-pixel",
+  "Type": 3,
+  "FileName": "https://desktop-pixel.vercel.app",
+  "Arguments": "--system-information",
+  "IsAbsolutePath": false
+}

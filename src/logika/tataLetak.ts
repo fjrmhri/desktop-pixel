@@ -143,6 +143,15 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
     maksLebar: 560,
     maksTinggi: 600,
   },
+  komputer: {
+    lebar: 340,
+    tinggi: 300,
+    dapatDiubahUkuran: true,
+    minLebar: 280,
+    minTinggi: 280,
+    maksLebar: 480,
+    maksTinggi: 380,
+  },
   catatan: {
     lebar: 220,
     tinggi: 180,
@@ -177,7 +186,7 @@ export const URUTAN_KOLOM_KIRI: IdWidget[] = [
   'token',
   'statistik',
 ];
-export const URUTAN_KOLOM_KANAN: IdWidget[] = ['pomodoro', 'jurnal', 'musik'];
+export const URUTAN_KOLOM_KANAN: IdWidget[] = ['pomodoro', 'jurnal', 'musik', 'komputer'];
 export const URUTAN_RINGKAS: (IdWidget | 'catatan')[] = [
   'jam',
   'pomodoro',
@@ -188,6 +197,7 @@ export const URUTAN_RINGKAS: (IdWidget | 'catatan')[] = [
   'github',
   'token',
   'statistik',
+  'komputer',
   'catatan',
 ];
 

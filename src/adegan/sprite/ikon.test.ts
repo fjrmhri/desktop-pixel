@@ -33,6 +33,7 @@ describe('set ikon 16x16', () => {
       'musik',
       'github',
       'token',
+      'komputer',
       'putar',
       'jeda',
       'sebelum',
