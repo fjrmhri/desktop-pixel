@@ -9,6 +9,7 @@
  * - Claude: transkrip JSONL di ~/.claude/projects (Claude Code di terminal dan tab Code Claude
  *   Desktop) serta sesi Cowork lokal bila ada.
  * - Antigravity: basis data SQLite percakapan di ~/.gemini/antigravity*.
+ * Kontrak datanya sama dengan versi Rust di program/pemakaian-ai; ubah keduanya bersamaan.
  * Kedua format bersifat internal, jadi pembaruan aplikasinya dapat mengubah hasil bacaan.
  */
 import { createReadStream, realpathSync } from 'node:fs';

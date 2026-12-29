@@ -59,5 +59,5 @@ test('pembaca yang mati menampilkan cara menjalankannya, bukan angka', async ({ 
   const panel = page.locator('[data-widget="token"]');
   await panel.getByRole('button', { name: 'Hubungkan' }).click();
   await expect(panel.getByRole('button', { name: 'Coba lagi' })).toBeVisible();
-  await expect(panel).toContainText('node skrip/pemakaian-ai.mjs');
+  await expect(panel).toContainText('Perlu program kecil Pemakaian AI');
 });

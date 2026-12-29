@@ -86,16 +86,27 @@ Dok dan panel otomatis diberi jarak setinggi taskbar Windows saat aplikasi menut
 
 ## Panel Token AI
 
-Panel **Token** di dok menampilkan pemakaian token Claude dan Antigravity per hari dan per model, untuk 7 atau 30 hari terakhir. Angkanya dibaca oleh program kecil di komputermu, bukan dari internet. Butuh Node.js 22.13 atau lebih baru.
+Panel **Token** di dok menampilkan pemakaian token Claude dan Antigravity per hari dan per model, untuk 7 atau 30 hari terakhir. Angkanya dibaca oleh program kecil **Pemakaian AI** di komputermu, bukan dari internet.
 
-1. Di folder proyek jalankan `node skrip/pemakaian-ai.mjs` dan biarkan jendelanya terbuka.
-2. Buka panel **Token**, tekan **Hubungkan**, lalu izinkan akses jaringan lokal bila browser memintanya.
+### Memasang di Windows
 
-Untuk memeriksa hasil bacaan tanpa panel, jalankan `node skrip/pemakaian-ai.mjs --sekali`. Agar program berjalan otomatis di Windows, tekan Win+R, buka `shell:startup`, lalu buat berkas `pemakaian-ai.cmd` di sana berisi:
+1. Unduh [pemakaian-ai.exe](https://github.com/fjrmhri/desktop-pixel/releases/latest/download/pemakaian-ai.exe), lalu buka berkasnya. Tidak perlu Node.js atau hak administrator.
+2. Tunggu jendela "Terpasang dan sudah berjalan di latar", lalu tekan **OK**. Berkas unduhan boleh dihapus.
+3. Buka panel **Token**, tekan **Hubungkan**, lalu izinkan akses jaringan lokal bila diminta.
 
-```bat
-start "Pemakaian AI" /min node "D:\lokasi\desktop-pixel\skrip\pemakaian-ai.mjs"
-```
+Program berjalan tanpa jendela dan menyala setiap kali masuk ke Windows. Untuk memperbarui, unduh dan buka versi baru. Untuk mencopot, buka Settings → Apps → Installed apps → **Pemakaian AI (Desktop Pixel)** → Uninstall.
+
+Berkasnya belum bertanda tangan digital, jadi Windows bisa menampilkan "Windows protected your PC". Cocokkan dulu SHA-256 berkas dengan yang tertulis di [halaman rilis](https://github.com/fjrmhri/desktop-pixel/releases/latest) lewat `Get-FileHash pemakaian-ai.exe` di PowerShell. Bila sama dan kamu ingin melanjutkan, pilih **More info** → **Run anyway**. Bila Smart App Control memblokirnya, jangan matikan perlindungan itu; pakai versi Node.js di bawah.
+
+Yang diubah di komputer: berkas `%LOCALAPPDATA%\Programs\PemakaianAI\pemakaian-ai.exe`, nilai `PemakaianAI` di kunci registry `Run`, dan entri di daftar aplikasi, semuanya hanya untuk pengguna yang sedang masuk. Pemulai otomatis lama `pemakaian-ai.cmd` di folder Startup dihapus bila isinya menjalankan skrip Node.js. Pencopotan meninggalkan satu salinan program di folder `%TEMP%` (`pemakaian-ai-copot.exe`) yang boleh dihapus.
+
+Untuk memeriksa hasil bacaan tanpa panel, buka `http://127.0.0.1:43117/pemakaian` di browser.
+
+### Versi Node.js
+
+`node skrip/pemakaian-ai.mjs` memberi data yang sama dan butuh Node.js 22.13 atau lebih baru. Biarkan jendelanya terbuka. Tambahkan `--sekali` untuk mencetak hasilnya sekali saja.
+
+### Yang dihitung
 
 | Sumber                                              | Status                                                    |
 | --------------------------------------------------- | --------------------------------------------------------- |
@@ -108,7 +119,11 @@ start "Pemakaian AI" /min node "D:\lokasi\desktop-pixel\skrip\pemakaian-ai.mjs"
 
 - Angka utama adalah token baru (masuk, tulis cache, dan keluar). Pembacaan ulang cache ditampilkan terpisah. Angka ini bukan tagihan.
 - Format catatan kedua aplikasi bersifat internal dan bisa berubah setelah pembaruan aplikasi.
-- Program hanya melayani `127.0.0.1` dan hanya menjawab halaman produksi serta `http://localhost:3000`. Alamat lain bisa ditambahkan dengan `--asal=https://alamat-lain`. Yang dikirim ke halaman hanya tanggal, nama model, dan jumlah token.
+- Program hanya melayani `127.0.0.1` dan hanya menjawab halaman produksi serta `http://localhost:3000`. Alamat lain bisa ditambahkan pada versi Node.js dengan `--asal=https://alamat-lain`. Yang dikirim ke halaman hanya tanggal, nama model, dan jumlah token.
+
+### Mengubah programnya
+
+Kode Rust ada di `program/pemakaian-ai/` dan harus memberi hasil yang sama dengan `skrip/pemakaian-ai.mjs`. Jalankan `cargo test`, `cargo build --release`, lalu `node uji/banding.mjs target/release/pemakaian-ai` di folder itu. GitHub Actions membangun dan mengujinya di Windows. Naikkan `version` di `Cargo.toml` agar versi baru terbit di halaman rilis setelah masuk ke `main`.
 
 ## Musik dan bunyi
 
