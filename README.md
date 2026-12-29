@@ -16,6 +16,7 @@ Wallpaper desktop pixel art interaktif. Karakter bekerja di depan laptop dengan 
 - **Panel GitHub**: status CI commit terbaru, 10 commit terakhir, serta PR dan issue terbuka dari satu repo publik. Akun dan repo dipilih di panel. Data diambil langsung dari API GitHub tanpa login, jadi repo privat tidak didukung dan jatahnya [60 permintaan per jam per alamat IP](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). Panel yang terbuka memperbarui diri tiap 15 menit; panel yang tertutup tidak meminta data. Jangan menaruh token di kode, karena halaman ini terbuka untuk publik.
 - **Tema panel** terang, gelap, atau otomatis (gelap saat malam dan saat sistem operasi memakai mode gelap), dipilih di Pengaturan → Tampilan. Pada tema gelap, latar pagi sampai sore ikut diredupkan dan lampu dinyalakan; bisa dimatikan di tempat yang sama.
 - **Pemutar musik** dengan tiga genre (Chill, Jazzy, Sleepy), putar/jeda, lagu sebelum/berikutnya, acak, volume, dan sampul pixel art yang digambar oleh kode. Radio di adegan mengeluarkan not musik saat lagu diputar.
+- **Panel Komputer**: pemakaian CPU, GPU, RAM, dan jaringan saat dijalankan lewat Lively Wallpaper ([cara memasang](#status-komputer-lewat-lively)). Di browser biasa panel menyatakan data belum tersedia.
 - **Suara suasana** (aktifkan di panel Suasana): desis dan rintik hujan yang mengikuti intensitas hujan, tetesan talang, guntur yang muncul setelah kilat di jendela, serta dengung lalu lintas dan mobil yang lewat (lebih basah saat hujan, lebih sepi saat malam). Semua suara dibangkitkan langsung oleh browser, tanpa berkas audio.
 - **Bunyi selesai sesi fokus** bisa dipilih di Pengaturan → Fokus (di sana juga ada mode uji 10 detik): berkas suara atau nada chiptune bawaan (otomatis dipakai bila berkas tidak ada).
 - **Kucing Oyen** berkeliaran bebas di lantai (tidak bersembunyi di balik dok), melompat naik-turun meja, tidur di kasurnya, dan bereaksi ("MIAW!") saat diklik. Klik buku jurnal di meja untuk membuka Jurnal.
@@ -115,6 +116,16 @@ start "Pemakaian AI" /min node "D:\lokasi\desktop-pixel\skrip\pemakaian-ai.mjs"
 - Bunyi selesai Pomodoro dibaca dari `public/suara/selesai.mp3`. Bila berkas tidak ada, aplikasi memakai nada chiptune bawaan.
 - Tanpa berkas musik, widget Musik menampilkan "Musik belum tersedia" dan aplikasi tetap berjalan normal.
 - Pastikan lisensi setiap lagu dan bunyi mengizinkan distribusi ulang sebelum mengunggahnya ke repo publik.
+
+## Status komputer lewat Lively
+
+Browser tidak bisa membaca CPU, GPU, RAM, dan jaringan. Lively Wallpaper mengirimkannya ke halaman bila `LivelyInfo.json` memuat `"Arguments": "--system-information"`, termasuk untuk wallpaper bertipe URL. Wallpaper yang ditambahkan lewat **Enter URL** tidak punya argumen itu, jadi pasang lewat paket:
+
+1. Ubah `FileName` di `lively/LivelyInfo.json` bila memakai alamat deploy sendiri.
+2. Kompres isi folder `lively/` (bukan foldernya) menjadi berkas `.zip`.
+3. Seret berkas `.zip` ke jendela Lively, lalu pilih wallpaper **Desktop Pixel** yang baru.
+
+Lively hanya membaca kartu jaringan pertama yang dilaporkan Windows. Nama kartunya tampil di panel; bila itu adaptor virtual, angka jaringan bukan milik koneksi utama.
 
 ## Mengubah atau menambah latar
 
