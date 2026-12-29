@@ -22,6 +22,7 @@ import BatasGalat from './ui/BatasGalat';
 import Dok from './ui/Dok';
 import Toast from './ui/Toast';
 import CatatanTempel from './widget/CatatanTempel';
+import GitHub from './widget/GitHub';
 import Jam from './widget/Jam';
 import Jurnal from './widget/Jurnal';
 import Kalender from './widget/Kalender';
@@ -102,6 +103,7 @@ export default function AplikasiDesktop() {
     <Tugas key="tugas" />,
     <Kalender key="kalender" />,
     <Jurnal key="jurnal" />,
+    <GitHub key="github" />,
     ...daftarCatatan.map((c) => <CatatanTempel key={`catatan:${c.id}`} id={c.id} />),
   ];
 
