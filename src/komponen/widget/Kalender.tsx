@@ -14,7 +14,7 @@ import type { WarnaAgenda } from '@/tipe';
 import { ukuranProps } from './ukuran';
 import gaya from './Kalender.module.css';
 
-const HEADER = ['SN', 'SL', 'RB', 'KM', 'JM', 'SB', 'MG'];
+const HEADER = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 const WARNA: WarnaAgenda[] = ['biru', 'merah', 'hijau', 'kuning'];
 const NAMA_WARNA: Record<WarnaAgenda, string> = {
   biru: 'Biru',
@@ -147,7 +147,7 @@ export default function Kalender() {
   return (
     <BingkaiWidget
       id="kalender"
-      judul="KALENDER"
+      judul="Kalender"
       warnaJudul="var(--judul-kalender)"
       {...ukuranProps('kalender')}
     >

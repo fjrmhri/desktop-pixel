@@ -1,5 +1,7 @@
 import { Kanvas, LEBAR, campur, derau, hex, jepit, kali, tangga } from './pustaka.mjs';
-import { karpet, lantaiUbin, perabot } from './depan.mjs';
+import { mejaVenesia } from './meja.mjs';
+import { sudutVenesia } from './sudut.mjs';
+import { POLA, kanvasDepan, karpet, lantaiUbin, perabot, propVenesia } from './depan.mjs';
 
 const VX = 240;
 const VY = 118;
@@ -181,40 +183,6 @@ function salute(k) {
   k.lampu(cx, d - 30, 52, HANGAT, 0.3);
 }
 
-function gondola(k, x, y, arah) {
-  const h = hex('#1d1724');
-  const t = hex('#4d4260');
-  for (let i = 0; i < 58; i++) {
-    const f = i / 57;
-    const naik = Math.round(9 * Math.max(0, (Math.abs(f - 0.5) - 0.27) / 0.23) ** 2);
-    const px = arah === 1 ? x + i : x + 57 - i;
-    k.kotak(px, y - naik, 1, f < 0.04 || f > 0.96 ? 2 : 4, h);
-    k.titik(px, y - naik, t);
-  }
-  const u = (i) => (arah === 1 ? x + i : x + 57 - i);
-  k.kotak(u(57), y - 14, 2, 6, hex('#d8dde6'));
-  k.kotak(u(55), y - 12, 2, 1, hex('#d8dde6'));
-  k.kotak(Math.min(u(24), u(36)), y - 3, 13, 3, hex('#b43a44'));
-  k.kotak(Math.min(u(24), u(36)), y - 3, 13, 1, hex('#e06a5c'));
-  // Penumpang
-  for (const [i, c] of [
-    [27, '#e8b65a'],
-    [32, '#6f9cc4'],
-  ]) {
-    k.kotak(u(i), y - 9, 3, 3, hex(i === 27 ? '#6a3a30' : '#2a1d28'));
-    k.kotak(u(i), y - 6, 3, 3, hex(c));
-  }
-  // Pendayung
-  const g = u(8);
-  k.kotak(g - 1, y - 22, 5, 1, hex('#f0d79a'));
-  k.kotak(g, y - 23, 3, 1, hex('#f0d79a'));
-  k.kotak(g, y - 21, 3, 3, hex('#e6b48f'));
-  for (let j = 0; j < 7; j++)
-    k.kotak(g - 1, y - 18 + j, 5, 1, j % 2 ? hex('#c8453d') : hex('#f7f0e2'));
-  k.kotak(g, y - 11, 3, 7, hex('#2b2838'));
-  k.garis(g + 3 * arah, y - 15, g + 17 * arah, y + 5, hex('#8a5f45'));
-}
-
 function tiang(k, x, y, t, warna) {
   for (let j = 0; j < t; j++)
     for (let i = 0; i < 4; i++) {
@@ -223,6 +191,48 @@ function tiang(k, x, y, t, warna) {
     }
   k.kotak(x, y - t - 2, 4, 2, hex('#e8c06a'));
   k.kotak(x + 1, y - t - 4, 2, 2, hex('#e8c06a'));
+}
+
+/** Wisteria menjuntai dari kerai; ikut bergoyang pelan bersama angin. */
+function wisteria(k) {
+  k.mode = 3;
+  k.haze = 0;
+  k.rumpun(
+    [
+      [10, 14, 26, 7],
+      [48, 12, 22, 5],
+      [470, 14, 26, 7],
+      [430, 12, 20, 5],
+    ],
+    ['#2c5a3c', '#457a48', '#6fa257', '#a3c878'].map(hex),
+    151,
+    { r: 3 },
+  );
+  const bunga = ['#6a4a8c', '#8f6cb4', '#b896d6', '#e2ccf2'].map(hex);
+  for (const [x, y, t] of [
+    [4, 18, 30],
+    [14, 20, 22],
+    [24, 17, 26],
+    [35, 16, 16],
+    [46, 15, 20],
+    [57, 14, 12],
+    [476, 18, 30],
+    [466, 20, 23],
+    [456, 17, 25],
+    [445, 16, 16],
+    [434, 15, 19],
+    [423, 14, 11],
+  ])
+    for (let j = 0; j < t; j++) {
+      const s = Math.max(0, Math.round(3.6 * (1 - j / t) ** 0.7));
+      for (let i = -s; i <= s; i++) {
+        const n = derau(x + i, y + j, 152);
+        if (n < 0.16) continue;
+        const nada = Math.floor(n * 2.4 + (i < 0 ? 1 : 0) + (1 - j / t) * 0.8);
+        k.titik(x + i, y + j, bunga[jepit(nada, 0, 3)]);
+      }
+    }
+  k.mode = 0;
 }
 
 export function gambarVenesia() {
@@ -274,9 +284,6 @@ export function gambarVenesia() {
     if (z) k.kotak(x, y - 18, 2, 18, hex(c));
     else tiang(k, x, y, 30, hex(c));
   }
-  k.haze = 0;
-  gondola(k, 142, 158, 1);
-  gondola(k, 276, 148, -1);
   for (const [x, y] of [
     [96, 118],
     [384, 118],
@@ -284,6 +291,7 @@ export function gambarVenesia() {
     [305, 112],
   ])
     k.lampu(x, y, 30, HANGAT, 0.3);
+  wisteria(k);
   const topeng = (x, y) => {
     const i = (y * LEBAR + x) * 3;
     return k.rgb[i] === 1 && k.rgb[i + 1] === 2 && k.rgb[i + 2] === 3;
@@ -298,7 +306,8 @@ export function gambarVenesia() {
         topeng,
         garis: (x) => garisAir(x),
         pampat: 1.1,
-        pekat: 0.42,
+        pekat: 0.6,
+        riak: 0.2,
         warna: {
           pagi: ['#5f8f9f', '#93b3b8', '#fdeadb'],
           siang: ['#1f7f86', '#3fa39c', '#c9f0e2'],
@@ -311,7 +320,7 @@ export function gambarVenesia() {
 }
 
 export function depanVenesia() {
-  const k = new Kanvas();
+  const k = kanvasDepan();
   // Lantai teras kotak-kotak marmer
   lantaiUbin(
     k,
@@ -364,23 +373,29 @@ export function depanVenesia() {
       { r: 1.6 },
     );
   }
+  const g = k.gantung;
   for (const x of [92, 388]) {
     // Lentera kaca
-    k.kotak(x, 13, 1, 8, hex('#2b2433'));
-    k.kotak(x - 2, 21, 5, 1, hex('#2b2433'));
-    k.kotak(x - 4, 22, 9, 2, hex('#3f3548'));
-    k.kotak(x - 4, 24, 9, 11, hex('#f2b7b4'));
-    k.kotak(x - 3, 25, 3, 9, hex('#ffe3cf'));
-    for (const dx of [-4, 0, 4]) k.kotak(x + dx, 24, 1, 11, hex('#2b2433'));
-    k.kotak(x - 3, 35, 7, 2, hex('#3f3548'));
-    k.titik(x, 37, hex('#2b2433'));
+    g.kotak(x, 13, 1, 8, hex('#2b2433'));
+    g.kotak(x - 2, 21, 5, 1, hex('#2b2433'));
+    g.kotak(x - 4, 22, 9, 2, hex('#3f3548'));
+    g.kotak(x - 4, 24, 9, 11, hex('#f2b7b4'));
+    g.kotak(x - 3, 25, 3, 9, hex('#ffe3cf'));
+    for (const dx of [-4, 0, 4]) g.kotak(x + dx, 24, 1, 11, hex('#2b2433'));
+    g.kotak(x - 3, 35, 7, 2, hex('#3f3548'));
+    g.titik(x, 37, hex('#2b2433'));
   }
-  karpet(k, {
-    dasar: hex('#274b63'),
-    motif: hex('#e2b45c'),
-    tepi: hex('#173044'),
-    rumbai: hex('#e2b45c'),
-  });
-  perabot(k);
+  karpet(
+    k,
+    {
+      dasar: hex('#274b63'),
+      motif: hex('#e2b45c'),
+      tepi: hex('#173044'),
+      rumbai: hex('#e2b45c'),
+    },
+    POLA.damas,
+  );
+  perabot(k, mejaVenesia, sudutVenesia);
+  propVenesia(k);
   return k;
 }

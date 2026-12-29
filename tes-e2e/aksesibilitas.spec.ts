@@ -33,7 +33,7 @@ test('urutan tab dimulai dari dok dan modal menjebak fokus serta kembali ke pemi
   await page.goto('/');
   await tungguSiap(page);
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Jam', exact: true })).toBeFocused();
+  await expect(page.getByRole('navigation', { name: 'Dok' }).locator(':focus')).toHaveCount(1);
 
   const pemicu = page.getByRole('button', { name: 'Pengaturan' });
   await pemicu.focus();

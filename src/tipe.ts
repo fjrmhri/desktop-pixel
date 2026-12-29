@@ -17,6 +17,10 @@ export interface KeadaanAdegan {
   anginKmh: number;
   latar: IdLatar;
   pose: Pose;
+  /** Panel memakai tema gelap. */
+  gelap: boolean;
+  /** Adegan pagi–sore diredupkan agar serasi dengan tema gelap. */
+  redup: boolean;
   kurangiAnimasi: boolean;
   beku: boolean;
   seed: number;

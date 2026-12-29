@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from 'react';
 import gaya from './Tombol.module.css';
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
-  varian?: 'biasa' | 'ikon' | 'tautan';
+  varian?: 'biasa' | 'utama' | 'ikon' | 'tautan';
 }
 
 export default function Tombol({ varian = 'biasa', className, type = 'button', ...sisa }: Props) {

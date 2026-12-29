@@ -21,11 +21,11 @@ export function buatPartikel(konfig: KonfigLatar, seed: number) {
   const { bukaan, partikel: jenis, horison } = konfig;
   const acak = buatAcak(seed + 303);
   const burung = jenis === 'camar';
-  const butir = Array.from({ length: burung ? 6 : jenis === 'daun' ? 22 : 34 }, (_, i) => ({
+  const butir = Array.from({ length: burung ? 4 : jenis === 'daun' ? 14 : 22 }, (_, i) => ({
     x: rentang(acak, 0, bukaan.w),
     y: burung ? rentang(acak, 24, horison - 22) : rentang(acak, 10, bukaan.h),
-    vx: burung ? rentang(acak, 7, 13) * (i % 2 ? 1 : -1) : rentang(acak, 5, 12),
-    vy: rentang(acak, 8, 15),
+    vx: burung ? rentang(acak, 5, 8) * (i % 2 ? 1 : -1) : rentang(acak, 3, 8),
+    vy: rentang(acak, 5, 9),
     fase: rentang(acak, 0, 6.28),
     besar: acak() < 0.4,
     warna: WARNA[jenis][i % 3],
@@ -36,7 +36,7 @@ export function buatPartikel(konfig: KonfigLatar, seed: number) {
       if (!gerak) return;
       const angin = 1 + Math.min(k.anginKmh, 40) / 20;
       for (const b of butir) {
-        b.fase += dt * (burung ? 1 : 2.2);
+        b.fase += dt * (burung ? 0.7 : 1.5);
         if (burung) {
           b.x += b.vx * dt;
           b.y += Math.sin(b.fase) * 2 * dt;
@@ -63,7 +63,7 @@ export function buatPartikel(konfig: KonfigLatar, seed: number) {
         const y = Math.round(b.y);
         const warna = redup < 1 ? gelapkan(b.warna, redup) : b.warna;
         if (burung) {
-          SAYAP[Math.floor(t * 4 + i * 1.7) % 4].forEach((baris, j) => {
+          SAYAP[Math.floor(t * 2.6 + i * 1.7) % 4].forEach((baris, j) => {
             for (let n = 0; n < 5; n++) if (baris[n] === '#') kotak(ctx, x + n, y + j, 1, 1, warna);
           });
           return;

@@ -13,6 +13,8 @@ export interface Kota {
   label: string;
 }
 
+export type TemaPanel = 'otomatis' | 'terang' | 'gelap';
+
 export interface DataPengaturan {
   nama: string;
   namaKucing: string;
@@ -29,6 +31,9 @@ export interface DataPengaturan {
   latar: IdLatar;
   jedaLatar: JedaLatar;
   latarSejak: number;
+  tema: TemaPanel;
+  redupkanLatar: boolean;
+  widgetTersembunyi: boolean;
 }
 
 interface StorePengaturan extends DataPengaturan {
@@ -51,6 +56,9 @@ export const PENGATURAN_AWAL: DataPengaturan = {
   latar: 'fuji',
   jedaLatar: 'mati',
   latarSejak: 0,
+  tema: 'otomatis',
+  redupkanLatar: true,
+  widgetTersembunyi: false,
 };
 
 export const usePengaturan = create<StorePengaturan>()(

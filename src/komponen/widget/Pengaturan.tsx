@@ -5,6 +5,8 @@ import { DAFTAR_LATAR, NAMA_LATAR } from '@/adegan/latar/daftar';
 import { PILIHAN_JEDA_LATAR } from '@/logika/gantiLatar';
 import Masukan from '@/komponen/ui/Masukan';
 import Modal from '@/komponen/ui/Modal';
+import Saklar from '@/komponen/ui/Saklar';
+import Tab from '@/komponen/ui/Tab';
 import Tombol from '@/komponen/ui/Tombol';
 import { bunyiSelesai } from '@/layanan/audio';
 import { bacaFileCadangan, ekspor, hapusSemuaData, terapkanImpor } from '@/layanan/cadanganData';
@@ -13,11 +15,10 @@ import { perbaruiCuaca } from '@/layanan/penjadwalCuaca';
 import { cariKota, type HasilKota } from '@/layanan/openMeteo';
 import { useCatatan } from '@/penyimpanan/catatan';
 import { useCuacaStore } from '@/penyimpanan/cuaca';
-import { usePengaturan } from '@/penyimpanan/pengaturan';
-import { usePratinjau, type PratinjauCuaca } from '@/penyimpanan/pratinjau';
+import { usePengaturan, type TemaPanel } from '@/penyimpanan/pengaturan';
+import { usePomodoro } from '@/penyimpanan/pomodoro';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import { useToast } from '@/penyimpanan/toast';
-import type { FaseWaktu } from '@/tipe';
 import paket from '../../../package.json';
 import gaya from './Pengaturan.module.css';
 
@@ -35,28 +36,6 @@ function Baris({ label, children }: { label: string; children: ReactNode }) {
     <label className={gaya.baris}>
       <span>{label}</span>
       {children}
-    </label>
-  );
-}
-
-function Saklar({
-  label,
-  nilai,
-  onUbah,
-}: {
-  label: string;
-  nilai: boolean;
-  onUbah: (v: boolean) => void;
-}) {
-  return (
-    <label className={gaya.saklar}>
-      <input
-        type="checkbox"
-        role="switch"
-        checked={nilai}
-        onChange={(e) => onUbah(e.target.checked)}
-      />
-      <span>{label}</span>
     </label>
   );
 }
@@ -122,22 +101,19 @@ function Pilih<T extends string>({
   );
 }
 
-const PILIHAN_FASE: { id: FaseWaktu | ''; label: string }[] = [
-  { id: '', label: 'Otomatis' },
-  { id: 'pagi', label: 'Pagi' },
-  { id: 'siang', label: 'Siang' },
-  { id: 'sore', label: 'Sore' },
-  { id: 'malam', label: 'Malam' },
+type HalamanPengaturan = 'tampilan' | 'fokus' | 'cuaca' | 'data';
+
+const HALAMAN: { id: HalamanPengaturan; label: string }[] = [
+  { id: 'tampilan', label: 'Tampilan' },
+  { id: 'fokus', label: 'Fokus' },
+  { id: 'cuaca', label: 'Cuaca' },
+  { id: 'data', label: 'Data' },
 ];
 
-const PILIHAN_CUACA: { id: PratinjauCuaca | ''; label: string }[] = [
-  { id: '', label: 'Otomatis' },
-  { id: 'cerah', label: 'Cerah' },
-  { id: 'berawan', label: 'Berawan' },
-  { id: 'hujan-ringan', label: 'Hujan ringan' },
-  { id: 'hujan-lebat', label: 'Hujan lebat' },
-  { id: 'badai', label: 'Badai' },
-  { id: 'kabut', label: 'Kabut' },
+const PILIHAN_TEMA: { id: TemaPanel; label: string }[] = [
+  { id: 'otomatis', label: 'Otomatis' },
+  { id: 'terang', label: 'Terang' },
+  { id: 'gelap', label: 'Gelap' },
 ];
 
 function PilihLatar() {
@@ -232,7 +208,7 @@ function LokasiCuaca() {
     (lokasi.mode === 'kota' && lokasi.kota ? lokasi.kota.label : 'belum ditentukan');
 
   return (
-    <Bagian judul="Lokasi & cuaca">
+    <Bagian judul="Lokasi">
       <div className={gaya.radio} role="radiogroup" aria-label="Sumber lokasi">
         <label>
           <input
@@ -310,7 +286,7 @@ function Data({
   }
 
   return (
-    <Bagian judul="Data">
+    <Bagian judul="Cadangan">
       <div className={gaya.tombolData}>
         <Tombol onClick={ekspor}>Ekspor cadangan</Tombol>
         <Tombol onClick={() => fileRef.current?.click()}>Impor cadangan</Tombol>
@@ -329,9 +305,19 @@ function Data({
   );
 }
 
+function Halaman({ aktif, children }: { aktif: boolean; children: ReactNode }) {
+  return (
+    <div className={gaya.halaman} role="tabpanel" hidden={!aktif}>
+      {children}
+    </div>
+  );
+}
+
 export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
   const p = usePengaturan();
-  const pratinjau = usePratinjau();
+  const modeUji = usePomodoro((s) => s.modeUji);
+  const alihUji = usePomodoro((s) => s.alihUji);
+  const [halaman, setHalaman] = useState<HalamanPengaturan>('tampilan');
   const [izin, setIzin] = useState<StatusIzin>(statusIzin);
   const [impor, setImpor] = useState<Record<string, string> | null>(null);
   const [hapus, setHapus] = useState(false);
@@ -339,16 +325,6 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
   const [sistemKurangi] = useState<boolean>(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
-
-  const kurangi = p.kurangiAnimasi ?? sistemKurangi;
-  const teksIzin =
-    izin === 'diizinkan'
-      ? 'diizinkan'
-      : izin === 'ditolak'
-        ? 'ditolak'
-        : izin === 'belum'
-          ? 'belum'
-          : 'tidak didukung';
 
   function mintaIzin() {
     mintaIzinJikaPerlu();
@@ -363,9 +339,37 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
 
   return (
     <>
-      <Modal judul="PENGATURAN" onTutup={onTutup} lebar={560}>
-        <div className={gaya.isi}>
-          <Bagian judul="Profil">
+      <Modal judul="Pengaturan" onTutup={onTutup} lebar={440} samping>
+        <div className={gaya.tab}>
+          <Tab pilihan={HALAMAN} aktif={halaman} onPilih={setHalaman} label="Halaman pengaturan" />
+        </div>
+
+        <Halaman aktif={halaman === 'tampilan'}>
+          <PilihLatar />
+          <Bagian judul="Panel">
+            <Pilih
+              label="Tema panel"
+              nilai={p.tema}
+              pilihan={PILIHAN_TEMA}
+              onUbah={(v) => p.ubah({ tema: v || 'otomatis' })}
+            />
+            <Saklar
+              label="Redupkan latar saat gelap"
+              nilai={p.redupkanLatar}
+              onUbah={(v) => p.ubah({ redupkanLatar: v })}
+            />
+            <Saklar
+              label="Tampilkan detik"
+              nilai={p.tampilkanDetik}
+              onUbah={(v) => p.ubah({ tampilkanDetik: v })}
+            />
+            <Saklar
+              label="Kurangi animasi"
+              nilai={p.kurangiAnimasi ?? sistemKurangi}
+              onUbah={(v) => p.ubah({ kurangiAnimasi: v })}
+            />
+          </Bagian>
+          <Bagian judul="Panggilan">
             <Baris label="Nama">
               <Masukan
                 value={p.nama}
@@ -384,12 +388,10 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
               />
             </Baris>
           </Bagian>
+        </Halaman>
 
-          <PilihLatar />
-
-          <LokasiCuaca />
-
-          <Bagian judul="Pomodoro">
+        <Halaman aktif={halaman === 'fokus'}>
+          <Bagian judul="Durasi">
             <Angka
               label="Fokus (menit)"
               nilai={p.durasi.fokus}
@@ -423,7 +425,10 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
               nilai={p.mulaiOtomatis}
               onUbah={(v) => p.ubah({ mulaiOtomatis: v })}
             />
-            <Saklar label="Suara" nilai={p.suara} onUbah={(v) => p.ubah({ suara: v })} />
+            <Saklar label="Mode uji (10 detik)" nilai={modeUji} onUbah={alihUji} />
+          </Bagian>
+          <Bagian judul="Tanda selesai">
+            <Saklar label="Bunyikan" nilai={p.suara} onUbah={(v) => p.ubah({ suara: v })} />
             <Pilih
               label="Bunyi selesai"
               nilai={p.bunyi}
@@ -433,69 +438,25 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
               ]}
               onUbah={(v) => p.ubah({ bunyi: v === 'chiptune' ? 'chiptune' : 'berkas' })}
             />
-            <div className={gaya.baris}>
+            <div className={gaya.tombolData}>
               <Tombol onClick={() => bunyiSelesai(true, p.bunyi)}>Uji bunyi</Tombol>
-              <span />
-            </div>
-            <div className={gaya.baris}>
               <Tombol onClick={mintaIzin} disabled={izin === 'tidak didukung'}>
                 Izinkan notifikasi
               </Tombol>
-              <span>Status: {teksIzin}</span>
             </div>
+            <div className={gaya.catatan}>Izin notifikasi: {izin}</div>
           </Bagian>
+        </Halaman>
 
-          <Bagian judul="Suara suasana">
-            <Saklar
-              label="Suara hujan & kota"
-              nilai={p.suasana}
-              onUbah={(v) => p.ubah({ suasana: v })}
-            />
-            <Baris label="Volume suasana">
-              <input
-                className={gaya.rentang}
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(p.volumeSuasana * 100)}
-                disabled={!p.suasana}
-                onChange={(e) => p.ubah({ volumeSuasana: Number(e.target.value) / 100 })}
-              />
-            </Baris>
-            <div className={gaya.catatan}>
-              Mengikuti cuaca di adegan: desis dan rintik hujan, guntur saat kilat, serta lalu
-              lintas kota.
-            </div>
-          </Bagian>
+        <Halaman aktif={halaman === 'cuaca'}>
+          <LokasiCuaca />
+          <div className={gaya.catatan}>
+            Ingin mengganti waktu atau cuaca di pemandangan? Buka Suasana di dok.
+          </div>
+        </Halaman>
 
-          <Bagian judul="Tampilan">
-            <Saklar
-              label="Kurangi animasi"
-              nilai={kurangi}
-              onUbah={(v) => p.ubah({ kurangiAnimasi: v })}
-            />
-            <Saklar
-              label="Tampilkan detik"
-              nilai={p.tampilkanDetik}
-              onUbah={(v) => p.ubah({ tampilkanDetik: v })}
-            />
-            <div className={gaya.catatan}>Pratinjau adegan (tidak disimpan)</div>
-            <Pilih
-              label="Fase waktu"
-              nilai={pratinjau.fase ?? ''}
-              pilihan={PILIHAN_FASE}
-              onUbah={(v) => pratinjau.setFase(v === '' ? null : v)}
-            />
-            <Pilih
-              label="Cuaca"
-              nilai={pratinjau.cuaca ?? ''}
-              pilihan={PILIHAN_CUACA}
-              onUbah={(v) => pratinjau.setCuaca(v === '' ? null : v)}
-            />
-          </Bagian>
-
+        <Halaman aktif={halaman === 'data'}>
           <Data onTutup={onTutup} onImpor={setImpor} onHapus={() => setHapus(true)} />
-
           <Bagian judul="Tentang">
             <div>Desktop Pixel v{paket.version}</div>
             <div>
@@ -506,24 +467,21 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
             </div>
             <div>Gaya visual terinspirasi karya pixel art Kirokaze.</div>
           </Bagian>
-        </div>
+        </Halaman>
       </Modal>
       {impor && (
-        <Modal judul="IMPOR CADANGAN" lebar={380} onTutup={() => setImpor(null)}>
+        <Modal judul="Impor cadangan" lebar={400} onTutup={() => setImpor(null)}>
           <p>Data saat ini akan diganti. Lanjutkan?</p>
           <div className={gaya.tombolData}>
-            <Tombol onClick={() => terapkanImpor(impor)}>Lanjutkan</Tombol>
+            <Tombol varian="utama" onClick={() => terapkanImpor(impor)}>
+              Lanjutkan
+            </Tombol>
             <Tombol onClick={() => setImpor(null)}>Batal</Tombol>
           </div>
         </Modal>
       )}
       {hapus && (
-        <Modal
-          judul="HAPUS SEMUA DATA"
-          warnaJudul="var(--judul-pomodoro)"
-          lebar={380}
-          onTutup={tutupHapus}
-        >
+        <Modal judul="Hapus semua data" lebar={400} onTutup={tutupHapus}>
           <p>
             Semua tugas, catatan, agenda, jurnal, dan pengaturan akan dihapus. Ketik HAPUS untuk
             melanjutkan.
@@ -534,7 +492,7 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
             onChange={(e) => setKetik(e.target.value)}
           />
           <div className={gaya.tombolData}>
-            <Tombol disabled={ketik !== 'HAPUS'} onClick={hapusSemuaData}>
+            <Tombol varian="utama" disabled={ketik !== 'HAPUS'} onClick={hapusSemuaData}>
               Hapus sekarang
             </Tombol>
             <Tombol onClick={tutupHapus}>Batal</Tombol>

@@ -7,5 +7,5 @@ test-results
 package-lock.json
 public/musik
 public/suara
-src/adegan/sprite/pose-gambar.json
+src/adegan/sprite/*-gambar.json
 src/adegan/latar/kilau.json

@@ -1,0 +1,134 @@
+.panel {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  translate: -50% 0;
+  width: min(780px, calc(100vw - 24px));
+  max-height: calc(100vh - 130px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 22px 22px;
+  animation: naik 0.24s steps(5);
+}
+
+@keyframes naik {
+  from {
+    opacity: 0;
+    translate: -50% 12px;
+  }
+}
+
+.kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kepala h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.latar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.latar button {
+  padding: 5px 5px 7px;
+  border: 0;
+  background: none;
+  color: var(--tinta-lembut);
+  font-size: 19px;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+  clip-path: var(--sudut-kecil);
+}
+
+.latar button:hover {
+  background: var(--kertas-2);
+  color: var(--tinta);
+}
+
+.latar button[aria-pressed='true'] {
+  background: var(--aksen);
+  color: var(--aksen-teks);
+}
+
+.gambar {
+  display: block;
+  margin-bottom: 6px;
+  aspect-ratio: 16 / 9;
+  background-size: cover;
+  clip-path: var(--sudut-kecil);
+}
+
+.baris {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.judul {
+  color: var(--tinta-lembut);
+}
+
+.pilihan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pilihan button {
+  padding: 6px 13px 7px;
+  border: 0;
+  background: var(--kertas-2);
+  line-height: 1.1;
+  cursor: pointer;
+  clip-path: var(--sudut-kecil);
+}
+
+.pilihan button:hover {
+  background: var(--kertas-garis);
+}
+
+.pilihan button[aria-pressed='true'] {
+  background: var(--aksen);
+  color: var(--aksen-teks);
+}
+
+.suara {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.suara > input {
+  flex: 1;
+  max-width: 220px;
+}
+
+@media (max-width: 640px) {
+  .panel {
+    overflow: auto;
+    padding: 16px 16px 18px;
+  }
+
+  .latar {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .baris {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .suara {
+    flex-wrap: wrap;
+  }
+}

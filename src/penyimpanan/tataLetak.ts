@@ -69,9 +69,17 @@ export const useTataLetak = create<StoreTataLetak>()(
       name: 'dp:tata-letak',
       onRehydrateStorage: () => (_state, galat) =>
         pulihkanJikaGalat('dp:tata-letak', 'tata letak', galat),
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => penyimpananAman),
-      migrate: (state) => state as StoreTataLetak,
+      migrate: (state, versi) => {
+        const lama = state as StoreTataLetak;
+        if (versi >= 2) return lama;
+        // Tata letak v1 dibuat untuk panel lama yang selalu terbuka; hanya catatan yang dibawa.
+        const widget = Object.fromEntries(
+          Object.entries(lama.widget ?? {}).filter(([id]) => id.startsWith('catatan:')),
+        );
+        return { ...lama, widget };
+      },
       partialize: (s) => ({ widget: s.widget, zTertinggi: s.zTertinggi }) as StoreTataLetak,
     },
   ),

@@ -50,6 +50,9 @@ export class Kanvas {
     this.jauh = new Float32Array(n);
     this.pancar = new Float32Array(n * 4);
     this.cahaya = [];
+    /** 0 latar, 1 benda di depan penghuni bergerak, 3 dedaunan depan yang ikut angin. */
+    this.tanda = new Uint8Array(n);
+    this.mode = 0;
     this.haze = 0;
     this.klip = null;
   }
@@ -63,6 +66,7 @@ export class Kanvas {
     this.rgb.set(w, i * 3);
     this.a[i] = 1;
     this.jauh[i] = this.haze;
+    this.tanda[i] = this.mode;
     if (nyala) this.pancar.set([...nyala, kuat], i * 4);
     else this.pancar[i * 4 + 3] = 0;
   }
@@ -357,8 +361,8 @@ export function render(k, fase, { air = null, horison = 130 } = {}) {
             : campur(langit[1], langit[3], jepit(sy / horison, 0, 1));
         let c = campur(pantul, warnaAir[1], air.pekat + f * 0.18);
         const r = derau(Math.floor((x + derau(y, 3) * 20) / (5 + f * 9)), y, 5);
-        if (r > 0.86) c = campur(c, warnaAir[2], 0.55);
-        else if (r < 0.2) c = campur(c, warnaAir[0], 0.5);
+        if (r > 0.9) c = campur(c, warnaAir[2], air.riak ?? 0.45);
+        else if (r < 0.18) c = campur(c, warnaAir[0], air.riak ?? 0.45);
         out.set([...c, 255], i);
       }
   }
