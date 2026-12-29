@@ -44,9 +44,12 @@ describe('tata letak default', () => {
     expect(p('musik').x).toBe(1920 - 32 - 340);
   });
 
-  it('1920x1080: tidak ada panel yang bertumpuk', () => {
-    const { widget } = hitungTataLetakDefault(1920, 1080, ['a', 'b']);
-    const daftar = Object.entries(widget).map(([id, s]) => kotak(id, s, 1920, 1080));
+  it.each([
+    ['bawah', 1920, 1080, TINGGI_DOK],
+    ['kanan', 1920 - LEBAR_DOK, 1032, 0],
+  ])('1920x1080, dok %s: tidak ada panel yang bertumpuk', (_dok, lw, lt, dok) => {
+    const { widget } = hitungTataLetakDefault(lw, lt, ['a', 'b'], dok);
+    const daftar = Object.entries(widget).map(([id, s]) => kotak(id, s, lw, lt));
     const catatan = (k: { id: string }) => k.id.startsWith('catatan');
     daftar.forEach((a, i) =>
       daftar.slice(i + 1).forEach((b) => {
