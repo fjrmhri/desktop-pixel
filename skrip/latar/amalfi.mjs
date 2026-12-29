@@ -11,6 +11,7 @@ import {
   tangga,
 } from './pustaka.mjs';
 import { mejaAmalfi } from './meja.mjs';
+import { sudutAmalfi } from './sudut.mjs';
 import { POLA, kanvasDepan, karpet, lantaiUbin, perabot, propAmalfi } from './depan.mjs';
 
 const HANGAT = hex('#ffcb70');
@@ -115,6 +116,16 @@ export function gambarAmalfi() {
     k.kotak(x, y, 3 + acak() * 3, 3, CAT[Math.floor(acak() * CAT.length)]);
     k.titik(x + 1, y + 1, hex('#5a5a70'), HANGAT);
   }
+  // Teras kebun lemon di lereng
+  for (let b = 0; b < 5; b++)
+    for (let x = 0; x < 104 - b * 19; x++) {
+      const y = Math.round(LAUT - 5 - b * 8 - derauHalus(x / 9 + b * 7, 25) * 4 + x * 0.05);
+      if (!k.a[(y - 3) * LEBAR + x] || derauHalus(x / 14 + b * 3, 26) < 0.3) continue;
+      k.titik(x, y, hex('#d3c79a'));
+      k.titik(x, y + 1, hex('#5d7a5c'));
+      if ((x + b * 2) % 5 < 2) k.titik(x, y - 1, hex('#3f7450'));
+      else if (derau(x, b, 27) > 0.82) k.titik(x, y - 1, hex('#f0d050'));
+    }
   // Pulau karang (faraglioni)
   k.haze = 0.24;
   for (const [cx, w, h] of [
@@ -248,6 +259,44 @@ export function gambarAmalfi() {
   ])
     k.lampu(x, y, 34, HANGAT, 0.24);
 
+  // Tali jemuran dan bugenvil menjuntai
+  k.haze = 0.05;
+  for (const [x0, y0, x1, y1] of [
+    [316, 112, 346, 116],
+    [392, 92, 424, 88],
+    [362, 134, 392, 130],
+  ]) {
+    const n = x1 - x0;
+    for (let i = 0; i <= n; i++) {
+      const y = y0 + ((y1 - y0) * i) / n + Math.sin((i / n) * Math.PI) * 2.5;
+      k.titik(x0 + i, y, hex('#6a5a60'));
+      const kain = Math.floor(i / 5);
+      if (i > 2 && i < n - 2 && i % 5 < 3)
+        k.kotak(
+          x0 + i,
+          y + 1,
+          1,
+          3 + (kain % 2) * 2,
+          ['#ffffff', '#6fa8d0', '#f3c94e', '#f0a08c'].map(hex)[kain % 4],
+        );
+    }
+  }
+  for (const [x, y, t] of [
+    [306, 128, 9],
+    [352, 92, 8],
+    [408, 118, 10],
+    [444, 100, 9],
+    [436, 146, 10],
+  ])
+    k.rumpun(
+      [
+        [x, y, 7, 3],
+        [x + 2, y + t * 0.5, 4, t * 0.5],
+      ],
+      UNGU,
+      500 + x,
+      { r: 2 },
+    );
   // Dermaga dan perahu
   k.haze = 0.03;
   k.kotak(218, 152, 46, 4, hex('#cdb898'));
@@ -407,6 +456,27 @@ export function depanAmalfi() {
       k.titik(x + dx, 153 + dy, hex('#fff3a8'));
     }
   }
+  // Bugenvil merambat di langkan kanan
+  k.rumpun(
+    [
+      [470, 172, 16, 5],
+      [478, 183, 8, 9],
+      [446, 173, 9, 3],
+    ],
+    daun,
+    141,
+    { r: 2.4 },
+  );
+  k.rumpun(
+    [
+      [472, 170, 13, 4],
+      [477, 181, 6, 7],
+      [447, 172, 6, 2],
+    ],
+    UNGU,
+    143,
+    { r: 1.9 },
+  );
   karpet(
     k,
     {
@@ -417,7 +487,7 @@ export function depanAmalfi() {
     },
     POLA.mayolika,
   );
-  perabot(k, mejaAmalfi);
+  perabot(k, mejaAmalfi, sudutAmalfi);
   propAmalfi(k);
   return k;
 }

@@ -13,6 +13,7 @@ import {
   WARNA_PAGODA,
 } from './pustaka.mjs';
 import { mejaKyoto } from './meja.mjs';
+import { sudutKyoto } from './sudut.mjs';
 import { POLA, kanvasDepan, karpet, lampion, lantaiPapan, perabot, propKyoto } from './depan.mjs';
 
 const VX = 240;
@@ -26,7 +27,7 @@ const KAYU = ['#251a26', '#3d2830', '#57383a', '#754d45', '#96684f'].map(hex);
 const NOREN = ['#2f5d8c', '#b23a3f', '#3f6b52', '#7a4b86', '#c77b34', '#28476b'].map(hex);
 
 function rumah(k, sisi, u0, u1, gaya) {
-  const { atas, plester, noren, menyala } = gaya;
+  const { atas, plester, noren, menyala, sudare } = gaya;
   const teduh = sisi === 1 ? 0.82 : 1;
   const z0 = u0 / A;
   const z1 = u1 / A;
@@ -43,6 +44,11 @@ function rumah(k, sisi, u0, u1, gaya) {
     if (u < 3 || u > p - 3 || h < atas + 4 || h > -6) return warna(KAYU[1]);
     if (u > 7 && u < p - 7 && h > atas + 11 && h < -11) {
       if (u < 9 || u > p - 9 || h < atas + 13 || h > -13) return warna(KAYU[2]);
+      // Kerai bambu sudare setengah turun
+      if (sudare && h < atas + 13 + (-13 - atas - 13) * 0.55) {
+        const tali = Math.abs(((u - 9) % 14) - 7) < 0.8;
+        return warna(hex(tali ? '#6b4a34' : Math.floor(h * 1.2) % 2 ? '#c2a062' : '#9a7a48'));
+      }
       const jeruji = kasar ? Math.floor(u / 8) % 2 === 0 : u % 5 < 2;
       if (jeruji) return warna(KAYU[1]);
       return [warna(hex('#cdb48c')), HANGAT, menyala ? 0.92 : 0.12];
@@ -75,7 +81,12 @@ function rumah(k, sisi, u0, u1, gaya) {
       if (u < p * 0.36 + 2 || Math.abs(u - p * 0.54) < 1) return warna(KAYU[1]);
       return [warna(hex('#e8c58a')), HANGAT, 0.95];
     }
-    if (h > 32) return warna(kasar || Math.floor(u) % 6 ? KAYU[2] : KAYU[1]);
+    // Pagar lengkung inuyarai dari bambu
+    if (h > 28) {
+      if (h < 29.5) return warna(hex('#d8bc80'));
+      if (Math.abs(h - 34) < 0.7) return warna(KAYU[1]);
+      return warna(hex(kasar || Math.floor(u) % 3 ? '#a88a54' : '#6f5836'));
+    }
     if (kasar ? Math.floor(u / 7) % 2 === 0 : u % 4 < 2) return warna(KAYU[2]);
     return [warna(hex('#b8935f')), HANGAT, 0.7];
   });
@@ -216,11 +227,54 @@ export function gambarKyoto() {
         ],
         noren: NOREN[(i * 2 + (sisi === 1 ? 0 : 1)) % NOREN.length],
         menyala: acak() < 0.72,
+        sudare: i % 2 === (sisi === 1 ? 1 : 0),
       });
       const m = (batas[i] + batas[i + 1]) / 2 / A;
       lenteraDinding(k, sisi, batas[i] / A + 0.09, 10, i % 2 === 0);
       if (i < 5) k.lampu(VX - (sisi * A) / m, VY + 30 / m, 34 / m, HANGAT, 0.3);
     }
+  }
+  // Pohon mapel di sela rumah dan pot di tepi jalan
+  k.haze = 0.05;
+  k.rumpun(
+    [
+      [97, 78, 13, 6],
+      [388, 72, 12, 6],
+    ],
+    MAPEL,
+    47,
+    { r: 2.6 },
+  );
+  for (const [sisi, z] of [
+    [1, 1.62],
+    [-1, 1.48],
+    [1, 2.4],
+    [-1, 2.2],
+  ]) {
+    const x = VX - (sisi * A * 0.83) / z;
+    const y = VY + (TANAH + 1) / z;
+    const p = 9 / z;
+    k.haze = jepit((z - 1) * 0.06, 0, 0.3);
+    k.kotak(x - p, y - p * 1.3, p * 2, p * 1.3, hex('#3f5a78'));
+    k.kotak(x - p, y - p * 1.3, 1, p * 1.3, hex('#7f9cb4'));
+    k.kotak(x - p - 1, y - p * 1.3 - 1, p * 2 + 2, 1, hex('#9db4c4'));
+    k.rumpun(
+      [[x, y - p * 2.6, p * 1.5, p * 1.3]],
+      ['#24453c', '#3f6b4a', '#6b9458', '#a3bd6c'].map(hex),
+      Math.round(x),
+      { r: Math.max(1.2, 2.6 / z) },
+    );
+  }
+  // Lentera batu di gerbang kuil
+  for (const x of [207, 273]) {
+    k.haze = 0.08;
+    k.kotak(x - 1, 124, 3, 7, hex('#8d8790'));
+    k.kotak(x - 3, 130, 7, 2, hex('#a49c9a'));
+    k.kotak(x - 2, 119, 5, 5, hex('#8d8790'));
+    k.kotak(x - 1, 120, 3, 3, hex('#d8c39a'), HANGAT, 1);
+    k.kotak(x - 4, 117, 9, 2, hex('#b7aea6'));
+    k.kotak(x - 1, 115, 3, 2, hex('#b7aea6'));
+    k.lampu(x, 121, 18, HANGAT, 0.4);
   }
   k.haze = 0;
 
@@ -294,7 +348,7 @@ export function depanKyoto() {
     },
     POLA.shippo,
   );
-  perabot(k, mejaKyoto);
+  perabot(k, mejaKyoto, sudutKyoto);
   propKyoto(k);
   return k;
 }

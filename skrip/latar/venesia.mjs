@@ -1,5 +1,6 @@
 import { Kanvas, LEBAR, campur, derau, hex, jepit, kali, tangga } from './pustaka.mjs';
 import { mejaVenesia } from './meja.mjs';
+import { sudutVenesia } from './sudut.mjs';
 import { POLA, kanvasDepan, karpet, lantaiUbin, perabot, propVenesia } from './depan.mjs';
 
 const VX = 240;
@@ -192,6 +193,48 @@ function tiang(k, x, y, t, warna) {
   k.kotak(x + 1, y - t - 4, 2, 2, hex('#e8c06a'));
 }
 
+/** Wisteria menjuntai dari kerai; ikut bergoyang pelan bersama angin. */
+function wisteria(k) {
+  k.mode = 3;
+  k.haze = 0;
+  k.rumpun(
+    [
+      [10, 14, 26, 7],
+      [48, 12, 22, 5],
+      [470, 14, 26, 7],
+      [430, 12, 20, 5],
+    ],
+    ['#2c5a3c', '#457a48', '#6fa257', '#a3c878'].map(hex),
+    151,
+    { r: 3 },
+  );
+  const bunga = ['#6a4a8c', '#8f6cb4', '#b896d6', '#e2ccf2'].map(hex);
+  for (const [x, y, t] of [
+    [4, 18, 30],
+    [14, 20, 22],
+    [24, 17, 26],
+    [35, 16, 16],
+    [46, 15, 20],
+    [57, 14, 12],
+    [476, 18, 30],
+    [466, 20, 23],
+    [456, 17, 25],
+    [445, 16, 16],
+    [434, 15, 19],
+    [423, 14, 11],
+  ])
+    for (let j = 0; j < t; j++) {
+      const s = Math.max(0, Math.round(3.6 * (1 - j / t) ** 0.7));
+      for (let i = -s; i <= s; i++) {
+        const n = derau(x + i, y + j, 152);
+        if (n < 0.16) continue;
+        const nada = Math.floor(n * 2.4 + (i < 0 ? 1 : 0) + (1 - j / t) * 0.8);
+        k.titik(x + i, y + j, bunga[jepit(nada, 0, 3)]);
+      }
+    }
+  k.mode = 0;
+}
+
 export function gambarVenesia() {
   const k = new Kanvas();
   salute(k);
@@ -248,6 +291,7 @@ export function gambarVenesia() {
     [305, 112],
   ])
     k.lampu(x, y, 30, HANGAT, 0.3);
+  wisteria(k);
   const topeng = (x, y) => {
     const i = (y * LEBAR + x) * 3;
     return k.rgb[i] === 1 && k.rgb[i + 1] === 2 && k.rgb[i + 2] === 3;
@@ -262,8 +306,8 @@ export function gambarVenesia() {
         topeng,
         garis: (x) => garisAir(x),
         pampat: 1.1,
-        pekat: 0.5,
-        riak: 0.3,
+        pekat: 0.6,
+        riak: 0.2,
         warna: {
           pagi: ['#5f8f9f', '#93b3b8', '#fdeadb'],
           siang: ['#1f7f86', '#3fa39c', '#c9f0e2'],
@@ -351,7 +395,7 @@ export function depanVenesia() {
     },
     POLA.damas,
   );
-  perabot(k, mejaVenesia);
+  perabot(k, mejaVenesia, sudutVenesia);
   propVenesia(k);
   return k;
 }

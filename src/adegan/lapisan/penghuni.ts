@@ -112,16 +112,16 @@ function penghuniFuji(acak: Acak): Lapisan {
     y: 163 + (i % 2) * 5,
     fase: rentang(acak, 0, 6),
   }));
-  interface Bunga {
-    x: number;
-    y: number;
-    umur: number;
-    warna: string;
-    n: number;
-  }
-  const kembang: Bunga[] = [];
-  let jeda = 1.5;
-  const WARNA = ['#FF7D9C', '#FFD166', '#8CE0FF', '#C79BFF', '#9CF0A8'];
+  /** Lentera kertas toro nagashi yang hanyut pelan di danau pada malam hari. */
+  const hanyut = Array.from({ length: 11 }, (_, i) => {
+    const dekat = ((i * 7) % 11) / 10;
+    return {
+      x: lintasan(acak, 90, 330, 0.8 + dekat * 0.9),
+      y: 139 + dekat * 27,
+      besar: dekat > 0.55 ? 5 : dekat > 0.25 ? 4 : 3,
+      fase: rentang(acak, 0, 6),
+    };
+  }).sort((p, q) => p.y - q.y);
 
   function perahu(ctx: Ctx, t: number, w: Warna, nyala: boolean) {
     const g = w('#3a2a34');
@@ -149,58 +149,8 @@ function penghuniFuji(acak: Acak): Lapisan {
   }
 
   return {
-    perbarui({ k, dt, gerak }) {
-      if (!gerak || k.fase !== 'malam' || basah(k) || k.kabut) {
-        kembang.length = 0;
-        return;
-      }
-      jeda -= dt;
-      if (jeda <= 0) {
-        jeda = kembang.length % 3 === 2 ? rentang(acak, 5, 9) : rentang(acak, 0.7, 2);
-        kembang.push({
-          x: rentang(acak, 96, 296),
-          y: rentang(acak, 48, 84),
-          umur: 0,
-          warna: WARNA[Math.floor(acak() * WARNA.length)],
-          n: acak() < 0.4 ? 22 : 16,
-        });
-      }
-      for (let i = kembang.length - 1; i >= 0; i--) {
-        kembang[i].umur += dt;
-        if (kembang[i].umur > 3.2) kembang.splice(i, 1);
-      }
-    },
     gambar(ctx, { k, t }, w) {
       const nyala = lampuMejaMenyala(k);
-      for (const b of kembang) {
-        const naik = b.umur / 0.9;
-        if (naik < 1) {
-          const y = 130 - (130 - b.y) * (1 - (1 - naik) ** 2);
-          kotak(ctx, b.x, y, 1, 3, '#FFE9B0');
-          continue;
-        }
-        const f = Math.min(1, (b.umur - 0.9) / 2.3);
-        const r = 26 * (1 - (1 - f) ** 3);
-        if (f < 0.35) pendar(ctx, b.x, b.y, 34, b.warna, 0.5 * (1 - f / 0.35));
-        ctx.save();
-        for (let ring = 0; ring < 3; ring++)
-          for (let i = 0; i < b.n; i++) {
-            const a = ((i + ring * 0.5) / b.n) * Math.PI * 2;
-            const rr = r * (1 - ring * 0.3);
-            const px = b.x + Math.cos(a) * rr;
-            const py = b.y + Math.sin(a) * rr + f * f * 13;
-            if (f > 0.55 && Math.sin(t * 22 + i * 3 + ring) < 0) continue;
-            ctx.globalAlpha = 1 - f ** 2;
-            kotak(ctx, px, py, 1, 1, ring === 0 ? b.warna : '#FFF3D0');
-            ctx.globalAlpha *= 0.4;
-            kotak(ctx, px - Math.cos(a) * 2, py - Math.sin(a) * 2, 1, 1, b.warna);
-            if (py < 131) {
-              ctx.globalAlpha = 0.3 * (1 - f);
-              kotak(ctx, px + Math.sin(t * 5 + i) * 1.5, 133 + (131 - py) * 0.42, 2, 1, b.warna);
-            }
-          }
-        ctx.restore();
-      }
       const jauh = posisiJauh(t);
       pantulKecil(ctx, jauh, 143, t, (c) => {
         kotak(c, 1, 8, 15, 2, w('#54465a'));
@@ -220,6 +170,23 @@ function penghuniFuji(acak: Acak): Lapisan {
             kotak(c, u(12, 1), 3, 1, 1, w('#f09a4a'));
           });
         }
+      if (k.fase === 'malam' && !basah(k))
+        hanyut.forEach((l, i) => {
+          const lx = Math.round(l.x(t));
+          const ly = Math.round(l.y + Math.sin(t * 0.7 + l.fase) * 0.8);
+          const nyalaLentera = kedipLampu(t, i);
+          ctx.save();
+          for (let j = 1; j < 9; j++) {
+            ctx.globalAlpha = 0.42 * (1 - j / 9);
+            const geser = Math.round(Math.sin(j * 1.1 + t * 1.4 + i) * 0.8);
+            kotak(ctx, lx + geser, ly + 1 + j, l.besar, 1, '#FFB45E');
+          }
+          ctx.restore();
+          pendar(ctx, lx + l.besar / 2, ly - 2, 7 + l.besar, '#FFA050', 0.6 * nyalaLentera);
+          kotak(ctx, lx, ly - l.besar, l.besar, l.besar, '#FFD48A');
+          kotak(ctx, lx + 1, ly - l.besar + 1, l.besar - 2, l.besar - 2, '#FFF3CC');
+          kotak(ctx, lx - 1, ly, l.besar + 2, 1, '#5A3A38');
+        });
       const x = posisi(t);
       const y = 164 + (Math.sin(t * 1.3) > 0.3 ? 1 : 0);
       pantul(ctx, x, y, t, (c) => perahu(c, t, w, nyala));
@@ -242,11 +209,11 @@ const KIMONO: [string, string, string][] = [
 ];
 
 function penghuniKyoto(acak: Acak): Lapisan {
-  const orang = Array.from({ length: 7 }, (_, i) => ({
+  const orang = Array.from({ length: 5 }, (_, i) => ({
     z: rentang(acak, 1.35, 3.6),
     a: (i % 2 ? 1 : -1) * rentang(acak, 48, 124),
     arah: i % 3 === 0 ? -1 : 1,
-    v: rentang(acak, 0.11, 0.17),
+    v: rentang(acak, 0.06, 0.1),
     fase: rentang(acak, 0, 6),
     gaya: KIMONO[i % KIMONO.length],
     payung: i % 3 === 1,
@@ -329,7 +296,7 @@ function penghuniKyoto(acak: Acak): Lapisan {
       if (!gerak) return;
       for (const o of orang) {
         o.z += o.arah * o.v * dt;
-        o.fase += dt * 6.5;
+        o.fase += dt * 4;
         if (o.z > 4) o.arah = -1;
         if (o.z < 1.32) o.arah = 1;
       }
@@ -338,7 +305,7 @@ function penghuniKyoto(acak: Acak): Lapisan {
       const hujan = basah(k);
       [...orang]
         .sort((a, b) => b.z - a.z)
-        .slice(k.kategori === 'badai' ? 4 : 0)
+        .slice(k.kategori === 'badai' ? 3 : 0)
         .forEach((o) =>
           tubuh(
             ctx,
@@ -391,8 +358,7 @@ function penghuniAmalfi(acak: Acak): Lapisan {
     { s: 13, y: 124, x: lintasan(acak, -20, 300, -1.9, 0.2), warna: '#FFE2C8' },
     { s: 24, y: 140, x: lintasan(acak, -40, 290, 3, 0.55), warna: '#FFFAF0' },
   ].map((k) => ({ ...k, pantul: buatPemantul(k.s * 2 + 4, Math.round(k.s * 1.3) + 4) }));
-  const pantulMotor = buatPemantul(30, 12);
-  const motor = lintasan(acak, -120, 420, 24, 0.1);
+  const pantulKecil = buatPemantul(30, 12);
   const tambat = [
     { x: 172, y: 160, c: '#2F7FAE' },
     { x: 94, y: 156, c: '#E8B04A' },
@@ -410,11 +376,11 @@ function penghuniAmalfi(acak: Acak): Lapisan {
       kotak(ctx, 123, 88, 3, 1, w('#d2503f'));
       kotak(ctx, 117, 107, 15, 3, w('#94878a'));
       if (nyala) {
-        const putar = Math.max(0, Math.cos(t * 1.1)) ** 6;
+        const putar = Math.max(0, Math.cos(t * 0.55)) ** 6;
         pendar(ctx, 124, 90, 12 + 16, '#FFE9A8', 0.25 + 0.6 * putar);
         ctx.save();
         ctx.globalCompositeOperation = 'screen';
-        const arah = Math.sin(t * 0.55);
+        const arah = Math.sin(t * 0.28);
         for (let i = 4; i < 70; i++) {
           ctx.globalAlpha = 0.2 * (1 - i / 70) * Math.abs(arah);
           const h = 1 + Math.floor(i / 9);
@@ -432,7 +398,7 @@ function penghuniAmalfi(acak: Acak): Lapisan {
       }
       for (const [i, b] of tambat.entries()) {
         const y = b.y + (Math.sin(t * 1.5 + i * 2) > 0 ? 1 : 0);
-        pantulMotor(ctx, b.x, y, t, (c) => {
+        pantulKecil(ctx, b.x, y, t, (c) => {
           kotak(c, 2, 8, 18, 3, w(b.c));
           kotak(c, 1, 7, 20, 1, w('#fff4e0'));
           kotak(c, 3, 11, 16, 1, w(campur(b.c, '#201428', 0.4)));
@@ -440,29 +406,6 @@ function penghuniAmalfi(acak: Acak): Lapisan {
           kotak(c, 8, 5, 4, 1, nyala ? HANGAT : w('#4a5a78'));
         });
       }
-      // Perahu motor dan buih
-      const x = motor(t);
-      const lonjak = Math.sin(t * 7) > 0 ? 1 : 0;
-      for (let i = 0; i < 34; i++) {
-        if ((i + Math.floor(t * 14)) % 3 === 0) continue;
-        ctx.save();
-        ctx.globalAlpha = 0.85 * (1 - i / 34);
-        kotak(ctx, x - i * 2 + 4, 150 + Math.round(i / 9), 2, 1, w('#ffffff'));
-        kotak(ctx, x - i * 2 + 4, 151 + Math.round(i / 5), 2, 1, w('#c9f0f4'));
-        ctx.restore();
-      }
-      pantulMotor(ctx, x, 151 - lonjak, t, (c) => {
-        kotak(c, 2, 7, 22, 3, w('#c8453d'));
-        kotak(c, 24, 7, 3, 2, w('#c8453d'));
-        kotak(c, 2, 6, 25, 1, w('#fff4e0'));
-        kotak(c, 4, 10, 20, 2, w('#7a2a34'));
-        kotak(c, 14, 3, 1, 3, w('#a9d6e4'));
-        kotak(c, 15, 4, 2, 2, w('#a9d6e4'));
-        kotak(c, 10, 1, 3, 2, w('#e6b48f'));
-        kotak(c, 10, 0, 3, 1, w('#5a3226'));
-        kotak(c, 10, 3, 3, 3, w('#f0c25a'));
-      });
-      if (nyala) pendar(ctx, x + 24, 145, 13, '#FFF0C0', 0.6);
     },
   };
 }
@@ -470,10 +413,10 @@ function penghuniAmalfi(acak: Acak): Lapisan {
 function penghuniVenesia(acak: Acak): Lapisan {
   const pantul = buatPemantul(62, 34);
   const gondola = [
-    { y: 157, arah: -1, x: lintasan(acak, -70, 490, -5.5, 0.36), topi: '#c8453d', kain: '#b43a44' },
-    { y: 168, arah: 1, x: lintasan(acak, -70, 490, 7, 0.28), topi: '#3f6f9c', kain: '#2f6f8c' },
+    { y: 157, arah: -1, x: lintasan(acak, -70, 490, -3.6, 0.36), topi: '#c8453d', kain: '#b43a44' },
+    { y: 168, arah: 1, x: lintasan(acak, -70, 490, 4.4, 0.28), topi: '#3f6f9c', kain: '#2f6f8c' },
   ];
-  const merpati = Array.from({ length: 5 }, (_, i) => ({
+  const merpati = Array.from({ length: 3 }, (_, i) => ({
     x: 398 + i * 7 + rentang(acak, -2, 2),
     fase: rentang(acak, 0, 6),
   }));
@@ -509,7 +452,7 @@ function penghuniVenesia(acak: Acak): Lapisan {
       kotak(ctx, u(i, 4), 22, 4, 4, w(baju));
     }
     // Pendayung: badan condong mengikuti ayunan dayung
-    const ayun = Math.sin(t * 1.8);
+    const ayun = Math.sin(t * 1.2);
     const b = Math.round(ayun * 1.4);
     kotak(ctx, u(7 + b, 7), 5, 7, 1, w('#f0d79a'));
     kotak(ctx, u(8 + b, 5), 3, 5, 2, w('#f7e4b4'));
@@ -549,12 +492,12 @@ function penghuniVenesia(acak: Acak): Lapisan {
       if (basah(k) || k.fase === 'malam') return;
       // Merpati di langkan
       merpati.forEach((m, i) => {
-        const siklus = (t + m.fase * 3) % 9;
-        const terbang = siklus > 7.4;
-        const f = terbang ? (siklus - 7.4) / 1.6 : 0;
+        const siklus = (t + m.fase * 6) % 26;
+        const terbang = siklus > 24;
+        const f = terbang ? (siklus - 24) / 2 : 0;
         const x = Math.round(m.x + Math.sin(f * Math.PI * 2) * 18);
         const y = Math.round(168 - Math.sin(f * Math.PI) * 26);
-        const patuk = !terbang && Math.sin(t * 5 + m.fase) > 0.6 ? 1 : 0;
+        const patuk = !terbang && Math.sin(t * 2.4 + m.fase) > 0.75 ? 1 : 0;
         kotak(ctx, x, y, 5, 3, w(i % 2 ? '#8f95b0' : '#c9ccd8'));
         kotak(ctx, x + 4, y - 2 + patuk * 2, 2, 2, w('#5a6a8c'));
         kotak(ctx, x + 6, y - 1 + patuk * 2, 1, 1, w('#e8a05a'));
@@ -572,7 +515,7 @@ const PEMBUAT: Record<IdPemandangan, (acak: Acak) => Lapisan> = {
   venesia: penghuniVenesia,
 };
 
-/** Perahu, orang, burung, dan kembang api yang bergerak di dalam pemandangan. */
+/** Perahu, orang, burung, dan lentera hanyut yang bergerak di dalam pemandangan. */
 export function buatPenghuni(id: IdPemandangan, seed: number, penutup: HTMLCanvasElement) {
   const { lebar, tinggi } = MANIFEST.stage;
   const [kanvas, ctxDalam] = buatKanvas(lebar, tinggi);

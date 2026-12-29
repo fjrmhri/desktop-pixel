@@ -22,6 +22,12 @@ export interface Pagar {
   lebar: number;
 }
 
+/** Lampu tali khas tiap tempat; warna dipakai bergantian. */
+export interface LampuTali {
+  bentuk: 'lampion' | 'lemon' | 'kaca';
+  warna: { kulit: string; nyala: string; pendar: string }[];
+}
+
 export type JenisPartikel = 'kelopak' | 'daun' | 'camar';
 
 export interface KonfigLatar {
@@ -38,6 +44,11 @@ export interface KonfigLatar {
   partikel: JenisPartikel;
   /** Mulut cangkir atau teko yang mengepul. */
   uap: [number, number][];
+  tali: LampuTali;
+  /** Titik gantung lonceng angin di balok atap. */
+  furin?: [number, number];
+  /** Bara hibachi yang berpendar pelan. */
+  bara?: [number, number];
 }
 
 export const DAFTAR_LATAR: IdLatar[] = ['fuji', 'kyoto', 'amalfi', 'venesia', 'kamar'];
@@ -70,6 +81,14 @@ export const KONFIG_LATAR: Record<Exclude<IdLatar, 'kamar'>, KonfigLatar> = {
       [83, 199],
       [45, 199],
     ],
+    tali: {
+      bentuk: 'lampion',
+      warna: [
+        { kulit: '#F3DDB8', nyala: '#FFE9B4', pendar: '#FFB45A' },
+        { kulit: '#EFA9B4', nyala: '#FFC4B4', pendar: '#FF9A78' },
+      ],
+    },
+    furin: [320, 11],
   },
   kyoto: {
     bukaan: BUKAAN,
@@ -84,7 +103,16 @@ export const KONFIG_LATAR: Record<Exclude<IdLatar, 'kamar'>, KonfigLatar> = {
       { x: 20, y: 198, warna: '#FFD79A', diam: true },
     ],
     partikel: 'daun',
-    uap: [],
+    uap: [[143, 212]],
+    tali: {
+      bentuk: 'lampion',
+      warna: [
+        { kulit: '#F3DDB8', nyala: '#FFE9B4', pendar: '#FFB45A' },
+        { kulit: '#E08A5A', nyala: '#FFB878', pendar: '#FF8E4A' },
+      ],
+    },
+    furin: [160, 7],
+    bara: [130, 226],
   },
   amalfi: {
     bukaan: BUKAAN,
@@ -96,6 +124,10 @@ export const KONFIG_LATAR: Record<Exclude<IdLatar, 'kamar'>, KonfigLatar> = {
     lentera: [],
     partikel: 'camar',
     uap: [],
+    tali: {
+      bentuk: 'lemon',
+      warna: [{ kulit: '#F0D27A', nyala: '#FFE68A', pendar: '#FFC04A' }],
+    },
   },
   venesia: {
     bukaan: BUKAAN,
@@ -110,6 +142,14 @@ export const KONFIG_LATAR: Record<Exclude<IdLatar, 'kamar'>, KonfigLatar> = {
     ],
     partikel: 'camar',
     uap: [[56, 211]],
+    tali: {
+      bentuk: 'kaca',
+      warna: [
+        { kulit: '#E8B878', nyala: '#FFD98A', pendar: '#FFB45A' },
+        { kulit: '#E2949A', nyala: '#FFB8B0', pendar: '#F08A88' },
+        { kulit: '#7FB4BC', nyala: '#B8ECE4', pendar: '#5AB4B4' },
+      ],
+    },
   },
 };
 

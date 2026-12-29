@@ -1,12 +1,12 @@
 import { buatAcak, rentang } from '../acak';
-import { buatKanvas, kotak, type Ctx } from '../gambar';
-import type { KonfigLatar } from '../latar/daftar';
+import { buatKanvas, gelapkan, kotak, type Ctx } from '../gambar';
+import type { KonfigLatar, LampuTali } from '../latar/daftar';
 import { MANIFEST } from '../manifest';
 import { lampuMejaMenyala, type Konteks } from './konteks';
 import { kedipLampu, pendar } from './pendar';
 
 const { lebar, tinggi } = MANIFEST.stage;
-const JARAK_BOHLAM = 15;
+const JARAK_BOHLAM = 20;
 const LENGKUNG = 120;
 const TURUN = 13;
 const Y_TALI = 9;
@@ -19,6 +19,31 @@ const LILIN: [number, number][] = [
   [342, 207],
 ];
 const CANGKIR_POUF: [number, number] = [396, 224];
+
+/** Siluet bohlam: tepi kiri dan lebar tiap baris, dari kaitnya. */
+const BENTUK: Record<LampuTali['bentuk'], [number, number][]> = {
+  lampion: [
+    [-1, 4],
+    [-2, 6],
+    [-2, 6],
+    [-2, 6],
+    [-1, 4],
+  ],
+  lemon: [
+    [0, 2],
+    [-1, 4],
+    [-1, 4],
+    [-1, 4],
+    [0, 2],
+  ],
+  kaca: [
+    [0, 2],
+    [-1, 4],
+    [-1, 4],
+    [0, 2],
+    [0, 1],
+  ],
+};
 
 /** Uap tipis yang naik perlahan dari (x, y). */
 export function gambarUap(ctx: Ctx, x: number, y: number, t: number) {
@@ -35,9 +60,11 @@ export function gambarUap(ctx: Ctx, x: number, y: number, t: number) {
 /** Lampu tali, lilin, uap, kunang-kunang, dan tepi hangat di teras. */
 export function buatNyaman(konfig: KonfigLatar, seed: number) {
   const acak = buatAcak(seed + 41);
-  const bohlam: { x: number; fase: number }[] = [];
-  for (let x = 8; x < lebar; x += JARAK_BOHLAM) bohlam.push({ x, fase: rentang(acak, 0, 6.28) });
-  const kunang = Array.from({ length: 12 }, () => ({
+  const { bentuk, warna } = konfig.tali;
+  const bohlam: { x: number; fase: number; w: LampuTali['warna'][number] }[] = [];
+  for (let x = 10; x < lebar; x += JARAK_BOHLAM)
+    bohlam.push({ x, fase: rentang(acak, 0, 6.28), w: warna[bohlam.length % warna.length] });
+  const kunang = Array.from({ length: 9 }, () => ({
     x: rentang(acak, 10, 470),
     y: rentang(acak, 128, 214),
     fase: rentang(acak, 0, 6.28),
@@ -57,6 +84,25 @@ export function buatNyaman(konfig: KonfigLatar, seed: number) {
     return Math.round(Y_TALI + (TURUN + ayun) * Math.sin((Math.PI * f) / LENGKUNG));
   }
 
+  function siluet(ctx: Ctx, x: number, y: number, isi: string) {
+    BENTUK[bentuk].forEach(([dx, w], j) => kotak(ctx, x + dx, y + j, w, 1, isi));
+  }
+
+  /** Furin: lonceng kaca dengan secarik kertas yang berayun pelan. */
+  function loncengAngin(ctx: Ctx, [x, y]: [number, number], t: number) {
+    const ayun = Math.sin(t * 0.9) + 0.4 * Math.sin(t * 1.7);
+    const g = (j: number) => x + Math.round((ayun * j) / 16);
+    kotak(ctx, x, y, 1, 4, '#3A2228');
+    kotak(ctx, g(5) - 2, y + 4, 5, 1, '#DDF0F0');
+    kotak(ctx, g(6) - 3, y + 5, 7, 4, '#A8D4DC');
+    kotak(ctx, g(6) - 2, y + 5, 2, 2, '#F4FFFF');
+    kotak(ctx, g(7) + 1, y + 6, 2, 2, '#D8667C');
+    kotak(ctx, g(9) - 3, y + 9, 7, 1, '#6F9FB0');
+    for (let j = 10; j < 15; j++) kotak(ctx, g(j), y + j, 1, 1, '#3A2228');
+    for (let j = 15; j < 25; j++) kotak(ctx, g(j * 1.5) - 1, y + j, 3, 1, '#F7E3BD');
+    kotak(ctx, g(28), y + 18, 1, 4, '#B8434A');
+  }
+
   function nyalaLilin(ctx: Ctx, x: number, y: number, t: number, i: number) {
     const goyang = Math.round(Math.sin(t * 2.3 + i * 2) * 0.7);
     const tinggiApi = Math.sin(t * 5.1 + i) > 0.2 ? 4 : 3;
@@ -72,10 +118,13 @@ export function buatNyaman(konfig: KonfigLatar, seed: number) {
       for (const b of bohlam) {
         const y = yTali(b.x, t);
         kotak(ctx, b.x, y + 1, 2, 1, '#3A2228');
-        kotak(ctx, b.x - 1, y + 2, 4, 4, '#E8B878');
-        kotak(ctx, b.x, y + 6, 2, 1, '#C98A50');
-        kotak(ctx, b.x, y + 3, 1, 1, '#FFF1CC');
+        siluet(ctx, b.x, y + 2, b.w.kulit);
+        if (bentuk === 'lampion') {
+          kotak(ctx, b.x - 2, y + 4, 6, 1, gelapkan(b.w.kulit, 0.82));
+          kotak(ctx, b.x, y + 7, 2, 1, '#3A2228');
+        } else kotak(ctx, b.x, y + 3, 1, 1, '#FFF1CC');
       }
+      if (konfig.furin) loncengAngin(ctx, konfig.furin, t);
     },
 
     gambar(ctx: Ctx, c: Konteks) {
@@ -86,16 +135,22 @@ export function buatNyaman(konfig: KonfigLatar, seed: number) {
       if (nyala)
         for (const b of bohlam) {
           const y = yTali(b.x, t);
-          const kuat = 0.8 + 0.2 * Math.sin(t * 0.9 + b.fase);
-          pendar(ctx, b.x + 1, y + 4, 15, '#FFB45A', (malam ? 0.62 : 0.4) * kuat);
-          kotak(ctx, b.x - 1, y + 2, 4, 4, '#FFD98A');
-          kotak(ctx, b.x, y + 2, 2, 3, '#FFF8DC');
+          const kuat = 0.85 + 0.15 * Math.sin(t * 0.6 + b.fase);
+          pendar(ctx, b.x + 1, y + 4, 16, b.w.pendar, (malam ? 0.6 : 0.4) * kuat);
+          siluet(ctx, b.x, y + 2, b.w.nyala);
+          kotak(ctx, b.x, y + 3, 2, 2, '#FFF8DC');
+          if (bentuk === 'lampion') kotak(ctx, b.x, y + 7, 2, 1, '#3A2228');
         }
       LILIN.forEach(([x, y], i) => {
         if (nyala) pendar(ctx, x, y - 1, i ? 24 : 18, '#FFA24A', 0.46 * kedipLampu(t, i + 4));
         nyalaLilin(ctx, x, y, t, i);
       });
       if (nyala) pendar(ctx, 336, 219, 40, '#FFA24A', 0.3 * kedipLampu(t, 9), 0.35);
+      if (konfig.bara) {
+        const [x, y] = konfig.bara;
+        const napas = 0.7 + 0.3 * Math.sin(t * 0.8);
+        pendar(ctx, x, y, 22, '#FF7A3A', (nyala ? 0.5 : 0.22) * napas, 0.5);
+      }
       gambarUap(ctx, ...CANGKIR_POUF, t);
       for (const [x, y] of konfig.uap) gambarUap(ctx, x, y, t);
       if (!malam || k.kategori === 'hujan' || k.kategori === 'badai') return;

@@ -1,19 +1,10 @@
 import { derau, hex, kali } from './pustaka.mjs';
-import { DAUN, TINTA, bayang, kayu } from './depan.mjs';
+import { DAUN, TINTA, bayang, cap, kayu } from './depan.mjs';
 
 const ramp = (...w) => w.map(hex);
 const EMAS = ramp('#7d4f22', '#bd8536', '#ecc25c', '#fff0b4');
 const BESI = ramp('#1d1a24', '#3b3745', '#78748a');
 const PORSELEN = ramp('#a99a9c', '#ddd0c8', '#fbf4e8', '#ffffff');
-
-/** Menggambar sprite kecil dari baris teks; titik berarti kosong. */
-function cap(k, x, y, baris, palet) {
-  baris.forEach((b, j) =>
-    [...b].forEach((c, i) => {
-      if (c !== '.') k.titik(x + i, y + j, hex(palet[c]));
-    }),
-  );
-}
 
 /** Bayangan benda di permukaan meja. */
 function alas(k, x, y, w) {

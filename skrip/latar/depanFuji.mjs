@@ -1,5 +1,6 @@
 import { LEBAR, hex } from './pustaka.mjs';
 import { mejaFuji } from './meja.mjs';
+import { sudutFuji } from './sudut.mjs';
 import { POLA, kanvasDepan, karpet, lampion, lantaiPapan, perabot, propFuji } from './depan.mjs';
 
 const GELAP = ['#2a1a26', '#43283a', '#5e3843', '#80504b', '#a87058'].map(hex);
@@ -44,7 +45,7 @@ export function depanFuji() {
     },
     POLA.ombak,
   );
-  perabot(k, mejaFuji);
+  perabot(k, mejaFuji, sudutFuji);
   propFuji(k);
   return k;
 }
