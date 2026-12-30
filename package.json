@@ -17,13 +17,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "aset:ruangan": "node skrip/olah-ruangan.mjs",
     "periksa": "npm run lint && npm run test && npm run build && npm run typecheck",
     "aset:musik": "node skrip/daftar-musik.mjs",
-    "aset:ekspor": "playwright test tes-e2e/ekspor-aset.spec.ts",
     "aset:latar": "node skrip/gambar-latar.mjs",
-    "aset:sprite": "node skrip/gambar-sprite.mjs",
-    "aset:sampul": "node skrip/olah-sampul.mjs"
+    "aset:sprite": "node skrip/gambar-sprite.mjs"
   },
   "dependencies": {
     "@fontsource/jersey-15": "^6.0.0",

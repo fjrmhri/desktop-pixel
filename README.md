@@ -173,20 +173,17 @@ npm run dev
 
 Buka `http://localhost:3000`.
 
-| Perintah                                        | Fungsi                                                                                   |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `npm run dev`                                   | server pengembangan                                                                      |
-| `npm run periksa`                               | lint, unit test, build, dan typecheck                                                    |
-| `npm run test`                                  | unit test (Vitest)                                                                       |
-| `npm run test:e2e`                              | uji E2E (Playwright, Chromium; build dan start otomatis di port 3100)                    |
-| `npx playwright test tes-e2e/tangkapan.spec.ts` | membuat tangkapan layar adegan dan layout di `tes-e2e/hasil/`                            |
-| `npm run aset:ruangan`                          | mengolah [gambar ruangan sendiri](#mengganti-gambar-ruangan-opsional)                    |
-| `npm run aset:musik`                            | membuat ulang daftar musik dari `public/musik/` (otomatis saat `dev`/`build`)            |
-| `npm run aset:latar`                            | menggambar ulang PNG latar di `public/aset/latar/` dari kode di `skrip/latar/`           |
-| `npm run aset:sprite`                           | menggambar ulang sprite karakter dan kucing dari kode di `skrip/sprite/`                 |
-| `npm run aset:sampul`                           | mengubah gambar enam sampul musik menjadi PNG 64×64 di `public/aset/sampul/`             |
-| `npm run aset:ekspor`                           | mengekspor ruangan, sampul musik, dan palet sebagai bahan gambar ke `aset-sumber/bahan/` |
-| `npm run format`                                | merapikan kode dengan Prettier                                                           |
+| Perintah                                        | Fungsi                                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------------------------ |
+| `npm run dev`                                   | server pengembangan                                                            |
+| `npm run periksa`                               | lint, unit test, build, dan typecheck                                          |
+| `npm run test`                                  | unit test (Vitest)                                                             |
+| `npm run test:e2e`                              | uji E2E (Playwright, Chromium; build dan start otomatis di port 3100)          |
+| `npx playwright test tes-e2e/tangkapan.spec.ts` | membuat tangkapan layar adegan dan layout di `tes-e2e/hasil/`                  |
+| `npm run aset:musik`                            | membuat ulang daftar musik dari `public/musik/` (otomatis saat `dev`/`build`)  |
+| `npm run aset:latar`                            | menggambar ulang PNG latar di `public/aset/latar/` dari kode di `skrip/latar/` |
+| `npm run aset:sprite`                           | menggambar ulang sprite karakter dan kucing dari kode di `skrip/sprite/`       |
+| `npm run format`                                | merapikan kode dengan Prettier                                                 |
 
 Pertama kali memakai Playwright, pasang browser dengan `npx playwright install chromium`.
 
@@ -234,22 +231,6 @@ Pemandangan digambar oleh kode di `skrip/latar/` (satu berkas per latar, `meja.m
 ### Mengubah sprite karakter dan kucing
 
 Karakter dan kucing digambar oleh kode di `skrip/sprite/karakter.mjs` dan `skrip/sprite/kucing.mjs`. Jalankan `npm run aset:sprite` untuk menulis ulang `src/adegan/sprite/karakter-gambar.json` dan `kucing-gambar.json`. Tambahkan `-- --pratinjau=/tmp/p` untuk melihat lembar semua frame.
-
-### Mengganti gambar ruangan (opsional)
-
-Latar kamar kota memakai `public/aset/ruangan.png`; bila tidak ada, ruangan digambar oleh kode. Untuk memakai gambar buatanmu sendiri:
-
-1. Simpan gambar sebagai `aset-sumber/ruangan-asli.png` (folder ini tidak ikut di-commit). Warnai area yang harus transparan dengan magenta murni; area kaca jendela otomatis dibuat transparan.
-2. Jalankan `npm run aset:ruangan`. Skrip mengecilkan gambar ke 480×270, mengkuantisasi ke palet adegan, dan menulis `public/aset/ruangan.png` serta memperbarui `public/aset/daftar-aset.json`.
-3. Sesuaikan koordinat perabot dan titik klik di `src/adegan/manifest.json` bila tata letak gambarmu berbeda. Hanya angka di manifest yang perlu diubah, bukan kode.
-
-Untuk kembali ke ruangan prosedural, set isi `public/aset/daftar-aset.json` menjadi `{ "ruangan": null }`.
-
-### Mengganti sampul musik (opsional)
-
-1. Jalankan `npm run aset:ekspor`; lembar `aset-sumber/bahan/sampul-musik.png` berisi enam sampul bawaan (kolom: Chill, Jazzy, Sleepy; baris: varian 1 dan 2).
-2. Buat versi barumu dengan susunan yang sama di atas latar magenta polos, lalu simpan sebagai `aset-sumber/sampul.png` (JPEG juga diterima).
-3. Jalankan `npm run aset:sampul`. Bila jumlah atau susunan sampul berbeda, sebutkan genre tiap sampul berurutan per baris, misalnya `npm run aset:sampul -- chill,jazzy,sleepy,chill,chill,jazzy,jazzy,sleepy`. Widget Musik memakai sampul ini bergantian per lagu; bila tidak ada, sampul buatan kode dipakai.
 
 ### Memperbarui data libur tahunan
 

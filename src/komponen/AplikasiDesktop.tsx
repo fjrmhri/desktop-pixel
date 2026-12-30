@@ -233,7 +233,6 @@ export default function AplikasiDesktop() {
           namaKucing={namaKucing}
           musik={musikMemutar}
           onPetir={guntur}
-          ekspor={debug.ekspor}
           onKlikKarakter={klikKarakter}
           onKlikBuku={klikBuku}
         />
