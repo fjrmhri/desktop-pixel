@@ -82,7 +82,7 @@ Pratinjau fase dan cuaca juga tersedia di panel Suasana.
 
 Buka aplikasi di browser, lalu tekan tombol layar penuh di dok (atau F11). Aplikasi wallpaper berbasis web seperti Lively Wallpaper bisa memuat alamat deploy-mu sebagai wallpaper.
 
-Dok dan panel otomatis diberi jarak setinggi taskbar Windows saat aplikasi menutupi seluruh layar. Bila jaraknya tidak pas, atur di Pengaturan → Tampilan → Dok, atau pindahkan dok ke atas atau ke bawah. Bawaannya di samping kanan, jauh dari ikon desktop.
+Dok dan panel otomatis diberi jarak setinggi taskbar Windows, ditambah 24 piksel, saat aplikasi menutupi seluruh layar. Bila jaraknya tidak pas, atur di Pengaturan → Tampilan → Dok, atau pindahkan dok ke atas atau ke bawah. Bawaannya di samping kanan, jauh dari ikon desktop.
 
 ## Panel Token AI
 

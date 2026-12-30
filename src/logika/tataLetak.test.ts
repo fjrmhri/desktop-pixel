@@ -3,6 +3,7 @@ import {
   bawaKeDepan,
   hitungArea,
   hitungTataLetakDefault,
+  JARAK_BAWAH,
   jepit,
   kePiksel,
   LEBAR_DOK,
@@ -46,7 +47,7 @@ describe('tata letak default', () => {
 
   it.each([
     ['bawah', 1920, 1080, TINGGI_DOK],
-    ['kanan', 1920 - LEBAR_DOK, 1032, 0],
+    ['kanan', 1920 - LEBAR_DOK, 1032 - JARAK_BAWAH, 0],
   ])('1920x1080, dok %s: tidak ada panel yang bertumpuk', (_dok, lw, lt, dok) => {
     const { widget } = hitungTataLetakDefault(lw, lt, ['a', 'b'], dok);
     const daftar = Object.entries(widget).map(([id, s]) => kotak(id, s, lw, lt));
@@ -156,7 +157,7 @@ describe('hitungArea', () => {
     expect(hitungArea(penuh, layar, 'bawah', '0').taskbar).toBe(0);
     expect(hitungArea(browser, layar, 'atas', '72')).toMatchObject({
       atas: TINGGI_DOK,
-      tinggi: 868,
+      tinggi: 868 - JARAK_BAWAH,
       taskbar: 72,
     });
   });
@@ -164,7 +165,7 @@ describe('hitungArea', () => {
   it('dok samping mengurangi lebar, dan pindah ke bawah di layar sempit', () => {
     expect(hitungArea(penuh, layar, 'kanan', 'otomatis')).toMatchObject({
       lebar: 1920 - LEBAR_DOK,
-      tinggi: 1032,
+      tinggi: 1032 - JARAK_BAWAH,
       dok: 0,
       posisiDok: 'kanan',
     });

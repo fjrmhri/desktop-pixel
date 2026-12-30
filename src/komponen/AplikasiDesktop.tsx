@@ -34,7 +34,7 @@ import Pomodoro from './widget/Pomodoro';
 import Token from './widget/Token';
 import Statistik from './widget/Statistik';
 import Tugas from './widget/Tugas';
-import { UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
+import { JARAK_BAWAH, UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
 
 function alihWidget() {
@@ -171,7 +171,12 @@ export default function AplikasiDesktop() {
         className={gaya.akar}
         data-ringkas={viewport.ringkas ? '1' : '0'}
         data-dok={viewport.posisiDok}
-        style={{ '--taskbar': `${viewport.taskbar}px` } as CSSProperties}
+        style={
+          {
+            '--taskbar': `${viewport.taskbar}px`,
+            '--jarak-bawah': `${JARAK_BAWAH}px`,
+          } as CSSProperties
+        }
         data-tema={keadaan.gelap ? 'gelap' : 'terang'}
       >
         <KanvasAdegan
