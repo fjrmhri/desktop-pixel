@@ -36,8 +36,10 @@ function Panduan({ gagal, memuat }: { gagal: boolean; memuat: boolean }) {
           ? 'Pembaca pemakaian tidak menjawab. Pastikan programnya berjalan dan izin jaringan lokal diberikan.'
           : 'Lihat pemakaian token Claude dan Antigravity dari catatan di komputer ini.'}
       </p>
-      <p>Jalankan di folder proyek:</p>
-      <code>node skrip/pemakaian-ai.mjs</code>
+      <p>
+        Perlu program kecil Pemakaian AI di komputer ini. Cukup dipasang sekali; unduhan dan
+        langkahnya ada di Panduan.
+      </p>
       <div className={gaya.aksi}>
         <Tombol
           varian="utama"

@@ -14,5 +14,6 @@ export default defineConfig([
     'tes-e2e/hasil/**',
     'playwright-report/**',
     'test-results/**',
+    'program/*/target/**',
   ]),
 ]);

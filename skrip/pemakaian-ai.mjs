@@ -9,6 +9,7 @@
  * - Claude: transkrip JSONL di ~/.claude/projects (Claude Code di terminal dan tab Code Claude
  *   Desktop) serta sesi Cowork lokal bila ada.
  * - Antigravity: basis data SQLite percakapan di ~/.gemini/antigravity*.
+ * Kontrak datanya sama dengan versi Rust di program/pemakaian-ai; ubah keduanya bersamaan.
  * Kedua format bersifat internal, jadi pembaruan aplikasinya dapat mengubah hasil bacaan.
  */
 import { createReadStream, realpathSync } from 'node:fs';
@@ -16,7 +17,6 @@ import { readdir, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { homedir } from 'node:os';
 import path from 'node:path';
-import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 export const PORT_BAWAAN = 43117;
@@ -65,10 +65,20 @@ export function uraiBarisClaude(baris) {
   };
 }
 
+/** Hanya `\n` yang memisahkan baris; readline Node.js 24 juga memotong di U+2028 dalam teks. */
+async function* barisBerkas(berkas) {
+  let sisa = '';
+  for await (const potongan of createReadStream(berkas, 'utf8')) {
+    const baris = (sisa + potongan).split('\n');
+    sisa = baris.pop();
+    yield* baris;
+  }
+  yield sisa;
+}
+
 async function bacaTranskrip(berkas) {
   const hasil = [];
-  const baris = createInterface({ input: createReadStream(berkas), crlfDelay: Infinity });
-  for await (const b of baris) {
+  for await (const b of barisBerkas(berkas)) {
     const c = uraiBarisClaude(b);
     if (c) hasil.push(c);
   }
