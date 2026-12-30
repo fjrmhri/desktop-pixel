@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, type PointerEvent as PeristiwaReact } from 'react';
+import { useCallback, useEffect, useRef, type MouseEvent as PeristiwaReact } from 'react';
 
 interface Penangan {
   gerak: (dx: number, dy: number) => void;
@@ -8,60 +8,60 @@ interface Penangan {
 }
 
 /**
- * Mengikuti kursor lewat window, bukan setPointerCapture. Gerak tetikus yang diteruskan aplikasi
- * wallpaper bisa datang tanpa tanda tombol ditekan; Chromium lalu melepas tangkapan pointer dan
- * panel tertinggal begitu kursor keluar dari bilahnya.
+ * Mengikuti kursor lewat window, bukan setPointerCapture, dan tidak pernah membaca `buttons`.
+ * Tetikus yang diteruskan aplikasi wallpaper bisa bergerak dengan tanda tombol yang hilang atau
+ * berubah-ubah, sehingga hanya peristiwa lepas yang boleh mengakhiri seretan.
+ *
+ * Pasang di onPointerDown dan onMouseDown: bila tombol lain dianggap sedang ditekan, Chromium
+ * hanya mengirim mousedown dan mouseup.
  */
 export function useSeret() {
   const lepas = useRef<(() => void) | null>(null);
   useEffect(() => () => lepas.current?.(), []);
 
   return useCallback((awal: PeristiwaReact, { gerak, selesai }: Penangan) => {
-    lepas.current?.();
-    const { pointerId, clientX, clientY } = awal;
+    if (lepas.current) return;
+    const { clientX, clientY } = awal;
+    const pointerId = awal.nativeEvent instanceof PointerEvent ? awal.nativeEvent.pointerId : null;
     const pemutus = new AbortController();
     const opsi = { signal: pemutus.signal, capture: true };
     let dx = 0;
     let dy = 0;
-    let tombolTerbaca = false;
 
-    const akhiri = () => {
-      pemutus.abort();
-      lepas.current = null;
-      selesai(dx, dy);
-    };
-    const catat = (e: PointerEvent) => {
+    const milikLain = (e: MouseEvent) =>
+      pointerId !== null && e instanceof PointerEvent && e.pointerId !== pointerId;
+    const catat = (e: MouseEvent) => {
       dx = e.clientX - clientX;
       dy = e.clientY - clientY;
+    };
+    const berhenti = () => {
+      pemutus.abort();
+      lepas.current = null;
+    };
+    const akhiri = () => {
+      berhenti();
+      selesai(dx, dy);
+    };
+    const lepaskan = (e: MouseEvent) => {
+      if (milikLain(e) || e.button !== 0) return;
+      catat(e);
+      akhiri();
     };
 
     window.addEventListener(
       'pointermove',
       (e) => {
-        if (e.pointerId !== pointerId) return;
-        const ditekan = (e.buttons & 1) === 1;
-        // Tombol dilepas di luar jendela: hanya bisa disimpulkan bila tandanya pernah ada.
-        if (tombolTerbaca && !ditekan) return akhiri();
-        tombolTerbaca = ditekan;
+        if (milikLain(e)) return;
         catat(e);
         gerak(dx, dy);
       },
       opsi,
     );
-    window.addEventListener(
-      'pointerup',
-      (e) => {
-        if (e.pointerId !== pointerId) return;
-        catat(e);
-        akhiri();
-      },
-      opsi,
-    );
-    window.addEventListener('pointercancel', (e) => e.pointerId === pointerId && akhiri(), opsi);
+    window.addEventListener('pointerup', lepaskan, opsi);
+    window.addEventListener('mouseup', lepaskan, opsi);
+    window.addEventListener('pointercancel', (e) => !milikLain(e) && akhiri(), opsi);
+    // Peristiwa lepas bisa hilang di luar jendela; tekanan berikutnya mengakhiri seretan lama.
     window.addEventListener('pointerdown', akhiri, opsi);
-    lepas.current = () => {
-      pemutus.abort();
-      lepas.current = null;
-    };
+    lepas.current = berhenti;
   }, []);
 }

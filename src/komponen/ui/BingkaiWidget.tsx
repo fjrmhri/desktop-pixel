@@ -5,12 +5,14 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
-  type PointerEvent,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
 import { useSeret } from '@/kait/useSeret';
 import { useViewport } from '@/kait/useViewport';
+import { statusTampil } from '@/logika/susunPanel';
 import { jepit, kePiksel } from '@/logika/tataLetak';
+import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import type { NamaIkon } from '@/adegan/sprite/ikon';
 import Ikon from './Ikon';
@@ -29,6 +31,8 @@ interface Props {
   maksLebar: number;
   maksTinggi: number;
   dapatDiubahUkuran: boolean;
+  /** Panel tetap di tempatnya walau tata letak tidak dikunci. */
+  diam?: boolean;
   /** Tanpa kertas dan bilah; isi melayang di atas pemandangan. */
   polos?: boolean;
   aksiTambahan?: ReactNode;
@@ -57,6 +61,7 @@ export default function BingkaiWidget({
   maksLebar,
   maksTinggi,
   dapatDiubahUkuran,
+  diam = false,
   polos = false,
   aksiTambahan,
   onTutup,
@@ -64,17 +69,20 @@ export default function BingkaiWidget({
   children,
 }: Props) {
   const { lebar: lw, tinggi: lt, atas, dok, ringkas } = useViewport();
-  const status = useTataLetak((s) => s.widget[id]);
+  const tersimpan = useTataLetak((s) => s.widget[id]);
   const ubah = useTataLetak((s) => s.ubah);
   const pindah = useTataLetak((s) => s.pindah);
   const depan = useTataLetak((s) => s.depan);
+  const terkunci = usePengaturan((s) => s.tataTerkunci);
 
   const [ukur, setUkur] = useState<Ukuran | null>(null);
   const bingkai = useRef<HTMLElement>(null);
   const seret = useSeret();
 
-  if (!status || !status.terlihat) return null;
+  if (!tersimpan || !tersimpan.terlihat) return null;
+  const status = ringkas ? tersimpan : statusTampil(tersimpan);
 
+  const bisaGeser = !ringkas && !diam && !terkunci;
   const diciutkan = status.diciutkan && !polos;
   const lebar = ukur?.lebar ?? status.lebar ?? lebarAwal;
   const tinggi = ukur?.tinggi ?? status.tinggi ?? tinggiAwal;
@@ -85,8 +93,8 @@ export default function BingkaiWidget({
     return jepit(x, y, lebar, tinggi, diciutkan, lw, lt, dok);
   }
 
-  function mulaiTarik(e: PointerEvent<HTMLDivElement>) {
-    if (ringkas || e.button !== 0) return;
+  function mulaiTarik(e: MouseEvent<HTMLDivElement>) {
+    if (!bisaGeser || e.button !== 0) return;
     if ((e.target as HTMLElement).closest('button')) return;
     const el = bingkai.current;
     if (!el) return;
@@ -107,7 +115,7 @@ export default function BingkaiWidget({
   }
 
   function tombolPanah(e: KeyboardEvent<HTMLDivElement>) {
-    if (ringkas || e.target !== e.currentTarget) return;
+    if (!bisaGeser || e.target !== e.currentTarget) return;
     const langkah = e.shiftKey ? 32 : 8;
     const arah: Record<string, [number, number]> = {
       ArrowLeft: [-langkah, 0],
@@ -122,7 +130,7 @@ export default function BingkaiWidget({
     pindah(id, baru.x, baru.y, lw, lt);
   }
 
-  function mulaiUbahUkuran(e: PointerEvent<HTMLDivElement>) {
+  function mulaiUbahUkuran(e: MouseEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
     e.stopPropagation();
     const maksL = Math.min(maksLebar, Math.max(minLebar, lw - posisi.x));
@@ -168,7 +176,9 @@ export default function BingkaiWidget({
         role="toolbar"
         aria-label={`Bilah judul ${judul}`}
         tabIndex={0}
+        data-geser={bisaGeser}
         onPointerDown={mulaiTarik}
+        onMouseDown={mulaiTarik}
         onKeyDown={tombolPanah}
       >
         {!warnaLatar && (
@@ -201,13 +211,14 @@ export default function BingkaiWidget({
           </button>
         </span>
       </div>
-      {!diciutkan && (
-        <div className={gaya.isi} onPointerDown={polos ? mulaiTarik : undefined}>
-          {children}
-        </div>
-      )}
-      {!diciutkan && dapatDiubahUkuran && !ringkas && (
-        <div className={gaya.pegangan} aria-hidden="true" onPointerDown={mulaiUbahUkuran} />
+      {!diciutkan && <div className={gaya.isi}>{children}</div>}
+      {!diciutkan && dapatDiubahUkuran && !ringkas && !terkunci && (
+        <div
+          className={gaya.pegangan}
+          aria-hidden="true"
+          onPointerDown={mulaiUbahUkuran}
+          onMouseDown={mulaiUbahUkuran}
+        />
       )}
     </section>
   );

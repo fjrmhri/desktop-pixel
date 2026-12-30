@@ -8,6 +8,7 @@ import { useTimerFokus } from '@/kait/useTimerFokus';
 import { bukaGame } from '@/layanan/game';
 import { alihPutar, berikut } from '@/layanan/pemutarMusik';
 import { formatSisa } from '@/logika/pomodoro';
+import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import type { IdWidget } from '@/tipe';
 import Ikon from './Ikon';
@@ -37,6 +38,10 @@ interface Props {
   tersembunyi: boolean;
   onAlihWidget: () => void;
   onGantiLatar: () => void;
+  onBukaPanel: (id: IdWidget) => void;
+  onRapikan: () => void;
+  onAlihKunci: () => void;
+  onAlihDok: () => void;
   onPengaturan: () => void;
 }
 
@@ -93,14 +98,19 @@ export default function Dok({
   onAlihWidget,
   onCatatanBaru,
   onGantiLatar,
+  onBukaPanel,
+  onRapikan,
+  onAlihKunci,
+  onAlihDok,
   onPengaturan,
 }: Props) {
   const [panelSuasana, setPanelSuasana] = useState(false);
   const tutupPanel = useCallback(() => setPanelSuasana(false), []);
-  const { posisiDok: posisi } = useViewport();
+  const { posisiDok: posisi, ringkas } = useViewport();
   const widget = useTataLetak((s) => s.widget);
   const ubah = useTataLetak((s) => s.ubah);
-  const depan = useTataLetak((s) => s.depan);
+  const terkunci = usePengaturan((s) => s.tataTerkunci);
+  const ciut = usePengaturan((s) => s.dokCiut);
   const [pudar, setPudar] = useState(false);
   const [layarPenuh, setLayarPenuh] = useState(false);
 
@@ -139,21 +149,46 @@ export default function Dok({
   function alihPanel(id: IdWidget) {
     const s = widget[id];
     if (!s) return;
-    if (tersembunyi) onAlihWidget();
     if (s.terlihat && !tersembunyi) ubah(id, { terlihat: false });
-    else {
-      ubah(id, { terlihat: true, diciutkan: false });
-      depan(id);
-    }
+    else onBukaPanel(id);
   }
 
-  const alat: { label: string; tip: string; ikon: NamaIkon; aksi: () => void }[] = [
+  function ciutkanDok() {
+    setPanelSuasana(false);
+    onAlihDok();
+  }
+
+  const alat: {
+    label: string;
+    tip: string;
+    ikon: NamaIkon;
+    aksi: () => void;
+    nonaktif?: boolean;
+  }[] = [
     {
       label: tersembunyi ? 'Tampilkan panel' : 'Sembunyikan panel',
       tip: tersembunyi ? 'Tampilkan panel (H)' : 'Sembunyikan panel (H)',
       ikon: tersembunyi ? 'mataTutup' : 'mata',
       aksi: onAlihWidget,
     },
+    // Panel di layar sempit sudah berderet dan tidak bisa bertumpuk.
+    ...(ringkas
+      ? []
+      : [
+          {
+            label: 'Rapikan panel',
+            tip: terkunci ? 'Tata letak sedang dikunci' : 'Rapikan panel',
+            ikon: 'rapikan' as const,
+            aksi: onRapikan,
+            nonaktif: terkunci,
+          },
+          {
+            label: terkunci ? 'Buka kunci tata letak' : 'Kunci tata letak',
+            tip: terkunci ? 'Buka kunci tata letak (K)' : 'Kunci tata letak (K)',
+            ikon: terkunci ? ('kunci' as const) : ('kunciBuka' as const),
+            aksi: onAlihKunci,
+          },
+        ]),
     { label: 'Pengaturan', tip: 'Pengaturan', ikon: 'pengaturan', aksi: onPengaturan },
     {
       label: layarPenuh ? 'Keluar layar penuh' : 'Layar penuh',
@@ -161,7 +196,29 @@ export default function Dok({
       ikon: layarPenuh ? 'keluarLayarPenuh' : 'layarPenuh',
       aksi: alihLayarPenuh,
     },
+    { label: 'Ciutkan dok', tip: 'Ciutkan dok (D)', ikon: 'ciutkan', aksi: ciutkanDok },
   ];
+
+  if (ciut)
+    return (
+      <nav
+        className={gaya.dok}
+        data-posisi={posisi}
+        data-pudar={pudar}
+        data-ciut="true"
+        aria-label="Dok"
+      >
+        <button
+          type="button"
+          className={`${gaya.pembuka} kertas`}
+          aria-label="Tampilkan dok"
+          title="Tampilkan dok (D)"
+          onClick={onAlihDok}
+        >
+          <Ikon nama={posisi === 'kanan' ? 'kiri' : 'menu'} skala={1.5} />
+        </button>
+      </nav>
+    );
 
   return (
     <nav
@@ -220,7 +277,14 @@ export default function Dok({
         <div className={gaya.alat}>
           <TimerMini />
           {alat.map((a) => (
-            <Tombol key={a.ikon} varian="ikon" aria-label={a.label} title={a.tip} onClick={a.aksi}>
+            <Tombol
+              key={a.ikon}
+              varian="ikon"
+              aria-label={a.label}
+              title={a.tip}
+              disabled={a.nonaktif}
+              onClick={a.aksi}
+            >
               <Ikon nama={a.ikon} />
             </Tombol>
           ))}

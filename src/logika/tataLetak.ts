@@ -174,7 +174,13 @@ export interface StatusWidget {
   terlihat: boolean;
   diciutkan: boolean;
   z: number;
+  /** Dipakai selama panel terbuka agar tidak bertumpuk; hilang saat panel ditutup. */
+  sementara?: TempatSementara;
 }
+
+export type TempatSementara = Partial<
+  Pick<StatusWidget, 'xRel' | 'yRel' | 'lebar' | 'tinggi' | 'diciutkan'>
+>;
 
 export interface TataLetak {
   widget: Record<string, StatusWidget>;
