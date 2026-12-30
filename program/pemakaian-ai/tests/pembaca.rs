@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use chrono::{DateTime, Local, TimeZone, Utc};
+use pemakaian_ai::game::{Hasil, baca_tujuan};
 use pemakaian_ai::pembaca::{Harian, Lingkungan, Pemakaian, Pembaca};
 use pemakaian_ai::server::Server;
 use rusqlite::Connection;
@@ -173,6 +174,7 @@ fn server_hanya_menjawab_halaman_yang_diizinkan() {
             std::thread::sleep(std::time::Duration::from_millis(100));
             r#"{"versi":1}"#.into()
         }),
+        Box::new(|| panic!("game tidak diminta")),
     );
     std::thread::spawn(move || server.jalankan(pendengar));
 
@@ -207,4 +209,62 @@ fn server_hanya_menjawab_halaman_yang_diizinkan() {
         assert!(!kepala.contains("Access-Control-Allow-Origin"));
     }
     let _: Value = serde_json::from_str(&minta(port, sah).2).unwrap();
+}
+
+#[test]
+fn game_hanya_dibuka_oleh_halaman_yang_diizinkan() {
+    let pendengar = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let port = pendengar.local_addr().unwrap().port();
+    let hitungan = Arc::new(AtomicUsize::new(0));
+    let h = Arc::clone(&hitungan);
+    let server = Server::baru(
+        vec!["https://boleh.test".into()],
+        Box::new(|| panic!("pemakaian tidak diminta")),
+        Box::new(move || {
+            [Hasil::Dibuka, Hasil::SudahTerbuka, Hasil::BelumDiatur]
+                [h.fetch_add(1, Ordering::SeqCst)]
+        }),
+    );
+    std::thread::spawn(move || server.jalankan(pendengar));
+
+    let ditolak = [
+        ("POST /game HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\n\r\n", 403),
+        ("POST /game HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\nOrigin: null\r\n\r\n", 403),
+        ("POST /game HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\nOrigin: https://jahat.test\r\n\r\n", 403),
+        ("POST /game HTTP/1.1\r\nHost: jahat.test\r\nOrigin: https://boleh.test\r\n\r\n", 403),
+        ("GET /game HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\nOrigin: https://boleh.test\r\n\r\n", 405),
+    ];
+    for (permintaan, kode) in ditolak {
+        assert_eq!(minta(port, permintaan).0, kode, "{permintaan}");
+    }
+    assert_eq!(hitungan.load(Ordering::SeqCst), 0);
+
+    let sah = "POST /game HTTP/1.1\r\nHost: 127.0.0.1:PORT\r\nOrigin: https://boleh.test\r\nContent-Length: 0\r\n\r\n";
+    for (kode, isi) in [(200, "dibuka"), (200, "sudah-terbuka"), (409, "belum-diatur")] {
+        let (k, kepala, badan) = minta(port, sah);
+        assert_eq!((k, badan), (kode, format!(r#"{{"game":"{isi}"}}"#)));
+        assert!(kepala.contains("Access-Control-Allow-Origin: https://boleh.test"));
+    }
+}
+
+#[test]
+fn game_json_diperiksa_sebelum_dipakai() {
+    let folder = tempfile::tempdir().unwrap();
+    let berkas = folder.path().join("game.json");
+    let program = folder.path().join("arcade.exe");
+    let isi = |v: Value| fs::write(&berkas, format!("\u{feff}{v}")).unwrap();
+
+    assert_eq!(baca_tujuan(&berkas), Err(Hasil::BelumDiatur));
+    fs::write(&berkas, "bukan json").unwrap();
+    assert_eq!(baca_tujuan(&berkas), Err(Hasil::Gagal));
+    isi(json!({ "program": "arcade.exe" }));
+    assert_eq!(baca_tujuan(&berkas), Err(Hasil::Gagal));
+    isi(json!({ "program": folder.path().join("a.cmd") }));
+    assert_eq!(baca_tujuan(&berkas), Err(Hasil::Gagal));
+    isi(json!({ "program": program }));
+    assert_eq!(baca_tujuan(&berkas), Err(Hasil::TidakDitemukan));
+    fs::write(&program, "").unwrap();
+    assert_eq!(baca_tujuan(&berkas).unwrap().folder, folder.path());
+    isi(json!({ "program": program, "folder": folder.path().join("tidak-ada") }));
+    assert_eq!(baca_tujuan(&berkas), Err(Hasil::TidakDitemukan));
 }

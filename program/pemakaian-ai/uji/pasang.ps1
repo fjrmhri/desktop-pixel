@@ -34,6 +34,11 @@ function Tunggu($syarat, $detik = 20) {
   $false
 }
 function Penanda { try { "$((Invoke-WebRequest $alamat -TimeoutSec 5).Headers['Server'])" } catch { '' } }
+function MintaGame($asal) {
+  $kepala = if ($asal) { @{ Origin = $asal } } else { @{} }
+  $r = Invoke-WebRequest 'http://127.0.0.1:43117/game' -Method Post -Headers $kepala -SkipHttpErrorCheck -TimeoutSec 10
+  "$($r.StatusCode) $($r.Content)"
+}
 function Proses { @(Get-Process pemakaian-ai -ErrorAction SilentlyContinue) }
 
 $proyek = "$env:USERPROFILE\.claude\projects\uji"
@@ -83,6 +88,30 @@ $null = Invoke-RestMethod $alamat
 $p = (Proses)[0]
 Write-Host ('RAM: {0:n1} MB working set, {1:n1} MB privat; berkas {2:n1} MB' -f `
   ($p.WorkingSet64 / 1MB), ($p.PrivateMemorySize64 / 1MB), ((Get-Item $tujuan).Length / 1MB))
+
+# Tombol Game: pasang ulang dengan game.json di samping berkas pemasang.
+$halaman = 'https://desktop-pixel.vercel.app'
+Pastikan ((MintaGame $halaman) -match 'belum-diatur') 'tanpa game.json tidak ada yang dibuka'
+$paket = New-Item -ItemType Directory "$env:RUNNER_TEMP\paket game"
+$folderGame = New-Item -ItemType Directory "$env:RUNNER_TEMP\folder game"
+$game = "$paket\game uji.exe"
+Copy-Item $Program "$paket\pemakaian-ai.exe"
+Copy-Item (Resolve-Path "$PSScriptRoot\..\target\release\examples\game_uji.exe") $game
+@{ program = $game; folder = "$folderGame" } | ConvertTo-Json | Set-Content "$paket\game.json" -Encoding utf8BOM
+$h = Jalankan "$paket\pemakaian-ai.exe" '--senyap'
+Pastikan ($h.Kode -eq 0 -and $h.Isi.Contains("Tombol Game membuka: $game")) 'game.json ikut terpasang'
+Pastikan ((MintaGame 'https://jahat.test') -like '403*' -and (MintaGame '') -like '403*') 'situs lain tidak bisa membuka game'
+Pastikan (-not (Get-Process 'game uji' -ErrorAction SilentlyContinue)) 'permintaan yang ditolak tidak menjalankan game'
+Pastikan ((MintaGame $halaman) -match '"dibuka"') 'halaman wallpaper membuka game'
+Pastikan (Tunggu { Test-Path "$folderGame\hasil.txt" }) 'game berjalan di folder kerjanya'
+Pastikan ((Get-Content "$folderGame\hasil.txt" -Raw).Trim() -eq 'terminal') 'game mendapat terminal sungguhan'
+Pastikan ((MintaGame $halaman) -match 'sudah-terbuka') 'klik kedua tidak membuka game kembar'
+Pastikan (@(Get-Process 'game uji').Count -eq 1) 'hanya satu game berjalan'
+Set-Content "$folderGame\tutup.txt" ''
+Pastikan (Tunggu { -not (Get-Process 'game uji' -ErrorAction SilentlyContinue) }) 'game ditutup'
+Remove-Item "$folderGame\*.txt"
+Pastikan ((MintaGame $halaman) -match '"dibuka"') 'game bisa dibuka lagi setelah ditutup'
+Set-Content "$folderGame\tutup.txt" ''
 
 $copot = (Get-ItemProperty $kunciCopot).QuietUninstallString
 cmd /c $copot
