@@ -12,16 +12,6 @@ export interface SpriteGrid {
   >;
 }
 
-export type SumberSprite =
-  | { jenis: 'grid'; grid: SpriteGrid }
-  | {
-      jenis: 'gambar';
-      src: string;
-      frameW: number;
-      frameH: number;
-      animasi: Record<string, { fps: number; baris: number; jumlah: number }>;
-    };
-
 export function validasiGrid(grid: SpriteGrid): string[] {
   const galat: string[] = [];
   for (const [nama, anim] of Object.entries(grid.animasi)) {

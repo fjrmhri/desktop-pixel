@@ -4,13 +4,9 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 export const akar = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const KODE = 'abcdefghijklmnopqrstuvwxyz0123456789';
-export const paletNama = Object.entries(
+export const palet = Object.values(
   JSON.parse(readFileSync(path.join(akar, 'src/adegan/palet.json'), 'utf8')),
-);
-export const palet = paletNama.map(([, hex]) =>
-  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)),
-);
+).map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
 export const TRANSPARAN = -1;
 
 export function labelWarna(r, g, b) {
@@ -130,19 +126,6 @@ export function olahPose(lab, W, kotak, harapan) {
   return { grid, s, ox: cx0 + gx.x0 - s, oy: cy0 + gy.x0 - s };
 }
 
-export function bersihkan(grid) {
-  const tinggi = grid.length;
-  const lebar = grid[0].length;
-  const flat = grid.flat();
-  const kom = komponen(lebar, tinggi, (i) => flat[i] !== TRANSPARAN);
-  kom.sort((a, b) => b.sel.length - a.sel.length);
-  const dibuang = kom.slice(1).filter((k) => k.sel.length < 8);
-  for (const k of dibuang) for (const c of k.sel) flat[c] = TRANSPARAN;
-  const hasil = [];
-  for (let y = 0; y < tinggi; y++) hasil.push(flat.slice(y * lebar, (y + 1) * lebar));
-  return { grid: hasil, dibuang: dibuang.map((k) => k.sel.length) };
-}
-
 export function pangkas(grid) {
   let y0 = 0;
   let y1 = grid.length - 1;
@@ -155,10 +138,6 @@ export function pangkas(grid) {
   while (x0 < x1 && kosongKolom(x0)) x0++;
   while (x1 > x0 && kosongKolom(x1)) x1--;
   return { grid: grid.slice(y0, y1 + 1).map((r) => r.slice(x0, x1 + 1)), x0, y0 };
-}
-
-export function keTeks(grid) {
-  return grid.map((r) => r.map((l) => (l === TRANSPARAN ? '.' : KODE[l])).join(''));
 }
 
 export async function pratinjau(berkas, daftar, skala) {
@@ -215,13 +194,4 @@ export function cariObjek(W, lab, luasMin = 40) {
   return komponen(lk, tk, (i) => kasar[i] === 1)
     .filter((k) => k.sel.length >= luasMin)
     .map((k) => ({ x0: k.x0 * F, y0: k.y0 * F, x1: (k.x1 + 1) * F, y1: (k.y1 + 1) * F }));
-}
-
-export function urutkanBaris(kotak, tinggi, duaBaris) {
-  const tengahY = tinggi / 2;
-  return kotak.sort((a, b) => {
-    const ra = duaBaris && (a.y0 + a.y1) / 2 > tengahY ? 1 : 0;
-    const rb = duaBaris && (b.y0 + b.y1) / 2 > tengahY ? 1 : 0;
-    return ra - rb || a.x0 - b.x0;
-  });
 }

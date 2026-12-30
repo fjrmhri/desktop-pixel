@@ -1,92 +1,90 @@
 # Desktop Pixel
 
-Wallpaper desktop pixel art interaktif. Karakter bekerja di depan laptop dengan **latar yang bisa diganti** (Gunung Fuji, Gang Kyoto, Pesisir Amalfi, Kanal Venesia, atau kamar kota), pemandangan yang mengikuti **cuaca dan fase waktu nyata** lokasimu, widget produktivitas yang bisa digeser, dan kucing peliharaan bernama Oyen.
+Wallpaper pixel art interaktif untuk desktop. Karakter bekerja di depan laptop dengan latar yang bisa diganti, pemandangan yang mengikuti cuaca dan waktu di lokasimu, serta panel kerja sehari-hari: tugas, catatan, timer fokus, musik, dan lainnya.
+
+**Versi langsung: [desktop-pixel.vercel.app](https://desktop-pixel.vercel.app)**
 
 ![Tangkapan layar Desktop Pixel](dokumentasi/tangkapan-layar.png)
 
+Aplikasi ini berjalan sepenuhnya di browser: tanpa backend, akun, atau variabel lingkungan. Data tersimpan di localStorage dan bisa diekspor atau diimpor sebagai berkas JSON lewat Pengaturan.
+
+## Daftar isi
+
+- [Fitur](#fitur)
+- [Memasang sebagai wallpaper Windows](#memasang-sebagai-wallpaper-windows)
+- [Panel Token AI](#panel-token-ai)
+- [Tombol Game](#tombol-game)
+- [Pengembangan](#pengembangan)
+- [Kredit](#kredit)
+- [Lisensi](#lisensi)
+
 ## Fitur
 
-- **Lima latar** dengan posisi meja, kursi, dan karakter yang sama. Pilih lewat panel **Suasana** di dok, atau aktifkan ganti otomatis di Pengaturan → Tampilan (15 menit, 1 jam, atau 1 hari). Keempat latar pemandangan punya lampu tali, lilin, dan sudut santai yang khas: zabuton dan bola temari di Fuji, bangku tatami dan hibachi di Kyoto, keranjang piknik di Amalfi, bangku beledu dan biola di Venesia. Teras diteduhi atap balkon: bagian dalam gelap, cahaya datang dari pemandangan, dan sinar matahari hanya masuk di dekat pagar. Meja, benda di atasnya, meja kecil, dan karpet mengikuti budaya tempatnya: hinoki dan shoji di Fuji, tansu berlak merah di Kyoto, ubin mayolika di Amalfi, barok berukir emas di Venesia. Setiap latar punya versi pagi, siang, sore, dan malam, serta elemen yang bergerak sendiri: air, dedaunan, dan lentera; perahu, angsa, dan lentera hanyut (malam) di Fuji; pejalan berkimono di Kyoto; kapal layar dan mercusuar di Amalfi; gondola dan merpati di Venesia.
-- **Adegan pixel art** di satu kanvas 480×270 yang diskalakan penuh layar. Latar kamar kota berisi dinding bata, meja, laptop, rak buku, lampu bercincin cahaya, karpet, jendela ke jalan kota, lampu tali, neon kucing, lampu lantai, tanaman, rak dinding, bingkai foto, lemari dengan radio, dan kasur kucing. Kota di luar jendela punya antena, tandon air, papan neon, dan lima jenis pejalan kaki dengan payung warna-warni saat hujan.
-- **Cuaca dan waktu nyata** dari [Open-Meteo](https://open-meteo.com/): cerah, berawan, hujan (ringan/sedang/lebat), badai petir, dan kabut. Fase pagi, siang, sore, dan malam mengikuti matahari terbit/terbenam lokasimu. Pejalan kaki lewat di jalan (berpayung saat hujan), hujan dan tetes di kaca, kilat, awan, bintang, dan bulan.
-- **Karakter berganti pose**: mengetik saat sesi fokus, merokok dan bersandar saat istirahat. Klik karakter untuk mengganti pose secara manual.
-- **Pemandangan jadi pusat**: saat pertama dibuka hanya jam dan catatan yang tampil. Panel lain dibuka dari dok, yang juga memuat pemutar musik ringkas dan timer fokus. Tombol mata di dok (atau tombol **H**) menyembunyikan semua panel.
-- **Panel tidak saling menutupi**: panel yang dibuka mencari tempat kosong bila tempatnya terisi. Tombol **Rapikan panel** di dok menyusun semua panel yang terbuka; bila tidak muat, panel dipendekkan lalu yang paling lama tidak disentuh diciutkan. Posisi yang kamu simpan tidak berubah dan dipakai lagi saat panel dibuka ulang.
-- **Kunci tata letak**: tombol gembok di dok (atau tombol **K**) mencegah panel tergeser atau berubah ukuran. Jam selalu diam di tempatnya.
-- **Dok bisa diciutkan** menjadi satu tombol kecil lewat tombol garis di dok (atau tombol **D**).
-- **Panel Suasana** di dok: latar, waktu, cuaca, dan suara dalam satu tempat.
-- **Panel**: Jam (sapaan dan cuaca), Kalender (libur nasional dan cuti bersama 2026–2027, agenda per tanggal), Tugas, Catatan tempel (sampai 12), Fokus (timer Pomodoro berupa cangkir teh yang menyusut, dengan tugas fokus), Jurnal harian dengan suasana hati, Statistik (menit fokus dan tugas selesai per hari untuk 7 atau 30 hari, serta streak), Musik, dan Token AI (pemakaian token Claude dan Antigravity). Semua panel bisa digeser dan diubah ukurannya dalam batas tertentu.
-- **Panel GitHub**: status CI commit terbaru, 10 commit terakhir, serta PR dan issue terbuka dari satu repo publik. Akun dan repo dipilih di panel. Data diambil langsung dari API GitHub tanpa login, jadi repo privat tidak didukung dan jatahnya [60 permintaan per jam per alamat IP](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). Panel yang terbuka memperbarui diri tiap 15 menit; panel yang tertutup tidak meminta data. Jangan menaruh token di kode, karena halaman ini terbuka untuk publik.
-- **Tema panel** terang, gelap, atau otomatis (gelap saat malam dan saat sistem operasi memakai mode gelap), dipilih di Pengaturan → Tampilan. Pada tema gelap, latar pagi sampai sore ikut diredupkan dan lampu dinyalakan; bisa dimatikan di tempat yang sama.
-- **Pemutar musik** dengan tiga genre (Chill, Jazzy, Sleepy), putar/jeda, lagu sebelum/berikutnya, acak, volume, dan sampul pixel art yang digambar oleh kode. Radio di adegan mengeluarkan not musik saat lagu diputar.
-- **Panel Komputer**: pemakaian CPU, GPU, RAM, dan jaringan saat dijalankan lewat Lively Wallpaper ([cara memasang](#status-komputer-lewat-lively)). Di browser biasa panel menyatakan data belum tersedia.
-- **Tombol Game** di dok: membuka satu game di komputermu lewat program kecil Pemakaian AI ([cara mengatur](#tombol-game)).
-- **Suara suasana** (aktifkan di panel Suasana): desis dan rintik hujan yang mengikuti intensitas hujan, tetesan talang, guntur yang muncul setelah kilat di jendela, serta dengung lalu lintas dan mobil yang lewat (lebih basah saat hujan, lebih sepi saat malam). Semua suara dibangkitkan langsung oleh browser, tanpa berkas audio.
-- **Bunyi selesai sesi fokus** bisa dipilih di Pengaturan → Fokus (di sana juga ada mode uji 10 detik): berkas suara atau nada chiptune bawaan (otomatis dipakai bila berkas tidak ada).
-- **Kucing Oyen** berkeliaran bebas di lantai (tidak bersembunyi di balik dok), melompat naik-turun meja, tidur di kasurnya, dan bereaksi ("MIAW!") saat diklik. Klik buku jurnal di meja untuk membuka Jurnal.
-- Semua data tersimpan di browser (localStorage), bisa **diekspor dan diimpor** sebagai berkas JSON.
-- Tanpa backend, tanpa akun, tanpa variabel lingkungan.
+### Adegan
 
-## Menjalankan secara lokal
+- **Lima latar**: Gunung Fuji, Gang Kyoto, Pesisir Amalfi, Kanal Venesia, dan kamar kota. Posisi meja, kursi, dan karakter tetap sama, sedangkan perabotnya mengikuti budaya tempatnya. Latar dipilih di panel **Suasana** atau berganti otomatis tiap 15 menit, 1 jam, atau 1 hari.
+- **Cuaca dan waktu nyata** dari [Open-Meteo](https://open-meteo.com/): cerah, berawan, hujan, badai petir, dan kabut. Pagi, siang, sore, dan malam mengikuti matahari terbit dan terbenam di lokasimu.
+- **Karakter dan kucing**: karakter mengetik saat sesi fokus dan bersandar saat istirahat. Kucing Oyen berkeliaran, tidur di kasurnya, dan mengeong saat diklik.
+- **Suara suasana**: hujan, guntur, dan lalu lintas yang dibangkitkan langsung oleh browser.
 
-Butuh Node.js 22.12 atau lebih baru.
+### Panel
 
-```bash
-npm install
-npm run dev
-```
+Saat pertama dibuka hanya jam dan catatan yang tampil. Panel lain dibuka dari dok.
 
-Buka `http://localhost:3000`.
+| Panel     | Isi                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------- |
+| Jam       | sapaan, tanggal, dan cuaca                                                                        |
+| Kalender  | libur nasional dan cuti bersama 2026–2027, serta agenda per tanggal                               |
+| Tugas     | daftar tugas yang bisa dipilih sebagai tugas fokus                                                |
+| Catatan   | catatan tempel, sampai 12 lembar                                                                  |
+| Fokus     | timer Pomodoro berupa cangkir teh yang menyusut                                                   |
+| Jurnal    | jurnal harian dengan suasana hati                                                                 |
+| Statistik | menit fokus dan tugas selesai per hari untuk 7 atau 30 hari, serta streak                         |
+| Musik     | 30 lagu CC0 dalam tiga genre: Chill, Jazzy, Sleepy                                                |
+| GitHub    | status CI, 10 commit terakhir, serta PR dan issue terbuka dari satu repo publik                   |
+| Token     | pemakaian token Claude dan Antigravity ([perlu program kecil](#panel-token-ai))                   |
+| Komputer  | pemakaian CPU, GPU, RAM, dan jaringan ([hanya lewat Lively](#memasang-sebagai-wallpaper-windows)) |
 
-| Perintah                                        | Fungsi                                                                                              |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                   | server pengembangan                                                                                 |
-| `npm run periksa`                               | lint, unit test, build, dan typecheck                                                               |
-| `npm run test`                                  | unit test (Vitest)                                                                                  |
-| `npm run test:e2e`                              | uji E2E (Playwright, Chromium; build dan start otomatis di port 3100)                               |
-| `npx playwright test tes-e2e/tangkapan.spec.ts` | membuat tangkapan layar adegan dan layout di `tes-e2e/hasil/`                                       |
-| `npm run aset:ruangan`                          | mengolah gambar ruangan opsional (lihat di bawah)                                                   |
-| `npm run aset:musik`                            | membuat ulang daftar musik dari `public/musik/` (otomatis saat `dev`/`build`)                       |
-| `npm run aset:latar`                            | menggambar ulang PNG latar di `public/aset/latar/` dari kode di `skrip/latar/`                      |
-| `npm run aset:sprite`                           | menggambar ulang sprite karakter dan kucing dari kode di `skrip/sprite/`                            |
-| `npm run aset:sampul`                           | mengubah gambar enam sampul musik menjadi PNG 64×64 di `public/aset/sampul/`                        |
-| `npm run aset:ekspor`                           | mengekspor ruangan, pose sprite, dan palet sebagai bahan peningkatan gambar ke `aset-sumber/bahan/` |
-| `npm run format`                                | merapikan kode dengan Prettier                                                                      |
+Panel GitHub mengambil data langsung dari API GitHub tanpa login, jadi repo privat tidak didukung dan jatahnya [60 permintaan per jam per alamat IP](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). Panel yang terbuka memperbarui diri tiap 15 menit. Jangan menaruh token di kode, karena halaman ini terbuka untuk publik.
 
-Pertama kali memakai Playwright, pasang browser dengan `npx playwright install chromium`.
+### Tata letak dan tampilan
 
-### Pratinjau adegan lewat URL
+- Panel bisa digeser dan diubah ukurannya. Panel yang baru dibuka mencari tempat kosong, dan tombol **Rapikan panel** menyusun semua panel yang terbuka.
+- Tema panel terang, gelap, atau otomatis. Pada tema gelap, latar pagi sampai sore ikut diredupkan; ini bisa dimatikan di Pengaturan → Tampilan.
+- Dok bisa ditaruh di samping kanan (bawaan), atas, atau bawah.
 
-Tambahkan `?debug=1` lalu parameter berikut:
+| Tombol | Fungsi                                |
+| ------ | ------------------------------------- |
+| **H**  | menyembunyikan atau menampilkan panel |
+| **K**  | mengunci tata letak panel             |
+| **D**  | menciutkan dok                        |
 
-```
-/?debug=1&fase=malam&cuaca=hujan&intensitas=lebat&pose=istirahat&widget=0&seed=1&beku=1
-```
+## Memasang sebagai wallpaper Windows
 
-| Parameter    | Nilai                                         |
-| ------------ | --------------------------------------------- |
-| `fase`       | `pagi`, `siang`, `sore`, `malam`              |
-| `cuaca`      | `cerah`, `berawan`, `hujan`, `badai`, `kabut` |
-| `intensitas` | `ringan`, `sedang`, `lebat`                   |
-| `latar`      | `fuji`, `kyoto`, `amalfi`, `venesia`, `kamar` |
-| `pose`       | `kerja`, `istirahat`                          |
-| `widget`     | `0` menyembunyikan semua widget dan dok       |
-| `seed`       | bilangan bulat untuk PRNG                     |
-| `beku`       | `1` membekukan animasi                        |
+Desktop Pixel dipasang lewat [Lively Wallpaper](https://github.com/rocksdanister/lively). Pakai paket di folder `lively/`, bukan **Enter URL**: hanya paket yang membawa argumen `--system-information`, yang dibutuhkan panel Komputer.
 
-Pratinjau fase dan cuaca juga tersedia di panel Suasana.
+1. Unduh repo ini, lalu buat paketnya di PowerShell dari folder repo:
 
-## Deploy ke Vercel
+   ```powershell
+   Compress-Archive lively\* desktop-pixel-lively.zip
+   ```
 
-1. Push repo ini ke GitHub.
-2. Di Vercel pilih **Add New → Project**, lalu impor repo tersebut.
-3. Biarkan semua pengaturan bawaan (framework Next.js terdeteksi otomatis) dan tekan **Deploy**. Tidak ada variabel lingkungan yang perlu diisi.
+2. Seret `desktop-pixel-lively.zip` ke jendela Lively, lalu pilih wallpaper **Desktop Pixel**.
+3. Di pengaturan Lively, nyalakan **Disk cache**. Bila mati, tugas, catatan, dan pengaturan hilang setiap kali wallpaper dimuat ulang.
+4. Atur **Wallpaper input** sesuai kebutuhan:
 
-## Memakai sebagai wallpaper
+   | Pilihan  | Akibat                                                                  |
+   | -------- | ----------------------------------------------------------------------- |
+   | Mouse    | panel bisa diklik dan digeser, tetapi tidak bisa mengetik               |
+   | Keyboard | mouse dan keyboard berfungsi, tetapi ikon desktop Windows disembunyikan |
 
-Buka aplikasi di browser, lalu tekan tombol layar penuh di dok (atau F11). Aplikasi wallpaper berbasis web seperti Lively Wallpaper bisa memuat alamat deploy-mu sebagai wallpaper.
+Paket memuat `https://desktop-pixel.vercel.app`. Bila memakai alamat deploy sendiri, ubah `FileName` di `lively/LivelyInfo.json` sebelum membuat paket.
 
-Dok dan panel otomatis diberi jarak setinggi taskbar Windows, ditambah 24 piksel, saat aplikasi menutupi seluruh layar. Bila jaraknya tidak pas, atur di Pengaturan → Tampilan → Dok, atau pindahkan dok ke atas atau ke bawah. Bawaannya di samping kanan, jauh dari ikon desktop.
+Dok dan panel otomatis diberi jarak dari taskbar saat aplikasi menutupi seluruh layar. Bila jaraknya tidak pas, atur di Pengaturan → Tampilan → Dok.
+
+Lively hanya membaca kartu jaringan pertama yang dilaporkan Windows. Nama kartunya tampil di panel Komputer; bila itu adaptor virtual, angka jaringan bukan milik koneksi utama.
+
+Tanpa Lively, buka aplikasi di browser lalu tekan tombol layar penuh di dok atau F11.
 
 ## Panel Token AI
 
@@ -125,18 +123,6 @@ Untuk memeriksa hasil bacaan tanpa panel, buka `http://127.0.0.1:43117/pemakaian
 - Format catatan kedua aplikasi bersifat internal dan bisa berubah setelah pembaruan aplikasi.
 - Program hanya melayani `127.0.0.1` dan hanya menjawab halaman produksi serta `http://localhost:3000`. Alamat lain bisa ditambahkan pada versi Node.js dengan `--asal=https://alamat-lain`. Yang dikirim ke halaman hanya tanggal, nama model, dan jumlah token.
 
-### Mengubah programnya
-
-Kode Rust ada di `program/pemakaian-ai/` dan harus memberi hasil yang sama dengan `skrip/pemakaian-ai.mjs`. Jalankan `cargo test`, `cargo build --release`, lalu `node uji/banding.mjs target/release/pemakaian-ai` di folder itu. GitHub Actions membangun dan mengujinya di Windows. Naikkan `version` di `Cargo.toml` agar versi baru terbit di halaman rilis setelah masuk ke `main`.
-
-## Musik dan bunyi
-
-- Lagu diletakkan di `public/musik/chill/`, `public/musik/jazzy/`, dan `public/musik/sleepy/` (format MP3). Judul dan artis dibaca dari tag ID3. Daftar lagu `public/musik/daftar-musik.json` dibuat otomatis oleh `skrip/daftar-musik.mjs` setiap `npm run dev` dan `npm run build`.
-- Bunyi selesai Pomodoro dibaca dari `public/suara/selesai.mp3`. Bila berkas tidak ada, aplikasi memakai nada chiptune bawaan.
-- Tanpa berkas musik, widget Musik menampilkan "Musik belum tersedia" dan aplikasi tetap berjalan normal.
-- Pastikan lisensi setiap lagu dan bunyi mengizinkan distribusi ulang sebelum mengunggahnya ke repo publik.
-- Untuk setiap lagu baru, tambahkan baris di [Kredit musik](#kredit-musik): berkas, judul, pencipta, tautan sumber, dan lisensi.
-
 ## Tombol Game
 
 Halaman web tidak bisa menjalankan program, jadi tombol **Game** di dok meminta program [Pemakaian AI](#memasang-di-windows) versi 1.1 atau lebih baru untuk melakukannya.
@@ -158,23 +144,100 @@ Game terminal dibuka di jendela terminal baru. Selama game masih terbuka, tombol
 
 Halaman hanya bisa meminta "buka game"; jalur program selalu diambil dari `game.json` di komputermu. Permintaan dari situs lain ditolak berdasarkan header `Origin` dan `Host`.
 
-## Status komputer lewat Lively
+## Pengembangan
 
-Browser tidak bisa membaca CPU, GPU, RAM, dan jaringan. Lively Wallpaper mengirimkannya ke halaman bila `LivelyInfo.json` memuat `"Arguments": "--system-information"`, termasuk untuk wallpaper bertipe URL. Wallpaper yang ditambahkan lewat **Enter URL** tidak punya argumen itu, jadi pasang lewat paket:
+Dibangun dengan Next.js 16, React 19, TypeScript, dan Zustand. Adegan digambar di satu kanvas 480×270 yang diskalakan penuh layar.
 
-1. Ubah `FileName` di `lively/LivelyInfo.json` bila memakai alamat deploy sendiri.
-2. Kompres isi folder `lively/` (bukan foldernya) menjadi berkas `.zip`.
-3. Seret berkas `.zip` ke jendela Lively, lalu pilih wallpaper **Desktop Pixel** yang baru.
+| Folder                  | Isi                                                                        |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `src/adegan/`           | mesin gambar kanvas, lapisan adegan, dan sprite                            |
+| `src/komponen/`         | dok, panel, dan komponen antarmuka                                         |
+| `src/logika/`           | logika murni beserta unit test                                             |
+| `src/layanan/`          | cuaca, lokasi, musik, GitHub, dan sambungan ke program lokal               |
+| `src/penyimpanan/`      | data yang tersimpan di browser (Zustand)                                   |
+| `src/kait/`             | React hooks                                                                |
+| `skrip/`                | pembuat gambar latar dan sprite, daftar musik, pembaca token versi Node.js |
+| `program/pemakaian-ai/` | program Windows (Rust) untuk panel Token dan tombol Game                   |
+| `lively/`               | paket untuk Lively Wallpaper                                               |
+| `public/`               | gambar, musik, dan bunyi                                                   |
+| `tes-e2e/`              | uji E2E Playwright                                                         |
 
-Lively hanya membaca kartu jaringan pertama yang dilaporkan Windows. Nama kartunya tampil di panel; bila itu adaptor virtual, angka jaringan bukan milik koneksi utama.
+### Menjalankan secara lokal
 
-## Mengubah atau menambah latar
+Butuh Node.js 22.12 atau lebih baru.
+
+```bash
+npm ci
+npm run dev
+```
+
+Buka `http://localhost:3000`.
+
+| Perintah                                        | Fungsi                                                                                   |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run dev`                                   | server pengembangan                                                                      |
+| `npm run periksa`                               | lint, unit test, build, dan typecheck                                                    |
+| `npm run test`                                  | unit test (Vitest)                                                                       |
+| `npm run test:e2e`                              | uji E2E (Playwright, Chromium; build dan start otomatis di port 3100)                    |
+| `npx playwright test tes-e2e/tangkapan.spec.ts` | membuat tangkapan layar adegan dan layout di `tes-e2e/hasil/`                            |
+| `npm run aset:ruangan`                          | mengolah [gambar ruangan sendiri](#mengganti-gambar-ruangan-opsional)                    |
+| `npm run aset:musik`                            | membuat ulang daftar musik dari `public/musik/` (otomatis saat `dev`/`build`)            |
+| `npm run aset:latar`                            | menggambar ulang PNG latar di `public/aset/latar/` dari kode di `skrip/latar/`           |
+| `npm run aset:sprite`                           | menggambar ulang sprite karakter dan kucing dari kode di `skrip/sprite/`                 |
+| `npm run aset:sampul`                           | mengubah gambar enam sampul musik menjadi PNG 64×64 di `public/aset/sampul/`             |
+| `npm run aset:ekspor`                           | mengekspor ruangan, sampul musik, dan palet sebagai bahan gambar ke `aset-sumber/bahan/` |
+| `npm run format`                                | merapikan kode dengan Prettier                                                           |
+
+Pertama kali memakai Playwright, pasang browser dengan `npx playwright install chromium`.
+
+#### Pratinjau adegan lewat URL
+
+Tambahkan `?debug=1` lalu parameter berikut:
+
+```
+/?debug=1&fase=malam&cuaca=hujan&intensitas=lebat&pose=istirahat&widget=0&seed=1&beku=1
+```
+
+| Parameter    | Nilai                                         |
+| ------------ | --------------------------------------------- |
+| `fase`       | `pagi`, `siang`, `sore`, `malam`              |
+| `cuaca`      | `cerah`, `berawan`, `hujan`, `badai`, `kabut` |
+| `intensitas` | `ringan`, `sedang`, `lebat`                   |
+| `latar`      | `fuji`, `kyoto`, `amalfi`, `venesia`, `kamar` |
+| `pose`       | `kerja`, `istirahat`                          |
+| `widget`     | `0` menyembunyikan semua widget dan dok       |
+| `seed`       | bilangan bulat untuk PRNG                     |
+| `beku`       | `1` membekukan animasi                        |
+
+Pratinjau fase dan cuaca juga tersedia di panel Suasana.
+
+### Pemeriksaan otomatis
+
+GitHub Actions menjalankan `npm run periksa` dan uji E2E pada setiap pull request. Cabang `main` hanya menerima perubahan yang lulus keduanya. Program di `program/pemakaian-ai/` dibangun dan diuji terpisah di Windows.
+
+### Deploy ke Vercel
+
+Di Vercel pilih **Add New → Project**, impor repo ini, lalu tekan **Deploy**. Pengaturan bawaan sudah cukup dan tidak ada variabel lingkungan yang perlu diisi.
+
+### Mengganti musik dan bunyi
+
+- Lagu diletakkan di `public/musik/chill/`, `public/musik/jazzy/`, dan `public/musik/sleepy/` (format MP3). Judul dan artis dibaca dari tag ID3. Daftar lagu `public/musik/daftar-musik.json` dibuat otomatis oleh `skrip/daftar-musik.mjs` setiap `npm run dev` dan `npm run build`.
+- Bunyi selesai Pomodoro dibaca dari `public/suara/selesai.mp3`. Bila berkas tidak ada, aplikasi memakai nada chiptune bawaan.
+- Tanpa berkas musik, widget Musik menampilkan "Musik belum tersedia" dan aplikasi tetap berjalan normal.
+- Pastikan lisensi setiap lagu dan bunyi mengizinkan distribusi ulang sebelum mengunggahnya ke repo publik.
+- Untuk setiap lagu baru, tambahkan baris di [Kredit musik](#kredit-musik): berkas, judul, pencipta, tautan sumber, dan lisensi.
+
+### Mengubah atau menambah latar
 
 Pemandangan digambar oleh kode di `skrip/latar/` (satu berkas per latar, `meja.mjs` untuk meja tiap latar, `sudut.mjs` untuk sudut santainya, `depan.mjs` untuk lantai, karpet, dan perabot bersama). Jalankan `npm run aset:latar`, atau `npm run aset:latar -- kyoto` untuk satu latar, lalu periksa hasilnya di `public/aset/latar/`. Nama, posisi matahari, bulan, dan lentera ada di `src/adegan/latar/daftar.ts`.
 
-## Mengganti gambar ruangan (opsional)
+### Mengubah sprite karakter dan kucing
 
-Ruangan digambar prosedural oleh kode. Untuk memakai gambar buatanmu sendiri:
+Karakter dan kucing digambar oleh kode di `skrip/sprite/karakter.mjs` dan `skrip/sprite/kucing.mjs`. Jalankan `npm run aset:sprite` untuk menulis ulang `src/adegan/sprite/karakter-gambar.json` dan `kucing-gambar.json`. Tambahkan `-- --pratinjau=/tmp/p` untuk melihat lembar semua frame.
+
+### Mengganti gambar ruangan (opsional)
+
+Latar kamar kota memakai `public/aset/ruangan.png`; bila tidak ada, ruangan digambar oleh kode. Untuk memakai gambar buatanmu sendiri:
 
 1. Simpan gambar sebagai `aset-sumber/ruangan-asli.png` (folder ini tidak ikut di-commit). Warnai area yang harus transparan dengan magenta murni; area kaca jendela otomatis dibuat transparan.
 2. Jalankan `npm run aset:ruangan`. Skrip mengecilkan gambar ke 480×270, mengkuantisasi ke palet adegan, dan menulis `public/aset/ruangan.png` serta memperbarui `public/aset/daftar-aset.json`.
@@ -182,17 +245,13 @@ Ruangan digambar prosedural oleh kode. Untuk memakai gambar buatanmu sendiri:
 
 Untuk kembali ke ruangan prosedural, set isi `public/aset/daftar-aset.json` menjadi `{ "ruangan": null }`.
 
-## Mengubah sprite karakter dan kucing
-
-Karakter dan kucing digambar oleh kode di `skrip/sprite/karakter.mjs` dan `skrip/sprite/kucing.mjs`. Jalankan `npm run aset:sprite` untuk menulis ulang `src/adegan/sprite/karakter-gambar.json` dan `kucing-gambar.json`. Tambahkan `-- --pratinjau=/tmp/p` untuk melihat lembar semua frame.
-
-## Mengganti sampul musik (opsional)
+### Mengganti sampul musik (opsional)
 
 1. Jalankan `npm run aset:ekspor`; lembar `aset-sumber/bahan/sampul-musik.png` berisi enam sampul bawaan (kolom: Chill, Jazzy, Sleepy; baris: varian 1 dan 2).
 2. Buat versi barumu dengan susunan yang sama di atas latar magenta polos, lalu simpan sebagai `aset-sumber/sampul.png` (JPEG juga diterima).
 3. Jalankan `npm run aset:sampul`. Bila jumlah atau susunan sampul berbeda, sebutkan genre tiap sampul berurutan per baris, misalnya `npm run aset:sampul -- chill,jazzy,sleepy,chill,chill,jazzy,jazzy,sleepy`. Widget Musik memakai sampul ini bergantian per lagu; bila tidak ada, sampul buatan kode dipakai.
 
-## Memperbarui data libur tahunan
+### Memperbarui data libur tahunan
 
 Data libur nasional dan cuti bersama ada di `src/data/liburNasional.ts` (`DATA_LIBUR`). Pemerintah biasanya menerbitkan SKB 3 Menteri untuk tahun berikutnya sekitar bulan September. Untuk menambah tahun baru:
 
@@ -201,6 +260,10 @@ Data libur nasional dan cuti bersama ada di `src/data/liburNasional.ts` (`DATA_L
 3. Jalankan `npm run test`.
 
 Footer kalender otomatis menampilkan "Data libur {tahun} belum tersedia" bila tahun berjalan belum ada di data.
+
+### Mengubah program Pemakaian AI
+
+Kode Rust ada di `program/pemakaian-ai/` dan harus memberi hasil yang sama dengan `skrip/pemakaian-ai.mjs`. Jalankan `cargo test`, `cargo build --release`, lalu `node uji/banding.mjs target/release/pemakaian-ai` di folder itu. GitHub Actions membangun dan mengujinya di Windows. Naikkan `version` di `Cargo.toml` agar versi baru terbit di halaman rilis setelah masuk ke `main`.
 
 ## Kredit
 
