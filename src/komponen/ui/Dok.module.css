@@ -34,6 +34,21 @@
   padding: 0 16px;
 }
 
+.pembuka {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.pembuka:hover {
+  color: var(--aksen);
+}
+
 .musik {
   display: flex;
   min-width: 0;

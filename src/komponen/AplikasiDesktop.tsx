@@ -34,6 +34,7 @@ import Pomodoro from './widget/Pomodoro';
 import Token from './widget/Token';
 import Statistik from './widget/Statistik';
 import Tugas from './widget/Tugas';
+import { adaYangMenumpuk } from '@/logika/susunPanel';
 import { JARAK_BAWAH, UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
 
@@ -41,6 +42,25 @@ function alihWidget() {
   const { widgetTersembunyi, ubah } = usePengaturan.getState();
   ubah({ widgetTersembunyi: !widgetTersembunyi });
 }
+
+function alihKunci() {
+  const { tataTerkunci, ubah } = usePengaturan.getState();
+  ubah({ tataTerkunci: !tataTerkunci });
+  useToast
+    .getState()
+    .tampilkan(
+      tataTerkunci ? 'Tata letak dibuka, panel bisa digeser.' : 'Tata letak dikunci.',
+      undefined,
+      'tata',
+    );
+}
+
+function alihDok() {
+  const { dokCiut, ubah } = usePengaturan.getState();
+  ubah({ dokCiut: !dokCiut });
+}
+
+const PINTASAN: Record<string, () => void> = { h: alihWidget, k: alihKunci, d: alihDok };
 
 export default function AplikasiDesktop() {
   const viewport = useViewportState();
@@ -118,16 +138,16 @@ export default function AplikasiDesktop() {
   useEffect(() => {
     const tekan = (e: KeyboardEvent) => {
       const sasaran = e.target as HTMLElement;
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.key.toLowerCase() !== 'h') return;
+      const aksi = PINTASAN[e.key.toLowerCase()];
+      if (!aksi || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
       if (sasaran.closest('input, textarea, select, [role="dialog"]')) return;
-      alihWidget();
+      aksi();
     };
     window.addEventListener('keydown', tekan);
     return () => window.removeEventListener('keydown', tekan);
   }, []);
 
   function catatanBaru() {
-    if (tersembunyi) alihWidget();
     const jumlah = useCatatan.getState().daftar.length;
     const id = useCatatan.getState().tambah();
     if (!id) return;
@@ -149,9 +169,41 @@ export default function AplikasiDesktop() {
       yRel: y / lt,
       lebar: u.lebar,
       tinggi: u.tinggi,
-      terlihat: true,
+      terlihat: false,
       diciutkan: false,
     });
+    bukaPanel(`catatan:${id}`);
+  }
+
+  function bukaPanel(id: string) {
+    if (tersembunyi) alihWidget();
+    const area = viewport.ringkas ? null : viewport;
+    const tata = useTataLetak.getState();
+    const sudahTampil = tata.widget[id]?.terlihat;
+    tata.buka(id, area);
+    const { widget } = useTataLetak.getState();
+    if (area && !sudahTampil && widget[id] && adaYangMenumpuk(widget, id, area))
+      useToast
+        .getState()
+        .tampilkan(
+          'Tidak ada ruang kosong lagi.',
+          usePengaturan.getState().tataTerkunci
+            ? undefined
+            : { label: 'Rapikan', jalankan: rapikan },
+          'tata',
+        );
+  }
+
+  function rapikan() {
+    if (usePengaturan.getState().widgetTersembunyi) alihWidget();
+    const urungkan = useTataLetak.getState().rapikan(viewport);
+    useToast
+      .getState()
+      .tampilkan(
+        urungkan ? 'Panel dirapikan.' : 'Layar terlalu kecil untuk panel yang terbuka.',
+        urungkan ? { label: 'Urungkan', jalankan: urungkan } : undefined,
+        'tata',
+      );
   }
 
   function klikKarakter() {
@@ -159,10 +211,7 @@ export default function AplikasiDesktop() {
   }
 
   function klikBuku() {
-    if (tersembunyi) alihWidget();
-    const t = useTataLetak.getState();
-    t.ubah('jurnal', { terlihat: true, diciutkan: false });
-    t.depan('jurnal');
+    bukaPanel('jurnal');
   }
 
   return (
@@ -195,6 +244,10 @@ export default function AplikasiDesktop() {
             tersembunyi={tersembunyi}
             onAlihWidget={alihWidget}
             onGantiLatar={gantiLatar}
+            onBukaPanel={bukaPanel}
+            onRapikan={rapikan}
+            onAlihKunci={alihKunci}
+            onAlihDok={alihDok}
             onPengaturan={() => setPengaturanTerbuka(true)}
           />
         )}

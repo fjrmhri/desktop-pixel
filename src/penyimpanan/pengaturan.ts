@@ -35,6 +35,8 @@ export interface DataPengaturan {
   tema: TemaPanel;
   redupkanLatar: boolean;
   widgetTersembunyi: boolean;
+  tataTerkunci: boolean;
+  dokCiut: boolean;
   posisiDok: PosisiDok;
   jarakTaskbar: JarakTaskbar;
 }
@@ -62,6 +64,8 @@ export const PENGATURAN_AWAL: DataPengaturan = {
   tema: 'otomatis',
   redupkanLatar: true,
   widgetTersembunyi: false,
+  tataTerkunci: false,
+  dokCiut: false,
   posisiDok: 'kanan',
   jarakTaskbar: 'otomatis',
 };

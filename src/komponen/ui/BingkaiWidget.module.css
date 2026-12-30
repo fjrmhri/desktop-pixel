@@ -27,6 +27,10 @@
   cursor: grabbing;
 }
 
+.bar[data-geser='false'] {
+  cursor: default;
+}
+
 .judul {
   flex: 1;
   min-width: 0;
@@ -136,7 +140,6 @@
 .polos .isi {
   padding: 0;
   overflow: visible;
-  cursor: grab;
 }
 
 .polos .pegangan {

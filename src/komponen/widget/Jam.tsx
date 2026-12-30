@@ -57,7 +57,14 @@ export default function Jam() {
   }
 
   return (
-    <BingkaiWidget id="jam" judul="Jam" warnaJudul="var(--judul-jam)" polos {...ukuranProps('jam')}>
+    <BingkaiWidget
+      id="jam"
+      judul="Jam"
+      warnaJudul="var(--judul-jam)"
+      polos
+      diam
+      {...ukuranProps('jam')}
+    >
       <div className={gaya.isi}>
         <div className={gaya.sapaan}>{sapaan(d, nama)}</div>
         <div className={gaya.waktu} aria-label={`${dua(d.getHours())}:${dua(d.getMinutes())}`}>
