@@ -84,7 +84,7 @@ export function gabungkanKeadaan(m: MasukanKeadaan): KeadaanAdegan {
     intensitas: cuaca.intensitas,
     kabut: cuaca.kabut,
     anginKmh: paksa ? 0 : (m.data?.anginKmh ?? 0),
-    latar: m.debug.ekspor === 'ruangan' ? 'kamar' : (m.debug.latar ?? m.latar),
+    latar: m.debug.latar ?? m.latar,
     pose: m.debug.pose ?? m.pose,
     kurangiAnimasi: m.kurangiPengaturan ?? m.kurangiSistem,
     beku: m.debug.beku,

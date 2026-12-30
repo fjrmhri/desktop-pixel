@@ -61,12 +61,10 @@ describe('gabungkanKeadaan', () => {
     expect(gabungkanKeadaan({ ...dasar, tema: 'gelap' }).gelap).toBe(true);
   });
 
-  it('latar dari pengaturan, dikalahkan debug, dan ekspor ruangan memakai kamar', () => {
+  it('latar dari pengaturan, dikalahkan debug', () => {
     expect(gabungkanKeadaan(dasar).latar).toBe('fuji');
     const debug = bacaDebug('?debug=1&latar=venesia');
     expect(gabungkanKeadaan({ ...dasar, debug }).latar).toBe('venesia');
-    const ekspor = bacaDebug('?debug=1&latar=venesia&ekspor=ruangan');
-    expect(gabungkanKeadaan({ ...dasar, debug: ekspor }).latar).toBe('kamar');
   });
 
   it('tanpa data: berawan sedang, fase dari jam perangkat', () => {

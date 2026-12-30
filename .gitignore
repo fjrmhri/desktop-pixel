@@ -3,17 +3,12 @@
 
 # next.js
 /.next/
-/out/
-/build
 next-env.d.ts
 *.tsbuildinfo
 
 # pengujian
-/coverage
 /test-results/
 /playwright-report/
-/blob-report/
-/playwright/.cache/
 /tes-e2e/hasil/
 
 # lingkungan & deploy

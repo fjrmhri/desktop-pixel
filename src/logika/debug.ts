@@ -13,7 +13,6 @@ export interface ParamDebug {
   sembunyikanWidget: boolean;
   seed: number | null;
   beku: boolean;
-  ekspor: 'ruangan' | null;
 }
 
 const FASE: FaseWaktu[] = ['pagi', 'siang', 'sore', 'malam'];
@@ -38,7 +37,6 @@ export function bacaDebug(search: string): ParamDebug {
     sembunyikanWidget: false,
     seed: null,
     beku: false,
-    ekspor: null,
   };
   if (!aktif) return kosong;
   const seedMentah = p.get('seed');
@@ -53,6 +51,5 @@ export function bacaDebug(search: string): ParamDebug {
     sembunyikanWidget: p.get('widget') === '0',
     seed,
     beku: p.get('beku') === '1',
-    ekspor: p.get('ekspor') === 'ruangan' ? 'ruangan' : null,
   };
 }
