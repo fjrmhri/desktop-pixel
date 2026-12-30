@@ -8,6 +8,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { useSeret } from '@/kait/useSeret';
 import { useViewport } from '@/kait/useViewport';
 import { jepit, kePiksel } from '@/logika/tataLetak';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
@@ -34,11 +35,6 @@ interface Props {
   onTutup?: () => void;
   labelTutup?: string;
   children: ReactNode;
-}
-
-interface Posisi {
-  x: number;
-  y: number;
 }
 
 interface Ukuran {
@@ -73,10 +69,9 @@ export default function BingkaiWidget({
   const pindah = useTataLetak((s) => s.pindah);
   const depan = useTataLetak((s) => s.depan);
 
-  const [geser, setGeser] = useState<Posisi | null>(null);
   const [ukur, setUkur] = useState<Ukuran | null>(null);
-  const mulaiGeser = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
-  const mulaiUkur = useRef<{ px: number; py: number; lebar: number; tinggi: number } | null>(null);
+  const bingkai = useRef<HTMLElement>(null);
+  const seret = useSeret();
 
   if (!status || !status.terlihat) return null;
 
@@ -84,8 +79,7 @@ export default function BingkaiWidget({
   const lebar = ukur?.lebar ?? status.lebar ?? lebarAwal;
   const tinggi = ukur?.tinggi ?? status.tinggi ?? tinggiAwal;
   const dasar = kePiksel(status, lw, lt);
-  const aman = jepit(dasar.x, dasar.y, lebar, tinggi, diciutkan, lw, lt, dok);
-  const posisi = geser ?? aman;
+  const posisi = jepit(dasar.x, dasar.y, lebar, tinggi, diciutkan, lw, lt, dok);
 
   function jepitBaru(x: number, y: number) {
     return jepit(x, y, lebar, tinggi, diciutkan, lw, lt, dok);
@@ -94,25 +88,22 @@ export default function BingkaiWidget({
   function mulaiTarik(e: PointerEvent<HTMLDivElement>) {
     if (ringkas || e.button !== 0) return;
     if ((e.target as HTMLElement).closest('button')) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    mulaiGeser.current = { px: e.clientX, py: e.clientY, x: posisi.x, y: posisi.y };
-  }
-
-  function tarik(e: PointerEvent<HTMLDivElement>) {
-    const m = mulaiGeser.current;
-    if (!m) return;
-    setGeser(jepitBaru(m.x + e.clientX - m.px, m.y + e.clientY - m.py));
-  }
-
-  function lepasTarik(e: PointerEvent<HTMLDivElement>) {
-    if (!mulaiGeser.current) return;
-    const m = mulaiGeser.current;
-    mulaiGeser.current = null;
-    if (e.currentTarget.hasPointerCapture(e.pointerId))
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    const akhir = jepitBaru(m.x + e.clientX - m.px, m.y + e.clientY - m.py);
-    pindah(id, akhir.x, akhir.y, lw, lt);
-    setGeser(null);
+    const el = bingkai.current;
+    if (!el) return;
+    // Transform tidak memicu tata letak dan cat ulang; posisi baru disimpan saat dilepas.
+    el.style.willChange = 'transform';
+    seret(e, {
+      gerak: (dx, dy) => {
+        const p = jepitBaru(posisi.x + dx, posisi.y + dy);
+        el.style.transform = `translate(${p.x - posisi.x}px, ${p.y - posisi.y}px)`;
+      },
+      selesai: (dx, dy) => {
+        const p = jepitBaru(posisi.x + dx, posisi.y + dy);
+        el.style.transform = '';
+        el.style.willChange = '';
+        if (dx || dy) pindah(id, p.x, p.y, lw, lt);
+      },
+    });
   }
 
   function tombolPanah(e: KeyboardEvent<HTMLDivElement>) {
@@ -134,41 +125,21 @@ export default function BingkaiWidget({
   function mulaiUbahUkuran(e: PointerEvent<HTMLDivElement>) {
     if (e.button !== 0) return;
     e.stopPropagation();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    mulaiUkur.current = { px: e.clientX, py: e.clientY, lebar, tinggi };
-  }
-
-  function hitungUkuran(e: PointerEvent<HTMLDivElement>): Ukuran | null {
-    const m = mulaiUkur.current;
-    if (!m) return null;
     const maksL = Math.min(maksLebar, Math.max(minLebar, lw - posisi.x));
     const maksT = Math.min(maksTinggi, Math.max(minTinggi, lt - dok - posisi.y));
-    return {
-      lebar: batasi(m.lebar + e.clientX - m.px, minLebar, maksL),
-      tinggi: batasi(m.tinggi + e.clientY - m.py, minTinggi, maksT),
-    };
+    const hitung = (dx: number, dy: number): Ukuran => ({
+      lebar: batasi(lebar + dx, minLebar, maksL),
+      tinggi: batasi(tinggi + dy, minTinggi, maksT),
+    });
+    seret(e, {
+      gerak: (dx, dy) => setUkur(hitung(dx, dy)),
+      selesai: (dx, dy) => {
+        if (dx || dy) ubah(id, hitung(dx, dy));
+        setUkur(null);
+      },
+    });
   }
 
-  function seretUkuran(e: PointerEvent<HTMLDivElement>) {
-    const u = hitungUkuran(e);
-    if (u) setUkur(u);
-  }
-
-  function lepasUkuran(e: PointerEvent<HTMLDivElement>) {
-    const u = hitungUkuran(e);
-    mulaiUkur.current = null;
-    if (e.currentTarget.hasPointerCapture(e.pointerId))
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    if (u) ubah(id, { lebar: u.lebar, tinggi: u.tinggi });
-    setUkur(null);
-  }
-
-  const seret = {
-    onPointerDown: mulaiTarik,
-    onPointerMove: tarik,
-    onPointerUp: lepasTarik,
-    onPointerCancel: lepasTarik,
-  };
   const warnaKertas = { '--warna-kertas': warnaLatar } as CSSProperties;
   const gayaBingkai: CSSProperties = ringkas
     ? { height: diciutkan ? undefined : tinggi }
@@ -182,6 +153,7 @@ export default function BingkaiWidget({
 
   return (
     <section
+      ref={bingkai}
       className={[gaya.bingkai, ringkas && gaya.ringkas, polos ? gaya.polos : 'kertas']
         .filter(Boolean)
         .join(' ')}
@@ -196,7 +168,7 @@ export default function BingkaiWidget({
         role="toolbar"
         aria-label={`Bilah judul ${judul}`}
         tabIndex={0}
-        {...seret}
+        onPointerDown={mulaiTarik}
         onKeyDown={tombolPanah}
       >
         {!warnaLatar && (
@@ -230,19 +202,12 @@ export default function BingkaiWidget({
         </span>
       </div>
       {!diciutkan && (
-        <div className={gaya.isi} {...(polos ? seret : {})}>
+        <div className={gaya.isi} onPointerDown={polos ? mulaiTarik : undefined}>
           {children}
         </div>
       )}
       {!diciutkan && dapatDiubahUkuran && !ringkas && (
-        <div
-          className={gaya.pegangan}
-          aria-hidden="true"
-          onPointerDown={mulaiUbahUkuran}
-          onPointerMove={seretUkuran}
-          onPointerUp={lepasUkuran}
-          onPointerCancel={lepasUkuran}
-        />
+        <div className={gaya.pegangan} aria-hidden="true" onPointerDown={mulaiUbahUkuran} />
       )}
     </section>
   );
