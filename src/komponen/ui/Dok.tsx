@@ -5,6 +5,7 @@ import type { NamaIkon } from '@/adegan/sprite/ikon';
 import { useLagu } from '@/kait/useLagu';
 import { useViewport } from '@/kait/useViewport';
 import { useTimerFokus } from '@/kait/useTimerFokus';
+import { bukaGame } from '@/layanan/game';
 import { alihPutar, berikut } from '@/layanan/pemutarMusik';
 import { formatSisa } from '@/logika/pomodoro';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
@@ -204,6 +205,16 @@ export default function Dok({
           >
             <Ikon nama="suasana" skala={1.5} />
             <span>Suasana</span>
+          </button>
+          <button
+            type="button"
+            className={gaya.tombol}
+            aria-label="Buka game"
+            title="Buka game"
+            onClick={() => void bukaGame()}
+          >
+            <Ikon nama="game" skala={1.5} />
+            <span>Game</span>
           </button>
         </div>
         <div className={gaya.alat}>
