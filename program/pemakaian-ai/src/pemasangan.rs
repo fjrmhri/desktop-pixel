@@ -21,6 +21,7 @@ use winreg::RegKey;
 use winreg::enums::{HKEY_CURRENT_USER, KEY_SET_VALUE};
 
 use crate::PORT_BAWAAN;
+use crate::game::{BERKAS_GAME, Hasil, baca_tujuan};
 use crate::pembaca::Galat;
 use crate::server::PENANDA;
 
@@ -181,6 +182,27 @@ fn periksa() -> String {
     format!("{}\n{}", baris("claude", "Claude"), baris("antigravity", "Antigravity"))
 }
 
+/// `game.json` di samping berkas pemasang disalin; tanpa itu, pengaturan lama tetap dipakai.
+fn pasang_game(asal: &Path, tujuan: &Path) -> Result<String, Galat> {
+    let baru = asal.with_file_name(BERKAS_GAME);
+    let terpasang = tujuan.with_file_name(BERKAS_GAME);
+    if baru.is_file()
+        && fs::canonicalize(&baru)? != fs::canonicalize(&terpasang).unwrap_or_default()
+    {
+        fs::copy(&baru, &terpasang)?;
+    }
+    Ok(match baca_tujuan(&terpasang) {
+        Ok(t) => format!("Tombol Game membuka: {}", t.program.display()),
+        Err(Hasil::BelumDiatur) => {
+            "Tombol Game: belum diatur (game.json tidak ada di samping berkas pemasang)".into()
+        }
+        Err(Hasil::TidakDitemukan) => {
+            "Tombol Game: program atau folder di game.json tidak ditemukan".into()
+        }
+        Err(_) => "Tombol Game: isi game.json tidak sah".into(),
+    })
+}
+
 fn tampilkan(senyap: bool, isi: &str, galat: bool) {
     if senyap {
         let _ = writeln!(std::io::stdout(), "{isi}");
@@ -225,12 +247,13 @@ fn kerjakan_pasang() -> Result<String, Galat> {
         let isi = fs::read(&ini)?;
         ulangi(|| fs::write(&tujuan, &isi))?;
     }
+    let game = pasang_game(&ini, &tujuan)?;
     daftarkan(&tujuan)?;
     let pemulai_lama = hapus_pemulai_lama();
     jalankan(&tujuan, &["--layani"])?;
     let mut isi = format!(
-        "Terpasang dan sudah berjalan di latar. Program ikut menyala setiap kali Anda masuk ke Windows.\n\n{}\n\n\
-         Langkah terakhir: buka panel Token di wallpaper, lalu tekan Hubungkan.\n\n\
+        "Terpasang dan sudah berjalan di latar. Program ikut menyala setiap kali Anda masuk ke Windows.\n\n{}\n{game}\n\n\
+         Untuk angka token, buka panel Token di wallpaper lalu tekan Hubungkan.\n\n\
          Untuk mencopot: Settings > Apps > Installed apps > Pemakaian AI (Desktop Pixel).",
         periksa()
     );
@@ -272,8 +295,9 @@ fn kerjakan_copot() -> Result<String, Galat> {
     hentikan()?;
     let folder = folder_pasang()?;
     abaikan_tidak_ada(ulangi(|| fs::remove_file(folder.join(BERKAS))))?;
+    abaikan_tidak_ada(fs::remove_file(folder.join(BERKAS_GAME)))?;
     // Hanya folder kosong yang dihapus; berkas lain di dalamnya dibiarkan.
     let _ = fs::remove_dir(&folder);
     abaikan_tidak_ada(pengguna.delete_subkey(KUNCI_COPOT))?;
-    Ok("Pemakaian AI sudah dicopot. Catatan Claude dan Antigravity tidak diubah.".into())
+    Ok("Pemakaian AI sudah dicopot. Catatan Claude, Antigravity, dan game tidak diubah.".into())
 }

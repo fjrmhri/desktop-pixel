@@ -17,6 +17,7 @@ Wallpaper desktop pixel art interaktif. Karakter bekerja di depan laptop dengan 
 - **Tema panel** terang, gelap, atau otomatis (gelap saat malam dan saat sistem operasi memakai mode gelap), dipilih di Pengaturan → Tampilan. Pada tema gelap, latar pagi sampai sore ikut diredupkan dan lampu dinyalakan; bisa dimatikan di tempat yang sama.
 - **Pemutar musik** dengan tiga genre (Chill, Jazzy, Sleepy), putar/jeda, lagu sebelum/berikutnya, acak, volume, dan sampul pixel art yang digambar oleh kode. Radio di adegan mengeluarkan not musik saat lagu diputar.
 - **Panel Komputer**: pemakaian CPU, GPU, RAM, dan jaringan saat dijalankan lewat Lively Wallpaper ([cara memasang](#status-komputer-lewat-lively)). Di browser biasa panel menyatakan data belum tersedia.
+- **Tombol Game** di dok: membuka satu game di komputermu lewat program kecil Pemakaian AI ([cara mengatur](#tombol-game)).
 - **Suara suasana** (aktifkan di panel Suasana): desis dan rintik hujan yang mengikuti intensitas hujan, tetesan talang, guntur yang muncul setelah kilat di jendela, serta dengung lalu lintas dan mobil yang lewat (lebih basah saat hujan, lebih sepi saat malam). Semua suara dibangkitkan langsung oleh browser, tanpa berkas audio.
 - **Bunyi selesai sesi fokus** bisa dipilih di Pengaturan → Fokus (di sana juga ada mode uji 10 detik): berkas suara atau nada chiptune bawaan (otomatis dipakai bila berkas tidak ada).
 - **Kucing Oyen** berkeliaran bebas di lantai (tidak bersembunyi di balik dok), melompat naik-turun meja, tidur di kasurnya, dan bereaksi ("MIAW!") saat diklik. Klik buku jurnal di meja untuk membuka Jurnal.
@@ -98,13 +99,13 @@ Program berjalan tanpa jendela dan menyala setiap kali masuk ke Windows. Untuk m
 
 Berkasnya belum bertanda tangan digital, jadi Windows bisa menampilkan "Windows protected your PC". Cocokkan dulu SHA-256 berkas dengan yang tertulis di [halaman rilis](https://github.com/fjrmhri/desktop-pixel/releases/latest) lewat `Get-FileHash pemakaian-ai.exe` di PowerShell. Bila sama dan kamu ingin melanjutkan, pilih **More info** → **Run anyway**. Bila Smart App Control memblokirnya, jangan matikan perlindungan itu; pakai versi Node.js di bawah.
 
-Yang diubah di komputer: berkas `%LOCALAPPDATA%\Programs\PemakaianAI\pemakaian-ai.exe`, nilai `PemakaianAI` di kunci registry `Run`, dan entri di daftar aplikasi, semuanya hanya untuk pengguna yang sedang masuk. Pemulai otomatis lama `pemakaian-ai.cmd` di folder Startup dihapus bila isinya menjalankan skrip Node.js. Pencopotan meninggalkan satu salinan program di folder `%TEMP%` (`pemakaian-ai-copot.exe`) yang boleh dihapus.
+Yang diubah di komputer: berkas `%LOCALAPPDATA%\Programs\PemakaianAI\pemakaian-ai.exe`, nilai `PemakaianAI` di kunci registry `Run`, dan entri di daftar aplikasi, ditambah `game.json` di folder yang sama bila memakai tombol Game, semuanya hanya untuk pengguna yang sedang masuk. Pemulai otomatis lama `pemakaian-ai.cmd` di folder Startup dihapus bila isinya menjalankan skrip Node.js. Pencopotan meninggalkan satu salinan program di folder `%TEMP%` (`pemakaian-ai-copot.exe`) yang boleh dihapus.
 
 Untuk memeriksa hasil bacaan tanpa panel, buka `http://127.0.0.1:43117/pemakaian` di browser.
 
 ### Versi Node.js
 
-`node skrip/pemakaian-ai.mjs` memberi data yang sama dan butuh Node.js 22.13 atau lebih baru. Biarkan jendelanya terbuka. Tambahkan `--sekali` untuk mencetak hasilnya sekali saja.
+`node skrip/pemakaian-ai.mjs` memberi data token yang sama (tanpa tombol Game) dan butuh Node.js 22.13 atau lebih baru. Biarkan jendelanya terbuka. Tambahkan `--sekali` untuk mencetak hasilnya sekali saja.
 
 ### Yang dihitung
 
@@ -131,6 +132,27 @@ Kode Rust ada di `program/pemakaian-ai/` dan harus memberi hasil yang sama denga
 - Bunyi selesai Pomodoro dibaca dari `public/suara/selesai.mp3`. Bila berkas tidak ada, aplikasi memakai nada chiptune bawaan.
 - Tanpa berkas musik, widget Musik menampilkan "Musik belum tersedia" dan aplikasi tetap berjalan normal.
 - Pastikan lisensi setiap lagu dan bunyi mengizinkan distribusi ulang sebelum mengunggahnya ke repo publik.
+
+## Tombol Game
+
+Halaman web tidak bisa menjalankan program, jadi tombol **Game** di dok meminta program [Pemakaian AI](#memasang-di-windows) versi 1.1 atau lebih baru untuk melakukannya.
+
+1. Buat berkas `game.json` di folder yang sama dengan `pemakaian-ai.exe` hasil unduhan:
+
+   ```json
+   {
+     "program": "D:\\Game\\arcade.exe",
+     "folder": "D:\\Game"
+   }
+   ```
+
+   `program` harus berupa jalur lengkap ke berkas `.exe`. `folder` adalah folder kerjanya dan boleh dihapus bila sama dengan letak program.
+
+2. Buka `pemakaian-ai.exe`. Jendela hasil pemasangan menampilkan game yang akan dibuka. Untuk mengganti game, ubah `game.json` lalu ulangi langkah ini.
+
+Game terminal dibuka di jendela terminal baru. Selama game masih terbuka, tombolnya tidak membuka jendela kedua.
+
+Halaman hanya bisa meminta "buka game"; jalur program selalu diambil dari `game.json` di komputermu. Permintaan dari situs lain ditolak berdasarkan header `Origin` dan `Host`.
 
 ## Status komputer lewat Lively
 

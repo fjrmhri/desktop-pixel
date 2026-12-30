@@ -1,4 +1,4 @@
-//! Server HTTP kecil yang hanya menjawab `GET /pemakaian` dari halaman yang diizinkan.
+//! Server HTTP kecil yang hanya menjawab `GET /pemakaian` dan `POST /game` dari halaman yang diizinkan.
 
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -8,6 +8,8 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use crate::game::Hasil;
+
 pub const PENANDA: &str = concat!("PemakaianAI/", env!("CARGO_PKG_VERSION"));
 const UMUR_HASIL: Duration = Duration::from_secs(30);
 const BATAS_TUNGGU: Duration = Duration::from_secs(5);
@@ -15,6 +17,7 @@ const BATAS_KEPALA: usize = 16 * 1024;
 const BATAS_SAMBUNGAN: usize = 32;
 
 type Baca = Box<dyn FnMut() -> String + Send>;
+type Buka = Box<dyn Fn() -> Hasil + Send + Sync>;
 
 struct Sumber {
     baca: Baca,
@@ -24,6 +27,7 @@ struct Sumber {
 pub struct Server {
     asal: Vec<String>,
     sumber: Mutex<Sumber>,
+    buka: Buka,
     sambungan: AtomicUsize,
 }
 
@@ -92,10 +96,11 @@ fn kirim(s: &mut TcpStream, status: &str, tambahan: &str, isi: &str) -> io::Resu
 }
 
 impl Server {
-    pub fn baru(asal: Vec<String>, baca: Baca) -> Arc<Self> {
+    pub fn baru(asal: Vec<String>, baca: Baca, buka: Buka) -> Arc<Self> {
         Arc::new(Self {
             asal,
             sumber: Mutex::new(Sumber { baca, simpanan: None }),
+            buka,
             sambungan: AtomicUsize::new(0),
         })
     }
@@ -126,11 +131,35 @@ impl Server {
             return kirim(&mut s, "403 Forbidden", "", r#"{"galat":"host ditolak"}"#);
         }
         let mut tambahan = String::from("Vary: Origin\r\n");
-        if let Some(a) = p.asal.filter(|a| !a.is_empty()) {
+        let asal = p.asal.filter(|a| !a.is_empty());
+        let dari_halaman = asal.is_some();
+        if let Some(a) = asal {
             if !self.asal.contains(&a) {
                 return kirim(&mut s, "403 Forbidden", &tambahan, r#"{"galat":"asal ditolak"}"#);
             }
             tambahan += &format!("Access-Control-Allow-Origin: {a}\r\n");
+        }
+        if p.jalur == "/game" {
+            // Browser selalu menyertakan Origin pada POST, jadi permintaan tanpa Origin ditolak.
+            if !dari_halaman {
+                return kirim(&mut s, "403 Forbidden", &tambahan, r#"{"galat":"asal ditolak"}"#);
+            }
+            if p.metode != "POST" {
+                return kirim(
+                    &mut s,
+                    "405 Method Not Allowed",
+                    &tambahan,
+                    r#"{"galat":"hanya POST"}"#,
+                );
+            }
+            let (status, isi) = match (self.buka)() {
+                Hasil::Dibuka => ("200 OK", r#"{"game":"dibuka"}"#),
+                Hasil::SudahTerbuka => ("200 OK", r#"{"game":"sudah-terbuka"}"#),
+                Hasil::BelumDiatur => ("409 Conflict", r#"{"game":"belum-diatur"}"#),
+                Hasil::TidakDitemukan => ("409 Conflict", r#"{"game":"tidak-ditemukan"}"#),
+                Hasil::Gagal => ("500 Internal Server Error", r#"{"game":"gagal"}"#),
+            };
+            return kirim(&mut s, status, &tambahan, isi);
         }
         if p.metode != "GET" {
             return kirim(&mut s, "405 Method Not Allowed", &tambahan, r#"{"galat":"hanya GET"}"#);
