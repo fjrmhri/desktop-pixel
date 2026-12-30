@@ -132,6 +132,7 @@ Kode Rust ada di `program/pemakaian-ai/` dan harus memberi hasil yang sama denga
 - Bunyi selesai Pomodoro dibaca dari `public/suara/selesai.mp3`. Bila berkas tidak ada, aplikasi memakai nada chiptune bawaan.
 - Tanpa berkas musik, widget Musik menampilkan "Musik belum tersedia" dan aplikasi tetap berjalan normal.
 - Pastikan lisensi setiap lagu dan bunyi mengizinkan distribusi ulang sebelum mengunggahnya ke repo publik.
+- Untuk setiap lagu baru, tambahkan baris di [Kredit musik](#kredit-musik): berkas, judul, pencipta, tautan sumber, dan lisensi.
 
 ## Tombol Game
 
@@ -204,6 +205,43 @@ Footer kalender otomatis menampilkan "Data libur {tahun} belum tersedia" bila ta
 - Gaya visual terinspirasi karya pixel art Kirokaze.
 - Font: Jersey 15 (OFL-1.1) melalui paket `@fontsource`.
 
+### Kredit musik
+
+Semua lagu bawaan berlisensi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), diperiksa di halaman tiap lagu pada 2026-12-29. Berkas dikodekan ulang ke MP3 128 kbps dan volumenya diselaraskan (sekitar -16 LUFS; beberapa lagu bernada lembut lebih pelan). Sebagian judul dirapikan dari judul asli di sumbernya.
+
+| Berkas                 | Judul                                 | Pencipta            | Sumber                                                                                                                                       | Lisensi |
+| ---------------------- | ------------------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `chill/chill_1.mp3`    | Tranquil Mindscape                    | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/tranquil-mindscape-lofi-happy-reflection/)             | CC0 1.0 |
+| `chill/chill_2.mp3`    | Bubbles                               | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/bubbles-lofi-bright-relaxed/)                          | CC0 1.0 |
+| `chill/chill_3.mp3`    | Tokyo Sunset                          | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/tokyo-sunset-lofi-peaceful-soft/)                      | CC0 1.0 |
+| `chill/chill_4.mp3`    | One Good Day                          | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/one-good-day-1/)                                       | CC0 1.0 |
+| `chill/chill_5.mp3`    | Morning Coffee                        | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/morning-coffee/)                                          | CC0 1.0 |
+| `chill/chill_6.mp3`    | Blue Skies                            | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/lazy-summer-lofi-1/blue-skiesmp3/)                                        | CC0 1.0 |
+| `chill/chill_7.mp3`    | Laundry On The Wire                   | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/lazy-summer-lofi-1/laundry-on-the-wiremp3/)                               | CC0 1.0 |
+| `chill/chill_8.mp3`    | Relax A While                         | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/be-happy-with-who-you-are/relax-a-while/)                                 | CC0 1.0 |
+| `chill/chill_9.mp3`    | Spring At Last                        | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/spring-at-last-lofi-tape/spring-at-last/)                                 | CC0 1.0 |
+| `chill/chill_10.mp3`   | Ocean Memory                          | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/ocean-memory-lo-fi-chill/ocean-memory/)                                   | CC0 1.0 |
+| `jazzy/jazzy_1.mp3`    | Busted Guitar 1 (Jazz)                | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/busted-guitar-jazz/1-jazz/)                                               | CC0 1.0 |
+| `jazzy/jazzy_2.mp3`    | Busted Guitar 2 (Jazz)                | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/busted-guitar-jazz/2-jazz/)                                               | CC0 1.0 |
+| `jazzy/jazzy_3.mp3`    | Busted Guitar 3 (Jazz)                | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/busted-guitar-jazz/3-jazz/)                                               | CC0 1.0 |
+| `jazzy/jazzy_4.mp3`    | Busted Guitar 4 (Jazz)                | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/busted-guitar-jazz/4-jazz/)                                               | CC0 1.0 |
+| `jazzy/jazzy_5.mp3`    | Sax and Piano                         | Maarten Schellekens | [Free Music Archive](https://freemusicarchive.org/music/maarten-schellekens/public-domain-1/sax-and-piano-free-track/)                       | CC0 1.0 |
+| `jazzy/jazzy_6.mp3`    | Busted Jazz                           | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/busted-jazz/)                                             | CC0 1.0 |
+| `jazzy/jazzy_7.mp3`    | Panama Lounge                         | John Bartmann       | [Free Music Archive](https://freemusicarchive.org/music/John_Bartmann/hot-equatorial-night/panama-lounge/)                                   | CC0 1.0 |
+| `jazzy/jazzy_8.mp3`    | Oriental Bossa                        | John Bartmann       | [Free Music Archive](https://freemusicarchive.org/music/John_Bartmann/chinese-valentine/oriental-bossa/)                                     | CC0 1.0 |
+| `jazzy/jazzy_9.mp3`    | Busking In the SunLight               | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/city-slacker/busking-in-the-sunlight/)                                    | CC0 1.0 |
+| `jazzy/jazzy_10.mp3`   | Nowhere To Be, Nothing To Do          | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/city-slacker/nowhere-to-be-nothing-to-do/)                                | CC0 1.0 |
+| `sleepy/sleepy_1.mp3`  | Drifting Piano                        | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/background-music/drifting-piano/)                                         | CC0 1.0 |
+| `sleepy/sleepy_2.mp3`  | Autumn Wind                           | John Bartmann       | [Free Music Archive](https://freemusicarchive.org/music/John_Bartmann/softly-boldly-with-a-piano/autumn-wind/)                               | CC0 1.0 |
+| `sleepy/sleepy_3.mp3`  | On A Breeze                           | John Bartmann       | [Free Music Archive](https://freemusicarchive.org/music/John_Bartmann/softly-boldly-with-a-piano/on-a-breeze/)                               | CC0 1.0 |
+| `sleepy/sleepy_4.mp3`  | Poetic Love Letter                    | John Bartmann       | [Free Music Archive](https://freemusicarchive.org/music/John_Bartmann/softly-boldly-with-a-piano/poetic-love-letter/)                        | CC0 1.0 |
+| `sleepy/sleepy_5.mp3`  | Peaceful Drift                        | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/peaceful-drift-lofi-nostalgic-calm/)                   | CC0 1.0 |
+| `sleepy/sleepy_6.mp3`  | Ease into Night                       | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/ease-into-night-lofi-relax-chill/)                     | CC0 1.0 |
+| `sleepy/sleepy_7.mp3`  | Whispered                             | Ondrosik            | [Free Music Archive](https://freemusicarchive.org/music/Ondrosik/whispered/whispered/)                                                       | CC0 1.0 |
+| `sleepy/sleepy_8.mp3`  | soirée.                               | oji                 | [Free Music Archive](https://freemusicarchive.org/music/oji/quiet-music/soiree/)                                                             | CC0 1.0 |
+| `sleepy/sleepy_9.mp3`  | Lullabies For The End Of The World #1 | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/lullabies-for-the-end-of-the-world/lullabies-for-the-end-of-the-world-1/) | CC0 1.0 |
+| `sleepy/sleepy_10.mp3` | OST Music Box 7                       | HoliznaCC0          | [Free Music Archive](https://freemusicarchive.org/music/holiznacc0/background-music/ost-music-box-7/)                                        | CC0 1.0 |
+
 ## Lisensi
 
-MIT. Lihat berkas [LICENSE](LICENSE).
+MIT. Lihat berkas [LICENSE](LICENSE). Lisensi MIT hanya mencakup kode; musik, bunyi, dan font mengikuti lisensi masing-masing.
