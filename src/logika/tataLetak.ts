@@ -196,20 +196,6 @@ export const URUTAN_KOLOM_KIRI: IdWidget[] = [
   'statistik',
 ];
 export const URUTAN_KOLOM_KANAN: IdWidget[] = ['pomodoro', 'jurnal', 'musik', 'komputer'];
-export const URUTAN_RINGKAS: (IdWidget | 'catatan')[] = [
-  'jam',
-  'pomodoro',
-  'musik',
-  'tugas',
-  'kalender',
-  'jurnal',
-  'github',
-  'token',
-  'statistik',
-  'komputer',
-  'catatan',
-];
-
 export function keRelatif(x: number, y: number, lw: number, lt: number) {
   return { xRel: x / lw, yRel: y / lt };
 }
