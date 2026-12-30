@@ -4,6 +4,8 @@ export const MARGIN = 32;
 export const JARAK = 12;
 export const TINGGI_DOK = 100;
 export const LEBAR_DOK = 104;
+/** Jarak panel dan dok samping dari taskbar atau tepi bawah layar. */
+export const JARAK_BAWAH = 24;
 export const TINGGI_CIUT = 56;
 export const Z_AWAL = 10;
 export const Z_MAKS = 900;
@@ -17,7 +19,7 @@ export interface AreaPanel {
   atas: number;
   /** Lebar area tanpa dok samping. */
   lebar: number;
-  /** Tinggi area tanpa bagian yang tertutup taskbar, tetapi termasuk dok atas atau bawah. */
+  /** Tinggi area tanpa taskbar dan jarak bawah, tetapi termasuk dok atas atau bawah. */
   tinggi: number;
   /** Bagian dari `tinggi` yang dipakai dok. */
   dok: number;
@@ -44,7 +46,8 @@ export function hitungArea(
   return {
     atas: posisiDok === 'atas' ? TINGGI_DOK : 0,
     lebar: jendela.lebar - (samping ? LEBAR_DOK : 0),
-    tinggi: jendela.tinggi - taskbar,
+    // Dok bawah sudah memberi jarak sendiri lewat TINGGI_DOK.
+    tinggi: jendela.tinggi - taskbar - (posisiDok === 'bawah' ? 0 : JARAK_BAWAH),
     dok: samping ? 0 : TINGGI_DOK,
     posisiDok,
     taskbar,

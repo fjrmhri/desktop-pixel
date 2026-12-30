@@ -236,7 +236,7 @@
 
 /** Dok tegak di sisi kanan: jauh dari ikon desktop dan tidak menutupi tengah pemandangan. */
 .dok[data-posisi='kanan'] {
-  top: calc((100vh - var(--taskbar)) / 2);
+  top: calc((100vh + 8px - var(--jarak-bawah) - var(--taskbar)) / 2);
   right: 14px;
   bottom: auto;
   left: auto;
@@ -250,7 +250,7 @@
 .dok[data-posisi='kanan'] .papan {
   width: 86px;
   height: auto;
-  max-height: calc(100vh - 16px - var(--taskbar));
+  max-height: calc(100vh - 8px - var(--jarak-bawah) - var(--taskbar));
   flex-direction: column;
   gap: 10px;
   padding: 12px 0;

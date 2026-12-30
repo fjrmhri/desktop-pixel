@@ -125,3 +125,63 @@ test('dok bisa dipindah ke atas dan tersimpan', async ({ page }) => {
   expect(papan.y).toBeLessThan(40);
   expect(jam.y).toBeGreaterThanOrEqual(papan.y + papan.height);
 });
+
+test('panel mengikuti geseran cepat walau tanda tombol tetikus hilang', async ({ page }) => {
+  await page.goto('/');
+  await bukaPanel(page, 'Tugas');
+  const tugas = page.locator('[data-widget="tugas"]');
+  const awal = (await tugas.boundingBox())!;
+  const x = awal.x + 100;
+  const y = awal.y + 20;
+  // Aplikasi wallpaper dapat meneruskan gerak tetikus tanpa buttons, tidak seperti page.mouse.
+  const cdp = await page.context().newCDPSession(page);
+  const kirim = (type: 'mouseMoved' | 'mousePressed' | 'mouseReleased', dx: number, dy: number) =>
+    cdp.send('Input.dispatchMouseEvent', {
+      type,
+      x: x + dx,
+      y: y + dy,
+      button: type === 'mouseMoved' ? 'none' : 'left',
+      buttons: type === 'mousePressed' ? 1 : 0,
+      clickCount: type === 'mouseMoved' ? 0 : 1,
+    });
+  const geseran = async () => {
+    const b = (await tugas.boundingBox())!;
+    return [Math.round(b.x - awal.x), Math.round(b.y - awal.y)];
+  };
+  await kirim('mouseMoved', 0, 0);
+  await kirim('mousePressed', 0, 0);
+  await kirim('mouseMoved', 150, 120);
+  await kirim('mouseMoved', 300, 240);
+  await expect.poll(geseran).toEqual([300, 240]);
+  await kirim('mouseReleased', 300, 240);
+  await kirim('mouseMoved', 200, 200);
+  await page.waitForTimeout(100);
+  expect(await geseran()).toEqual([300, 240]);
+});
+
+for (const [lebar, tinggi] of [
+  [1920, 1080],
+  [1366, 768],
+]) {
+  test(`panel dan dok punya jarak dari taskbar di ${lebar}x${tinggi}`, async ({ page }) => {
+    await page.setViewportSize({ width: lebar, height: tinggi });
+    await page.addInitScript(() => {
+      Object.defineProperty(screen, 'height', { get: () => innerHeight });
+      Object.defineProperty(screen, 'availHeight', { get: () => innerHeight - 48 });
+    });
+    await page.goto('/');
+    await bukaPanel(page, 'Tugas');
+    const tugas = page.locator('[data-widget="tugas"]');
+    const awal = (await tugas.boundingBox())!;
+    await page.mouse.move(awal.x + 100, awal.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(awal.x + 100, tinggi - 5, { steps: 3 });
+    await page.mouse.up();
+    const batas = tinggi - 48 - 24;
+    const panel = (await tugas.boundingBox())!;
+    expect(Math.round(panel.y + panel.height)).toBe(batas);
+    const papan = (await page.getByRole('navigation', { name: 'Dok' }).boundingBox())!;
+    expect(papan.y).toBeGreaterThanOrEqual(0);
+    expect(papan.y + papan.height).toBeLessThanOrEqual(batas + 1);
+  });
+}
