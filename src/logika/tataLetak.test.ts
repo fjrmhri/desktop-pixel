@@ -47,9 +47,8 @@ describe('tata letak default', () => {
     expect(p('jam')).toEqual({ x: 32, y: 32 });
     expect(p('kalender')).toEqual({ x: 32, y: 254 });
     expect(p('tugas')).toEqual(p('kalender'));
-    expect(p('latar')).toEqual(p('musik'));
-    expect(p('pomodoro')).toEqual({ x: 1920 - 32 - 340, y: 32 });
-    expect(p('musik').x).toBe(1920 - 32 - 340);
+    expect(p('pomodoro')).toEqual({ x: 1920 - 32 - 300, y: 32 });
+    expect(p('musik').x).toBe(1920 - 32 - 300);
   });
 
   it.each([

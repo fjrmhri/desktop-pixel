@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type CSSProperties } from 'react';
 import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
-import Ikon from '@/komponen/ui/Ikon';
+import Ikon, { type NamaIkon } from '@/komponen/ui/Ikon';
 import Tab from '@/komponen/ui/Tab';
 import Tombol from '@/komponen/ui/Tombol';
 import { useJam } from '@/kait/useJam';
@@ -118,6 +118,16 @@ function Grafik({ hari }: { hari: RingkasanPemakaian['hari'] }) {
   );
 }
 
+function Arus({ ikon, nama, jumlah }: { ikon: NamaIkon; nama: string; jumlah: number }) {
+  return (
+    <span title={nama}>
+      <Ikon nama={ikon} ukuran={13} />
+      <span className="tersembunyi">{nama}</span>
+      {formatToken(jumlah)}
+    </span>
+  );
+}
+
 function Rincian({ data, galat }: { data: Pemakaian; galat: boolean }) {
   const rentang = usePemakaianAi((s) => s.rentang);
   const hariIni = tanggalLokal(new Date(useJam(JEDA_HARI_MS)));
@@ -143,12 +153,17 @@ function Rincian({ data, galat }: { data: Pemakaian; galat: boolean }) {
             <span className={gaya.tanda} data-sumber={s.id} />
             <span className={gaya.nama}>{s.nama}</span>
             <strong>{status?.ditemukan ? formatToken(t.baru) : '-'}</strong>
-            <small>
-              {status?.ditemukan
-                ? `Hari ini ${formatToken(t.hariIni)} · masuk ${formatToken(t.masuk)} · keluar ${formatToken(t.keluar)}`
-                : 'Catatan pemakaian tidak ditemukan'}
-            </small>
-            {t.cacheBaca > 0 && <small>Cache dibaca ulang {formatToken(t.cacheBaca)}</small>}
+            {status?.ditemukan ? (
+              <div className={gaya.arus}>
+                <Arus ikon="atas" nama="Token masuk" jumlah={t.masuk} />
+                <Arus ikon="bawah" nama="Token keluar" jumlah={t.keluar} />
+                {t.cacheBaca > 0 && (
+                  <Arus ikon="cache" nama="Cache dibaca ulang" jumlah={t.cacheBaca} />
+                )}
+              </div>
+            ) : (
+              <small>Catatan pemakaian tidak ditemukan</small>
+            )}
             {!!status?.takTerbaca && <small>{status.takTerbaca} berkas tidak terbaca</small>}
           </section>
         );

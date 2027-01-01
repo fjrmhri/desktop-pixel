@@ -114,6 +114,7 @@ export default function BingkaiWidget({
   const habisDigeser = useRef(false);
   const [tanpaAnimasi] = useState(() => useTataLetak.getState().diganti === id);
   const grup = grupDari(id);
+  const bertab = grup && grup.tab.length > 1;
 
   if (!tersimpan || !tersimpan.terlihat) return null;
   const status = ringkas ? tersimpan : statusTampil(tersimpan);
@@ -230,7 +231,7 @@ export default function BingkaiWidget({
         onMouseDown={mulaiTarik}
         onKeyDown={tombolPanah}
       >
-        {grup ? (
+        {bertab ? (
           <TabGrup
             grup={grup}
             aktif={id}
@@ -247,8 +248,8 @@ export default function BingkaiWidget({
         )}
         <span className={gaya.aksi}>
           {aksiTambahan}
-          {/* Panel bertab hanya ciut bila tombol Rapikan kehabisan ruang. */}
-          {!polos && (!grup || status.diciutkan) && (
+          {/* Selain catatan, panel hanya ciut bila tombol Rapikan kehabisan ruang. */}
+          {!polos && (id.startsWith('catatan:') || status.diciutkan) && (
             <button
               type="button"
               className={gaya.tombolBar}

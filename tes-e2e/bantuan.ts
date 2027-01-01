@@ -155,10 +155,12 @@ export function tombolDok(page: Page, nama: string) {
 
 /** Membuka grup dari dok bila belum tampil, lalu memilih tab panelnya. */
 export async function bukaPanel(page: Page, id: IdWidget) {
-  const grup = grupDari(id)!;
+  const grup = grupDari(id);
+  // Panel Latar tidak punya tombol sendiri di dok.
+  if (!grup) return pilihLainnya(page, 'Ganti latar');
   const tombol = tombolDok(page, grup.label);
   if ((await tombol.getAttribute('aria-pressed')) !== 'true') await tombol.click();
-  await page.locator(`[data-tab-grup="${id}"]`).click();
+  if (grup.tab.length > 1) await page.locator(`[data-tab-grup="${id}"]`).click();
 }
 
 /** Memilih satu butir dari daftar pilihan dengan klik biasa. */

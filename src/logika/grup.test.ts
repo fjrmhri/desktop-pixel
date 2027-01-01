@@ -1,13 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { DAFTAR_GRUP, grupDari, ikutiTempat, samakanUkuran, satukanGrup, tabTampil } from './grup';
+import {
+  DAFTAR_GRUP,
+  grupDari,
+  ikutiTempat,
+  pakaiUkuranBawaan,
+  satukanGrup,
+  tabTampil,
+} from './grup';
 import { hitungTataLetakDefault, UKURAN_WIDGET } from './tataLetak';
 
 const dasar = () => hitungTataLetakDefault(1816, 1008, [], 0).widget;
 
 describe('grup panel', () => {
-  it('setiap panel selain jam dan catatan ada di tepat satu grup', () => {
+  it('setiap panel selain jam, latar, dan catatan ada di tepat satu grup', () => {
     const tab = DAFTAR_GRUP.flatMap((g) => g.tab.map((t) => t.id));
-    const panel = Object.keys(UKURAN_WIDGET).filter((id) => id !== 'jam' && id !== 'catatan');
+    const panel = Object.keys(UKURAN_WIDGET).filter(
+      (id) => !['jam', 'latar', 'catatan'].includes(id),
+    );
     expect([...tab].sort()).toEqual(panel.sort());
     expect(grupDari('token')?.id).toBe('pantau');
     expect(grupDari('jam')).toBeUndefined();
@@ -46,26 +55,18 @@ describe('satukanGrup', () => {
     expect(hasil.widget.kalender).toEqual({ ...widget.kalender, terlihat: false });
     expect(hasil.widget.tugas).toEqual(widget.tugas);
     expect(hasil.widget.jam.terlihat).toBe(true);
-    expect(hasil.tab).toEqual({ harian: 'tugas', suasana: 'musik' });
+    expect(hasil.tab).toEqual({ harian: 'tugas', musik: 'musik' });
   });
 });
 
-describe('samakanUkuran', () => {
-  it('menyamakan tinggi dan menutup panel, kecuali grup yang sudah disamakan', () => {
+describe('pakaiUkuranBawaan', () => {
+  it('mengembalikan ukuran dan menutup hanya panel yang disebut', () => {
     const widget = dasar();
-    widget.tugas = {
-      ...widget.tugas,
-      lebar: 260,
-      tinggi: 250,
-      terlihat: true,
-      sementara: { xRel: 0.5 },
-    };
-    widget.komputer = { ...widget.komputer, tinggi: 600, terlihat: true };
-    const hasil = samakanUkuran(widget, 'pantau');
-    expect(hasil.tugas).toEqual({ ...dasar().tugas, lebar: 300, terlihat: false });
-    expect(hasil.tugas.tinggi).toBe(hasil.kalender.tinggi);
+    const diubah = { lebar: 500, tinggi: 600, terlihat: true, sementara: { xRel: 0.5 } };
+    widget.musik = { ...widget.musik, ...diubah };
+    widget.komputer = { ...widget.komputer, ...diubah };
+    const hasil = pakaiUkuranBawaan(widget, ['musik']);
+    expect(hasil.musik).toEqual({ ...dasar().musik, terlihat: false });
     expect(hasil.komputer).toEqual(widget.komputer);
-    expect(hasil.jam).toEqual(widget.jam);
-    expect(samakanUkuran(widget).komputer).toEqual({ ...dasar().komputer, terlihat: false });
   });
 });

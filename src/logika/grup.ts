@@ -2,7 +2,7 @@ import type { NamaIkon } from '@/komponen/ui/Ikon';
 import type { IdWidget } from '@/tipe';
 import { UKURAN_WIDGET, type StatusWidget, type TataLetak } from './tataLetak';
 
-export type IdGrup = 'harian' | 'fokus' | 'suasana' | 'pantau';
+export type IdGrup = 'harian' | 'fokus' | 'musik' | 'pantau';
 
 export interface Grup {
   id: IdGrup;
@@ -33,13 +33,10 @@ export const DAFTAR_GRUP: Grup[] = [
     ],
   },
   {
-    id: 'suasana',
-    label: 'Suasana',
+    id: 'musik',
+    label: 'Musik',
     ikon: 'musik',
-    tab: [
-      { id: 'musik', label: 'Musik' },
-      { id: 'latar', label: 'Latar' },
-    ],
+    tab: [{ id: 'musik', label: 'Musik' }],
   },
   {
     id: 'pantau',
@@ -105,15 +102,14 @@ export function satukanGrup(lama: TataLetak): TataLetak & { tab: TabTerakhir } {
 }
 
 /**
- * Tata letak lama menyimpan ukuran berbeda untuk tiap tab. Panelnya ditutup sekali agar saat
- * dibuka lagi tempatnya dicari ulang dengan ukuran baru. `kecuali`: grup yang sudah disamakan.
+ * Panel yang ukuran bawaannya berubah kembali ke ukuran itu dan ditutup sekali, agar saat dibuka
+ * lagi tempatnya dicari ulang.
  */
-export function samakanUkuran(lama: DaftarStatus, kecuali?: IdGrup): DaftarStatus {
+export function pakaiUkuranBawaan(lama: DaftarStatus, daftar: IdWidget[]): DaftarStatus {
   const widget = { ...lama };
-  for (const { id } of DAFTAR_GRUP.filter((g) => g.id !== kecuali).flatMap((g) => g.tab)) {
+  for (const id of daftar) {
     if (!widget[id]) continue;
-    const { tinggi, minLebar, maksLebar } = UKURAN_WIDGET[id];
-    const lebar = Math.min(Math.max(widget[id].lebar, minLebar), maksLebar);
+    const { lebar, tinggi } = UKURAN_WIDGET[id];
     widget[id] = { ...widget[id], lebar, tinggi, terlihat: false };
     delete widget[id].sementara;
   }

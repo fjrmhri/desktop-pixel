@@ -49,6 +49,9 @@ export default function Pomodoro() {
             {berjalan ? 'Jeda' : 'Mulai'}
           </Tombol>
           <Tombol onClick={timer.ulangTimer}>Ulang</Tombol>
+          <span className={gaya.sesi}>
+            {sesi} sesi hari ini{timer.modeUji && ' · mode uji'}
+          </span>
         </div>
         <Pilihan
           label="Pilih tugas fokus"
@@ -59,9 +62,6 @@ export default function Pomodoro() {
           ]}
           onUbah={(id) => setTugasFokus(id || null)}
         />
-        <div className={gaya.kaki}>
-          {sesi} sesi hari ini{timer.modeUji && ' · mode uji'}
-        </div>
       </div>
     </BingkaiWidget>
   );

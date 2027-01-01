@@ -9,13 +9,13 @@
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .sampul {
   display: block;
   flex: none;
-  width: clamp(66px, 32cqh, 110px);
+  width: clamp(56px, 32cqh, 110px);
   aspect-ratio: 1;
   border-radius: var(--lengkung);
 }
@@ -30,7 +30,7 @@
 }
 
 .judul {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
   display: -webkit-box;
   overflow: hidden;
@@ -86,6 +86,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: 12px;
+  margin-left: 6px;
   color: var(--tinta-lembut);
 }

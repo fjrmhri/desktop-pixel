@@ -1,14 +1,18 @@
 import {
   Activity,
+  ArrowDown,
+  ArrowUp,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Calendar,
   Clock,
+  Database,
   Ellipsis,
   Eye,
   EyeOff,
+  Image as Gambar,
   LayoutGrid,
   ListTodo,
   Lock,
@@ -34,7 +38,10 @@ import {
 
 const IKON = {
   acak: Shuffle,
+  atas: ArrowUp,
+  bawah: ArrowDown,
   berikut: SkipForward,
+  cache: Database,
   catatan: StickyNote,
   centang: Check,
   ciutkan: ChevronDown,
@@ -48,6 +55,7 @@ const IKON = {
   komputer: Activity,
   kunci: Lock,
   kunciBuka: LockOpen,
+  latar: Gambar,
   layarPenuh: Maximize,
   mata: Eye,
   mataTutup: EyeOff,
@@ -74,6 +82,6 @@ interface Props {
 }
 
 export default function Ikon({ nama, ukuran = 16 }: Props) {
-  const Gambar = IKON[nama];
-  return <Gambar size={ukuran} strokeWidth={1.5} aria-hidden="true" style={{ flex: 'none' }} />;
+  const Bentuk = IKON[nama];
+  return <Bentuk size={ukuran} strokeWidth={1.5} aria-hidden="true" style={{ flex: 'none' }} />;
 }
