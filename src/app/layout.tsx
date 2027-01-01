@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/space-grotesk/wght.css';
 import '@/gaya/global.css';
 
 export const metadata: Metadata = {

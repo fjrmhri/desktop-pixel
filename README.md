@@ -290,7 +290,7 @@ Kode Rust ada di `program/pemakaian-ai/` dan harus memberi hasil yang sama denga
 
 - Data cuaca dan pencarian kota: [Open-Meteo.com](https://open-meteo.com/), lisensi CC BY 4.0.
 - Gaya visual terinspirasi karya pixel art Kirokaze.
-- Font: Geist (OFL-1.1) melalui paket `@fontsource-variable`.
+- Font: Space Grotesk (OFL-1.1) melalui paket `@fontsource-variable`.
 - Ikon: [Lucide](https://lucide.dev/) (ISC).
 
 ### Kredit musik
