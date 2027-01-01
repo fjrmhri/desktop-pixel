@@ -1,6 +1,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import AngkaTitik from '@/komponen/ui/AngkaTitik';
 import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
 import { useInfoSistem } from '@/layanan/infoSistem';
 import { formatGb, formatLaju } from '@/logika/infoSistem';
@@ -13,10 +14,9 @@ interface PropsBaris {
   label: string;
   nama: string | null;
   persen: number | null;
-  nilai?: string;
 }
 
-function Baris({ label, nama, persen, nilai }: PropsBaris) {
+function Baris({ label, nama, persen }: PropsBaris) {
   return (
     <div className={gaya.baris}>
       <span className={gaya.label}>{label}</span>
@@ -24,7 +24,13 @@ function Baris({ label, nama, persen, nilai }: PropsBaris) {
         {nama}
       </span>
       <span className={gaya.nilai}>
-        {persen === null ? 'Tidak terbaca' : (nilai ?? `${persen}%`)}
+        {persen === null ? (
+          'Tidak terbaca'
+        ) : (
+          <>
+            <AngkaTitik className={gaya.angka} teks={String(persen)} />%
+          </>
+        )}
       </span>
       <div
         className={gaya.meter}

@@ -1,8 +1,7 @@
 .isi {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 14px;
   min-height: 100%;
 }
 
@@ -30,40 +29,62 @@
   color: var(--tinta-lembut);
 }
 
+.baris {
+  flex: 1;
+  grid-template: auto auto minmax(8px, 1fr) / 1fr auto;
+  gap: 2px 10px;
+}
+
+.baris .nama {
+  grid-column: 1;
+}
+
+.baris .nilai {
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  line-height: 1;
+}
+
+.angka {
+  width: auto;
+  height: 28px;
+}
+
 .nilai {
   grid-column: 3;
   font-size: 14px;
   font-weight: 500;
 }
 
-/** Deret titik; yang menyala mengikuti persentase. */
+/** Petak titik setinggi ruang yang tersisa; yang menyala mengikuti persentase. */
 .meter {
   position: relative;
   grid-column: 1 / -1;
-  height: 8px;
-  margin: 3px 0;
+  align-self: stretch;
+  margin-top: 6px;
 }
 
 .meter::before,
 .meter::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: round(down, 100%, 8px);
   background: var(--titik-redup);
   mask: var(--titik-halus) left / 8px 8px;
 }
 
 .meter::after {
-  width: round(up, calc(var(--isi) * 100%), 8px);
+  width: min(100%, round(up, calc(var(--isi) * 100%), 8px));
   background: var(--tinta);
   mask-image: var(--titik);
 }
 
 .meter[data-tinggi='true']::after {
-  height: 12px;
-  top: -2px;
-  mask-size: 8px 12px;
-  mask-image: linear-gradient(90deg, transparent 1px, #000 1px 7px, transparent 7px);
+  mask-image: conic-gradient(from 90deg at 2px 2px, #000 90deg, transparent 0);
 }
 
 .jaringan {
