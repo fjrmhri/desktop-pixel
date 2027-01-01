@@ -1,4 +1,4 @@
-/** Angka 5x7 titik; titik dua cukup satu kolom. */
+/** Angka 5x7 titik; titik dua dan koma cukup satu kolom. */
 const ANGKA: Record<string, string[]> = {
   '0': ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
   '1': ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
@@ -11,6 +11,7 @@ const ANGKA: Record<string, string[]> = {
   '8': ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
   '9': ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
   ':': ['.', '.', '#', '.', '#', '.', '.'],
+  ',': ['.', '.', '.', '.', '.', '#', '#'],
 };
 
 export const TINGGI_TITIK = 7;
@@ -21,7 +22,7 @@ export interface SusunanTitik {
   padam: [number, number][];
 }
 
-/** Letak titik untuk teks berisi angka dan titik dua; karakter lain dilewati. */
+/** Letak titik untuk teks berisi angka, titik dua, dan koma; karakter lain dilewati. */
 export function susunTitik(teks: string): SusunanTitik {
   const hasil: SusunanTitik = { lebar: 0, nyala: [], padam: [] };
   for (const huruf of teks) {

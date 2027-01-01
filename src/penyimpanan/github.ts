@@ -1,11 +1,12 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { DataRepo, RepoGithub } from '@/logika/github';
+import { AKUN_KONTRIBUSI } from '@/logika/kontribusi';
 import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
 
 /** Bawaan diisi agar panel langsung berguna di wallpaper yang keyboard-nya mati. */
-export const AKUN_AWAL = 'fjrmhri';
+export const AKUN_AWAL = AKUN_KONTRIBUSI;
 export const REPO_AWAL = 'desktop-pixel';
 
 interface PilihanGithub {

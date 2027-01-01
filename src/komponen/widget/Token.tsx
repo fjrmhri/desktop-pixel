@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
 import Ikon from '@/komponen/ui/Ikon';
 import Tab from '@/komponen/ui/Tab';
@@ -16,7 +16,6 @@ import {
 } from '@/logika/pemakaianAi';
 import { dua, formatTanggalSingkat, tanggalLokal } from '@/logika/tanggal';
 import { usePemakaianAi, type RentangPemakaian } from '@/penyimpanan/pemakaianAi';
-import { useTataLetak } from '@/penyimpanan/tataLetak';
 import { ukuranProps } from './ukuran';
 import gaya from './Token.module.css';
 
@@ -24,7 +23,7 @@ const RENTANG: { id: RentangPemakaian; label: string }[] = [
   { id: '7', label: '7 hari' },
   { id: '30', label: '30 hari' },
 ];
-const JEDA_MUAT_MS = 60_000;
+const JEDA_HARI_MS = 60_000;
 const MAKS_MODEL = 3;
 const PANDUAN = 'https://github.com/fjrmhri/desktop-pixel#panel-token-ai';
 
@@ -121,7 +120,7 @@ function Grafik({ hari }: { hari: RingkasanPemakaian['hari'] }) {
 
 function Rincian({ data, galat }: { data: Pemakaian; galat: boolean }) {
   const rentang = usePemakaianAi((s) => s.rentang);
-  const hariIni = tanggalLokal(new Date(useJam(JEDA_MUAT_MS)));
+  const hariIni = tanggalLokal(new Date(useJam(JEDA_HARI_MS)));
   const r = useMemo(
     () => ringkasPemakaian(data.sumber, hariIni, Number(rentang)),
     [data, hariIni, rentang],
@@ -181,14 +180,6 @@ export default function Token() {
   const data = usePemakaianAi((s) => s.data);
   const galat = usePemakaianAi((s) => s.galat);
   const memuat = usePemakaianAi((s) => s.memuat);
-  const tampil = useTataLetak((s) => s.widget.token?.terlihat ?? false);
-
-  useEffect(() => {
-    if (!terhubung || !tampil) return;
-    void muatPemakaianAi();
-    const id = setInterval(() => void muatPemakaianAi(), JEDA_MUAT_MS);
-    return () => clearInterval(id);
-  }, [terhubung, tampil]);
 
   return (
     <BingkaiWidget
