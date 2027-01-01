@@ -2,7 +2,7 @@ import { bukaPanel, expect, test } from './bantuan';
 
 test('panel GitHub menampilkan CI, commit, PR, dan issue', async ({ page }) => {
   await page.goto('/');
-  await bukaPanel(page, 'GitHub');
+  await bukaPanel(page, 'github');
   const panel = page.locator('[data-widget="github"]');
   await expect(panel).toContainText('CI lulus (2 pemeriksaan)');
   await expect(panel.getByRole('listitem')).toHaveCount(3);
@@ -26,7 +26,7 @@ test('pilihan repo tersimpan dan data segar tidak diminta ulang setelah reload',
   await page.goto('/');
   await page.waitForTimeout(500);
   expect(permintaan).toEqual([]);
-  await bukaPanel(page, 'GitHub');
+  await bukaPanel(page, 'github');
   const panel = page.locator('[data-widget="github"]');
   await expect(panel).toContainText('rombak UI/UX');
   await panel.getByLabel('Repo GitHub').selectOption('repo-lain');
@@ -40,7 +40,7 @@ test('pilihan repo tersimpan dan data segar tidak diminta ulang setelah reload',
 
 test('ganti akun memilih repo yang terakhir diperbarui', async ({ page }) => {
   await page.goto('/');
-  await bukaPanel(page, 'GitHub');
+  await bukaPanel(page, 'github');
   const panel = page.locator('[data-widget="github"]');
   await expect(panel).toContainText('rombak UI/UX');
   await panel.getByRole('button', { name: /Ganti akun/ }).click();
@@ -67,7 +67,7 @@ test('batas permintaan ditampilkan dan tidak dicoba lagi sebelum waktunya', asyn
     });
   });
   await page.goto('/');
-  await bukaPanel(page, 'GitHub');
+  await bukaPanel(page, 'github');
   const panel = page.locator('[data-widget="github"]');
   await expect(panel).toContainText('Batas permintaan GitHub habis');
   await panel.getByRole('button', { name: 'Perbarui data GitHub' }).click();

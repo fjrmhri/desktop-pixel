@@ -14,7 +14,8 @@ export type IdWidget =
   | 'github'
   | 'token'
   | 'statistik'
-  | 'komputer';
+  | 'komputer'
+  | 'latar';
 export type WarnaCatatan = 'kuning' | 'pink' | 'hijau' | 'biru';
 export type WarnaAgenda = 'biru' | 'merah' | 'hijau' | 'kuning';
 export type Suasana = 'senang' | 'semangat' | 'biasa' | 'lelah' | 'sedih';

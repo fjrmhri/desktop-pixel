@@ -4,7 +4,7 @@ test('musik: memuat daftar, ganti genre, putar, dan lagu berikutnya', async ({ p
   const daftar = await (await request.get('/musik/daftar-musik.json')).json();
   await page.goto('/');
   await tungguSiap(page);
-  await bukaPanel(page, 'Musik');
+  await bukaPanel(page, 'musik');
   const musik = page.locator('[data-widget="musik"]');
   await expect(musik).toBeVisible();
   const judul = musik.locator('[data-judul-lagu]');

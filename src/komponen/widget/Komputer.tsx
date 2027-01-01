@@ -46,12 +46,7 @@ export default function Komputer() {
   const ram = info?.ram;
 
   return (
-    <BingkaiWidget
-      id="komputer"
-      judul="Komputer"
-      warnaJudul="var(--judul-komputer)"
-      {...ukuranProps('komputer')}
-    >
+    <BingkaiWidget id="komputer" judul="Komputer" {...ukuranProps('komputer')}>
       {info ? (
         <div className={gaya.isi}>
           <Baris label="CPU" nama={info.namaCpu} persen={info.cpu} />

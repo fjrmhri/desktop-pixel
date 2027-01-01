@@ -194,7 +194,6 @@ export default function Token() {
     <BingkaiWidget
       id="token"
       judul="Token AI"
-      warnaJudul="var(--judul-jam)"
       {...ukuranProps('token')}
       aksiTambahan={
         data && (

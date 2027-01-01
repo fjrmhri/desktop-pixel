@@ -28,12 +28,7 @@ export default function Musik() {
   const galat = useStatusMusik((s) => s.galat);
 
   return (
-    <BingkaiWidget
-      id="musik"
-      judul="Musik"
-      warnaJudul="var(--judul-musik)"
-      {...ukuranProps('musik')}
-    >
+    <BingkaiWidget id="musik" judul="Musik" {...ukuranProps('musik')}>
       <div className={gaya.isi}>
         <Tab pilihan={TAB_GENRE} aktif={genre} onPilih={pilihGenre} label="Genre musik" />
         <div className={gaya.lagu}>

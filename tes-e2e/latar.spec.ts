@@ -1,35 +1,47 @@
-import { bukaPanel, expect, klikStage, test, tungguSiap } from './bantuan';
+import {
+  bukaPengaturan,
+  bukaPanel,
+  expect,
+  klikStage,
+  pilihLainnya,
+  test,
+  tungguSiap,
+} from './bantuan';
 
-test('panel Suasana di dok: pilih latar, waktu, dan cuaca, tutup dengan Escape', async ({
-  page,
-}) => {
+test('tab Latar & cuaca: pilih latar, waktu, dan cuaca', async ({ page }) => {
   await page.goto('/?debug=1&seed=2');
   await tungguSiap(page);
-  const pemicu = page.getByRole('button', { name: 'Suasana', exact: true });
-  await pemicu.click();
-  const panel = page.getByRole('group', { name: 'Pilih latar' });
-  await panel.getByRole('button', { name: 'Pesisir Amalfi' }).click();
-  await expect(page.locator('[data-siap]')).toHaveAttribute('data-latar', 'amalfi');
-  await page.getByRole('button', { name: 'Malam', exact: true }).click();
-  await expect(page.locator('[data-siap]')).toHaveAttribute('data-fase', 'malam');
-  await page.getByRole('button', { name: 'Hujan lebat' }).click();
-  await expect(page.locator('[data-siap]')).toHaveAttribute('data-cuaca', 'hujan');
-  await page.keyboard.press('Escape');
-  await expect(panel).toHaveCount(0);
-  await expect(pemicu).toBeFocused();
+  await bukaPanel(page, 'latar');
+  const adegan = page.locator('[data-siap]');
+  await page
+    .getByRole('group', { name: 'Pilih latar' })
+    .getByRole('button', { name: 'Pesisir Amalfi' })
+    .click();
+  await expect(adegan).toHaveAttribute('data-latar', 'amalfi');
+  const waktu = page.getByRole('group', { name: 'Waktu' });
+  await expect(waktu).toContainText('Ikut jam');
+  await waktu.getByRole('button', { name: 'Waktu sebelumnya' }).click();
+  await expect(waktu).toContainText('Malam');
+  await expect(adegan).toHaveAttribute('data-fase', 'malam');
+  await waktu.getByRole('button', { name: 'Waktu berikutnya' }).click();
+  await expect(waktu).toContainText('Ikut jam');
+  const cuaca = page.getByRole('group', { name: 'Cuaca' });
+  for (let i = 0; i < 4; i++) await cuaca.getByRole('button', { name: 'Cuaca berikutnya' }).click();
+  await expect(cuaca).toContainText('Hujan lebat');
+  await expect(adegan).toHaveAttribute('data-cuaca', 'hujan');
 });
 
 test('sembunyikan semua panel lewat dok dan tombol H, tersimpan', async ({ page }) => {
   await page.goto('/?debug=1&seed=2');
   await tungguSiap(page);
-  await page.getByRole('button', { name: 'Sembunyikan panel' }).click();
+  await pilihLainnya(page, 'Sembunyikan panel');
   await expect(page.locator('[data-widget]')).toHaveCount(0);
   await page.reload();
   await tungguSiap(page);
   await expect(page.locator('[data-widget]')).toHaveCount(0);
   await page.keyboard.press('h');
   await expect(page.locator('[data-widget="jam"]')).toBeVisible();
-  await bukaPanel(page, 'Tugas');
+  await bukaPanel(page, 'tugas');
   await page.getByPlaceholder('Tulis tugas, lalu Enter').pressSequentially('halo');
   await expect(page.locator('[data-widget="jam"]')).toBeVisible();
 });
@@ -49,7 +61,7 @@ test('tema panel: otomatis gelap saat malam, bisa dipaksa terang', async ({ page
   await tungguSiap(page);
   const akar = page.locator('[data-tema]');
   await expect(akar).toHaveAttribute('data-tema', 'gelap');
-  await page.getByRole('button', { name: 'Pengaturan' }).click();
+  await bukaPengaturan(page);
   await page.getByLabel('Tema panel').selectOption('terang');
   await expect(akar).toHaveAttribute('data-tema', 'terang');
 });
@@ -61,13 +73,12 @@ test('tombol latar berikutnya mengganti latar, tersimpan, dan posisi karakter te
   await tungguSiap(page);
   const wadah = page.locator('[data-siap]');
   await expect(wadah).toHaveAttribute('data-latar', 'fuji');
-  await page.getByRole('button', { name: 'Suasana', exact: true }).click();
+  await bukaPanel(page, 'latar');
   for (const id of ['kyoto', 'amalfi', 'venesia', 'kamar', 'fuji', 'kyoto']) {
     await page.getByRole('button', { name: 'Latar berikutnya' }).click();
     await expect(wadah).toHaveAttribute('data-latar', id);
   }
   const pose = await wadah.getAttribute('data-pose');
-  await page.keyboard.press('Escape');
   await klikStage(page, 240, 175);
   await expect(wadah).not.toHaveAttribute('data-pose', pose!);
   await page.reload();
@@ -78,7 +89,7 @@ test('tombol latar berikutnya mengganti latar, tersimpan, dan posisi karakter te
 test('latar dipilih dari Pengaturan', async ({ page }) => {
   await page.goto('/');
   await tungguSiap(page);
-  await page.getByRole('button', { name: 'Pengaturan' }).click();
+  await bukaPengaturan(page);
   await page.getByRole('radio', { name: 'Kanal Venesia' }).check({ force: true });
   await expect(page.locator('[data-siap]')).toHaveAttribute('data-latar', 'venesia');
 });

@@ -145,12 +145,7 @@ export default function Kalender() {
     terpilih === hariIni ? 'Agenda hari ini' : `Agenda ${formatTanggalSingkat(terpilih)}`;
 
   return (
-    <BingkaiWidget
-      id="kalender"
-      judul="Kalender"
-      warnaJudul="var(--judul-kalender)"
-      {...ukuranProps('kalender')}
-    >
+    <BingkaiWidget id="kalender" judul="Kalender" {...ukuranProps('kalender')}>
       <div className={gaya.isi}>
         <div className={gaya.navigasi}>
           <Tombol varian="ikon" aria-label="Bulan sebelumnya" onClick={() => geserBulan(-1)}>

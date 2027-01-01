@@ -22,34 +22,44 @@ Aplikasi ini berjalan sepenuhnya di browser: tanpa backend, akun, atau variabel 
 
 ### Adegan
 
-- **Lima latar**: Gunung Fuji, Gang Kyoto, Pesisir Amalfi, Kanal Venesia, dan kamar kota. Posisi meja, kursi, dan karakter tetap sama, sedangkan perabotnya mengikuti budaya tempatnya. Latar dipilih di panel **Suasana** atau berganti otomatis tiap 15 menit, 1 jam, atau 1 hari.
+- **Lima latar**: Gunung Fuji, Gang Kyoto, Pesisir Amalfi, Kanal Venesia, dan kamar kota. Posisi meja, kursi, dan karakter tetap sama, sedangkan perabotnya mengikuti budaya tempatnya. Latar dipilih di **Suasana → Latar & cuaca** atau berganti otomatis tiap 15 menit, 1 jam, atau 1 hari.
 - **Cuaca dan waktu nyata** dari [Open-Meteo](https://open-meteo.com/): cerah, berawan, hujan, badai petir, dan kabut. Pagi, siang, sore, dan malam mengikuti matahari terbit dan terbenam di lokasimu.
 - **Karakter dan kucing**: karakter mengetik saat sesi fokus dan bersandar saat istirahat. Kucing Oyen berkeliaran, tidur di kasurnya, dan mengeong saat diklik.
 - **Suara suasana**: hujan, guntur, dan lalu lintas yang dibangkitkan langsung oleh browser.
 
 ### Panel
 
-Saat pertama dibuka hanya jam dan catatan yang tampil. Panel lain dibuka dari dok.
+Saat pertama dibuka hanya jam dan catatan yang tampil. Panel lain dibuka dari dok dan dikelompokkan menjadi empat menu. Tiap menu adalah satu panel dengan tab, dan tab yang terakhir dibuka diingat.
 
-| Panel     | Isi                                                                                               |
-| --------- | ------------------------------------------------------------------------------------------------- |
-| Jam       | sapaan, tanggal, dan cuaca                                                                        |
-| Kalender  | libur nasional dan cuti bersama 2026–2027, serta agenda per tanggal                               |
-| Tugas     | daftar tugas yang bisa dipilih sebagai tugas fokus                                                |
-| Catatan   | catatan tempel, sampai 12 lembar                                                                  |
-| Fokus     | timer Pomodoro berupa cangkir teh yang menyusut                                                   |
-| Jurnal    | jurnal harian dengan suasana hati                                                                 |
-| Statistik | menit fokus dan tugas selesai per hari untuk 7 atau 30 hari, serta streak                         |
-| Musik     | 30 lagu CC0 dalam tiga genre: Chill, Jazzy, Sleepy                                                |
-| GitHub    | status CI, 10 commit terakhir, serta PR dan issue terbuka dari satu repo publik                   |
-| Token     | pemakaian token Claude dan Antigravity ([perlu program kecil](#panel-token-ai))                   |
-| Komputer  | pemakaian CPU, GPU, RAM, dan jaringan ([hanya lewat Lively](#memasang-sebagai-wallpaper-windows)) |
+| Menu    | Tab                     |
+| ------- | ----------------------- |
+| Harian  | Kalender, Tugas, Jurnal |
+| Fokus   | Timer, Statistik        |
+| Suasana | Musik, Latar & cuaca    |
+| Pantau  | Komputer, Token, GitHub |
+
+Tombol **Lainnya** di dok berisi catatan baru, jam, sembunyikan panel, rapikan panel, kunci tata letak, layar penuh, dan pengaturan.
+
+| Panel         | Isi                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------- |
+| Jam           | sapaan, tanggal, dan cuaca                                                                        |
+| Kalender      | libur nasional dan cuti bersama 2026–2027, serta agenda per tanggal                               |
+| Tugas         | daftar tugas yang bisa dipilih sebagai tugas fokus                                                |
+| Catatan       | catatan tempel, sampai 12 lembar                                                                  |
+| Timer         | timer Pomodoro berupa cangkir teh yang menyusut                                                   |
+| Jurnal        | jurnal harian dengan suasana hati                                                                 |
+| Statistik     | menit fokus dan tugas selesai per hari untuk 7 atau 30 hari, serta streak                         |
+| Musik         | 30 lagu CC0 dalam tiga genre: Chill, Jazzy, Sleepy                                                |
+| Latar & cuaca | pilihan latar, waktu, cuaca, dan suara suasana                                                    |
+| GitHub        | status CI, 10 commit terakhir, serta PR dan issue terbuka dari satu repo publik                   |
+| Token         | pemakaian token Claude dan Antigravity ([perlu program kecil](#panel-token-ai))                   |
+| Komputer      | pemakaian CPU, GPU, RAM, dan jaringan ([hanya lewat Lively](#memasang-sebagai-wallpaper-windows)) |
 
 Panel GitHub mengambil data langsung dari API GitHub tanpa login, jadi repo privat tidak didukung dan jatahnya [60 permintaan per jam per alamat IP](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). Panel yang terbuka memperbarui diri tiap 15 menit. Jangan menaruh token di kode, karena halaman ini terbuka untuk publik.
 
 ### Tata letak dan tampilan
 
-- Panel bisa digeser dan diubah ukurannya. Panel yang baru dibuka mencari tempat kosong, dan tombol **Rapikan panel** menyusun semua panel yang terbuka.
+- Panel bisa digeser dan diubah ukurannya. Panel yang baru dibuka mencari tempat kosong, dan **Lainnya → Rapikan panel** menyusun semua panel yang terbuka.
 - Tema panel terang, gelap, atau otomatis. Pada tema gelap, latar pagi sampai sore ikut diredupkan; ini bisa dimatikan di Pengaturan → Tampilan.
 - Dok bisa ditaruh di samping kanan (bawaan), atas, atau bawah.
 
@@ -84,17 +94,17 @@ Dok dan panel otomatis diberi jarak dari taskbar saat aplikasi menutupi seluruh 
 
 Lively hanya membaca kartu jaringan pertama yang dilaporkan Windows. Nama kartunya tampil di panel Komputer; bila itu adaptor virtual, angka jaringan bukan milik koneksi utama.
 
-Tanpa Lively, buka aplikasi di browser lalu tekan tombol layar penuh di dok atau F11.
+Tanpa Lively, buka aplikasi di browser lalu pilih **Lainnya → Layar penuh** di dok atau tekan F11.
 
 ## Panel Token AI
 
-Panel **Token** di dok menampilkan pemakaian token Claude dan Antigravity per hari dan per model, untuk 7 atau 30 hari terakhir. Angkanya dibaca oleh program kecil **Pemakaian AI** di komputermu, bukan dari internet.
+Tab **Token** di menu **Pantau** menampilkan pemakaian token Claude dan Antigravity per hari dan per model, untuk 7 atau 30 hari terakhir. Angkanya dibaca oleh program kecil **Pemakaian AI** di komputermu, bukan dari internet.
 
 ### Memasang di Windows
 
 1. Unduh [pemakaian-ai.exe](https://github.com/fjrmhri/desktop-pixel/releases/latest/download/pemakaian-ai.exe), lalu buka berkasnya. Tidak perlu Node.js atau hak administrator.
 2. Tunggu jendela "Terpasang dan sudah berjalan di latar", lalu tekan **OK**. Berkas unduhan boleh dihapus.
-3. Buka panel **Token**, tekan **Hubungkan**, lalu izinkan akses jaringan lokal bila diminta.
+3. Buka **Pantau → Token**, tekan **Hubungkan**, lalu izinkan akses jaringan lokal bila diminta.
 
 Program berjalan tanpa jendela dan menyala setiap kali masuk ke Windows. Untuk memperbarui, unduh dan buka versi baru. Untuk mencopot, buka Settings → Apps → Installed apps → **Pemakaian AI (Desktop Pixel)** → Uninstall.
 

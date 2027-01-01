@@ -27,13 +27,7 @@ export default function Pomodoro() {
   const sesi = jumlahSesi(timer, tanggalLokal(new Date(sekarang)));
 
   return (
-    <BingkaiWidget
-      id="pomodoro"
-      ikon="cangkir"
-      judul="Fokus"
-      warnaJudul="var(--judul-pomodoro)"
-      {...ukuranProps('pomodoro')}
-    >
+    <BingkaiWidget id="pomodoro" judul="Fokus" {...ukuranProps('pomodoro')}>
       <div className={gaya.isi}>
         <Tab
           pilihan={MODE}

@@ -155,6 +155,15 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
     maksLebar: 480,
     maksTinggi: 380,
   },
+  latar: {
+    lebar: 340,
+    tinggi: 450,
+    dapatDiubahUkuran: true,
+    minLebar: 300,
+    minTinggi: 300,
+    maksLebar: 520,
+    maksTinggi: 640,
+  },
   catatan: {
     lebar: 220,
     tinggi: 180,
@@ -187,15 +196,14 @@ export interface TataLetak {
   zTertinggi: number;
 }
 
-export const URUTAN_KOLOM_KIRI: IdWidget[] = [
-  'jam',
-  'kalender',
-  'tugas',
-  'github',
-  'token',
-  'statistik',
+/** Panel pertama tiap baris menentukan tempat; sisanya adalah tab di tempat yang sama. */
+const KOLOM_KIRI: IdWidget[][] = [['jam'], ['kalender', 'tugas', 'jurnal']];
+const KOLOM_KANAN: IdWidget[][] = [
+  ['pomodoro', 'statistik'],
+  ['musik', 'latar'],
+  ['komputer', 'token', 'github'],
 ];
-export const URUTAN_KOLOM_KANAN: IdWidget[] = ['pomodoro', 'jurnal', 'musik', 'komputer'];
+
 export function keRelatif(x: number, y: number, lw: number, lt: number) {
   return { xRel: x / lw, yRel: y / lt };
 }
@@ -248,30 +256,32 @@ export function hitungTataLetakDefault(
   const batasBawah = lt - dok;
   let z = Z_AWAL;
 
-  const susun = (urutan: IdWidget[], kolom: { x: number; y: number }[]) => {
+  const susun = (urutan: IdWidget[][], kolom: { x: number; y: number }[]) => {
     let k = 0;
     let { x, y } = kolom[0];
-    for (const id of urutan) {
-      const u = UKURAN_WIDGET[id];
+    for (const tab of urutan) {
+      const u = UKURAN_WIDGET[tab[0]];
       if (k < kolom.length - 1 && y + u.tinggi > batasBawah) {
         ({ x, y } = kolom[++k]);
         if (y + u.tinggi > batasBawah) y = MARGIN;
       }
       const aman = jepit(x, y, u.lebar, u.tinggi, false, lw, lt, dok);
-      widget[id] = buatStatus(aman.x, aman.y, u.lebar, u.tinggi, lw, lt, z++, id === 'jam');
+      for (const id of tab) {
+        const { lebar, tinggi } = UKURAN_WIDGET[id];
+        widget[id] = buatStatus(aman.x, aman.y, lebar, tinggi, lw, lt, z++, id === 'jam');
+      }
       y += u.tinggi + JARAK;
     }
   };
 
   const xKanan = lw - MARGIN - 340;
   const x1 = Math.min(Math.round(0.62 * lw), xKanan - JARAK - 250);
-  const kiri = [MARGIN, MARGIN + 360 + JARAK].map((x) => ({ x, y: MARGIN }));
-  // Kolom ketiga hanya dipakai bila tidak menutupi catatan.
-  const xKiri3 = kiri[1].x + 340 + JARAK;
-  if (xKiri3 + 340 <= x1) kiri.push({ x: xKiri3, y: MARGIN });
-  susun(URUTAN_KOLOM_KIRI, kiri);
+  susun(
+    KOLOM_KIRI,
+    [MARGIN, MARGIN + 360 + JARAK].map((x) => ({ x, y: MARGIN })),
+  );
   // Kolom kanan kedua dimulai di bawah dua catatan pertama.
-  susun(URUTAN_KOLOM_KANAN, [
+  susun(KOLOM_KANAN, [
     { x: xKanan, y: MARGIN },
     { x: xKanan - 348, y: MARGIN + 384 },
   ]);

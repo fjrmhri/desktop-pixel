@@ -202,12 +202,7 @@ export default function GitHub() {
   const tampil = useTataLetak((s) => s.widget.github?.terlihat ?? false);
   if (!tampil) return null;
   return (
-    <BingkaiWidget
-      id="github"
-      judul="GitHub"
-      warnaJudul="var(--judul-github)"
-      {...ukuranProps('github')}
-    >
+    <BingkaiWidget id="github" judul="GitHub" {...ukuranProps('github')}>
       <IsiGithub />
     </BingkaiWidget>
   );

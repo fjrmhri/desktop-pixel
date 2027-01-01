@@ -8,15 +8,23 @@ import {
   type TataLetak,
   type TempatSementara,
 } from '@/logika/tataLetak';
+import { grupDari, ikutiTempat, satukanGrup, tabTampil, type TabTerakhir } from '@/logika/grup';
 import { rapikanPanel, tempatSaatDibuka, type Area } from '@/logika/susunPanel';
+import type { IdWidget } from '@/tipe';
 import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
 
 interface StoreTataLetak extends TataLetak {
+  tab: TabTerakhir;
+  /** Panel yang baru menggantikan tab lain, sehingga tampil tanpa animasi buka. */
+  diganti: string | null;
   siapkan: (area: Area, idCatatan: string[]) => void;
   aturUlang: (area: Area, idCatatan: string[]) => void;
   ubah: (id: string, patch: Partial<StatusWidget>) => void;
-  /** Tanpa area, panel dibuka di tempat tersimpannya walau bertumpuk. */
+  /**
+   * Tab lain di grup yang sama ditutup dan tempatnya diteruskan. Tanpa area, panel dibuka di
+   * tempat tersimpannya walau bertumpuk.
+   */
   buka: (id: string, area: Area | null) => void;
   /** Mengembalikan fungsi pembatal, atau null bila layar terlalu kecil. */
   rapikan: (area: Area) => (() => void) | null;
@@ -52,6 +60,8 @@ export const useTataLetak = create<StoreTataLetak>()(
     (set, get) => ({
       widget: {},
       zTertinggi: 10,
+      tab: {},
+      diganti: null,
       siapkan: ({ lebar, tinggi, dok }, idCatatan) =>
         set((s) => {
           const bawaan = hitungTataLetakDefault(lebar, tinggi, idCatatan, dok);
@@ -67,18 +77,31 @@ export const useTataLetak = create<StoreTataLetak>()(
           return { widget, zTertinggi: Math.max(s.zTertinggi, bawaan.zTertinggi) };
         }),
       aturUlang: ({ lebar, tinggi, dok }, idCatatan) =>
-        set(() => hitungTataLetakDefault(lebar, tinggi, idCatatan, dok)),
+        set(() => ({ ...hitungTataLetakDefault(lebar, tinggi, idCatatan, dok), tab: {} })),
       ubah: (id, patch) =>
         set((s) =>
           s.widget[id] ? { widget: { ...s.widget, [id]: terapkan(s.widget[id], patch) } } : s,
         ),
       buka: (id, area) =>
         set((s) => {
-          const lama = s.widget[id];
-          if (!lama) return s;
-          const baru = terapkan(lama, { terlihat: true, diciutkan: false });
-          if (!lama.terlihat && area) baru.sementara = tempatSaatDibuka(s.widget, id, area);
-          return bawaKeDepan({ widget: { ...s.widget, [id]: baru }, zTertinggi: s.zTertinggi }, id);
+          if (!s.widget[id]) return s;
+          const widget = { ...s.widget };
+          const { terlihat } = widget[id];
+          const grup = grupDari(id);
+          const lain = grup && !terlihat ? tabTampil(widget, grup) : undefined;
+          if (grup && !terlihat) {
+            const asal = lain ?? s.tab[grup.id];
+            if (asal && asal !== id && widget[asal])
+              widget[id] = ikutiTempat(widget, id as IdWidget, asal);
+            if (lain) widget[lain] = terapkan(widget[lain], { terlihat: false });
+          }
+          widget[id] = terapkan(widget[id], { terlihat: true, diciutkan: false });
+          if (!terlihat && !lain && area) widget[id].sementara = tempatSaatDibuka(widget, id, area);
+          return {
+            ...bawaKeDepan({ widget, zTertinggi: s.zTertinggi }, id),
+            tab: grup ? { ...s.tab, [grup.id]: id as IdWidget } : s.tab,
+            diganti: lain ? id : null,
+          };
         }),
       rapikan: (area) => {
         const { widget } = get();
@@ -114,18 +137,24 @@ export const useTataLetak = create<StoreTataLetak>()(
       name: 'dp:tata-letak',
       onRehydrateStorage: () => (_state, galat) =>
         pulihkanJikaGalat('dp:tata-letak', 'tata letak', galat),
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => penyimpananAman),
       migrate: (state, versi) => {
         const lama = state as StoreTataLetak;
-        if (versi >= 2) return lama;
+        if (versi >= 3) return lama;
+        if (versi === 2)
+          return {
+            ...lama,
+            ...satukanGrup({ widget: lama.widget ?? {}, zTertinggi: lama.zTertinggi }),
+          };
         // Tata letak v1 dibuat untuk panel lama yang selalu terbuka; hanya catatan yang dibawa.
         const widget = Object.fromEntries(
           Object.entries(lama.widget ?? {}).filter(([id]) => id.startsWith('catatan:')),
         );
         return { ...lama, widget };
       },
-      partialize: (s) => ({ widget: s.widget, zTertinggi: s.zTertinggi }) as StoreTataLetak,
+      partialize: (s) =>
+        ({ widget: s.widget, zTertinggi: s.zTertinggi, tab: s.tab }) as StoreTataLetak,
     },
   ),
 );

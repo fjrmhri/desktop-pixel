@@ -175,12 +175,7 @@ function Isi() {
 
 export default function Statistik() {
   return (
-    <BingkaiWidget
-      id="statistik"
-      judul="Statistik"
-      warnaJudul="var(--judul-statistik)"
-      {...ukuranProps('statistik')}
-    >
+    <BingkaiWidget id="statistik" judul="Statistik" {...ukuranProps('statistik')}>
       <Isi />
     </BingkaiWidget>
   );

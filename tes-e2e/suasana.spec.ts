@@ -1,4 +1,4 @@
-import { expect, test, tungguSiap } from './bantuan';
+import { bukaPanel, expect, test, tungguSiap } from './bantuan';
 
 test('suara suasana: aktif dari panel Suasana, tersimpan, berjalan tanpa galat saat badai', async ({
   page,
@@ -22,8 +22,7 @@ test('suara suasana: aktif dari panel Suasana, tersimpan, berjalan tanpa galat s
   await page.goto('/?debug=1&cuaca=badai&intensitas=lebat&fase=malam&seed=2');
   await tungguSiap(page);
 
-  const pemicu = page.getByRole('button', { name: 'Suasana', exact: true });
-  await pemicu.click();
+  await bukaPanel(page, 'latar');
   const saklar = page.getByRole('switch', { name: 'Suara hujan & kota' });
   await expect(saklar).not.toBeChecked();
   const volume = page.getByLabel('Volume suasana');
@@ -31,7 +30,6 @@ test('suara suasana: aktif dari panel Suasana, tersimpan, berjalan tanpa galat s
   await saklar.check();
   await expect(volume).toBeEnabled();
   await volume.fill('30');
-  await page.keyboard.press('Escape');
   await page.mouse.click(960, 900);
   await page.waitForTimeout(500);
   const awal = await hitung();
@@ -40,10 +38,8 @@ test('suara suasana: aktif dari panel Suasana, tersimpan, berjalan tanpa galat s
 
   await page.reload();
   await tungguSiap(page);
-  await pemicu.click();
   await expect(page.getByRole('switch', { name: 'Suara hujan & kota' })).toBeChecked();
   await expect(page.getByLabel('Volume suasana')).toHaveValue('30');
-  await page.keyboard.press('Escape');
   await page.mouse.click(960, 900);
   await page.waitForTimeout(1500);
   expect(galat).toEqual([]);

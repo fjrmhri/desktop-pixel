@@ -136,12 +136,7 @@ export default function Tugas() {
   }
 
   return (
-    <BingkaiWidget
-      id="tugas"
-      judul="Tugas"
-      warnaJudul="var(--judul-tugas)"
-      {...ukuranProps('tugas')}
-    >
+    <BingkaiWidget id="tugas" judul="Tugas" {...ukuranProps('tugas')}>
       <div className={gaya.isi}>
         <Masukan
           aria-label="Tugas baru"

@@ -5,6 +5,10 @@
   animation: muncul 0.24s steps(5);
 }
 
+.bingkai[data-tanpa-animasi] {
+  animation: none;
+}
+
 .ringkas {
   position: relative;
   flex: none;
@@ -39,6 +43,34 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/** Judul panel bergrup sekaligus menjadi tabnya. */
+.tabGrup {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 14px;
+}
+
+.tabGrup button {
+  padding: 4px 0 5px;
+  border: 0;
+  background: none;
+  color: var(--tinta-lembut);
+  font-size: 22px;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tabGrup button:hover {
+  color: var(--tinta);
+}
+
+.tabGrup button[aria-selected='true'] {
+  color: var(--tinta);
+  box-shadow: 0 3px 0 var(--aksen);
 }
 
 .aksi {

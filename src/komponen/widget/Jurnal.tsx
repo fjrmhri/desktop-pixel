@@ -126,7 +126,6 @@ export default function Jurnal() {
     <BingkaiWidget
       id="jurnal"
       judul={judul}
-      warnaJudul="var(--judul-jurnal)"
       {...ukuranProps('jurnal')}
       aksiTambahan={
         <Tombol

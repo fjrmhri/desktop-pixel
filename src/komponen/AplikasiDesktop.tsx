@@ -28,12 +28,14 @@ import Jam from './widget/Jam';
 import Jurnal from './widget/Jurnal';
 import Kalender from './widget/Kalender';
 import Komputer from './widget/Komputer';
+import Latar from './widget/Latar';
 import Musik from './widget/Musik';
 import Pengaturan from './widget/Pengaturan';
 import Pomodoro from './widget/Pomodoro';
 import Token from './widget/Token';
 import Statistik from './widget/Statistik';
 import Tugas from './widget/Tugas';
+import { grupDari, tabTampil } from '@/logika/grup';
 import { adaYangMenumpuk } from '@/logika/susunPanel';
 import { JARAK_BAWAH, UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
@@ -131,6 +133,7 @@ export default function AplikasiDesktop() {
     <GitHub key="github" />,
     <Token key="token" />,
     <Statistik key="statistik" />,
+    <Latar key="latar" onBerikutnya={gantiLatar} />,
     <Komputer key="komputer" />,
     ...daftarCatatan.map((c) => <CatatanTempel key={`catatan:${c.id}`} id={c.id} />),
   ];
@@ -179,7 +182,8 @@ export default function AplikasiDesktop() {
     if (tersembunyi) alihWidget();
     const area = viewport.ringkas ? null : viewport;
     const tata = useTataLetak.getState();
-    const sudahTampil = tata.widget[id]?.terlihat;
+    const grup = grupDari(id);
+    const sudahTampil = grup ? tabTampil(tata.widget, grup) : tata.widget[id]?.terlihat;
     tata.buka(id, area);
     const { widget } = useTataLetak.getState();
     if (area && !sudahTampil && widget[id] && adaYangMenumpuk(widget, id, area))
@@ -242,7 +246,6 @@ export default function AplikasiDesktop() {
             onCatatanBaru={catatanBaru}
             tersembunyi={tersembunyi}
             onAlihWidget={alihWidget}
-            onGantiLatar={gantiLatar}
             onBukaPanel={bukaPanel}
             onRapikan={rapikan}
             onAlihKunci={alihKunci}
