@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { pesanPowershell } from './powershell';
 
 describe('pesanPowershell', () => {
-  it('menjelaskan jawaban program lokal', () => {
-    expect(pesanPowershell(200, { powershell: 'dibuka' })).toContain('dibuka');
-    expect(pesanPowershell(200, { powershell: 'dibatalkan' })).toContain('ditolak');
-    expect(pesanPowershell(200, { powershell: 'menunggu' })).toContain('taskbar');
+  it('diam bila PowerShell dibuka, izinnya ditolak, atau masih ditunggu', () => {
+    for (const powershell of ['dibuka', 'dibatalkan', 'menunggu'])
+      expect(pesanPowershell(200, { powershell })).toBeNull();
+  });
+
+  it('menjelaskan kegagalan', () => {
     expect(pesanPowershell(409, { powershell: 'belum-diatur' })).toContain('belum diatur');
   });
 
