@@ -117,11 +117,20 @@ public static string Latar() {
   if (!GetConsoleScreenBufferInfoEx(GetStdHandle(-11), ref i)) return "gagal";
   return i.warna[(i.atribut >> 4) & 15].ToString("x6") + "," + i.warna[5].ToString("x6");
 }
+[DllImport("kernel32.dll")] static extern IntPtr GetConsoleWindow();
+[DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, int[] r);
+[DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+[DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+public static string Jendela() {
+  var h = GetConsoleWindow(); var r = new int[4]; GetWindowRect(h, r);
+  return string.Join(",", r) + "," + IsWindowVisible(h) + "," + (h == GetForegroundWindow()) + "," + Console.WindowWidth + "," + Console.BufferWidth;
+}
 '@
 `$awal = [Uji.Konsol]::Latar()
+`$jendela = [Uji.Konsol]::Jendela()
 function prompt {
   `$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-  Set-Content '$catatan' "`$PID|`$admin|`$(`$PWD.ProviderPath)|`$awal"
+  Set-Content '$catatan' "`$PID|`$admin|`$(`$PWD.ProviderPath)|`$awal|`$jendela"
   'PS> '
 }
 "@
@@ -140,6 +149,7 @@ $kunciKonsol.Close()
 $langsung = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -PassThru
 Pastikan (Tunggu { (Get-Content $catatan -Raw -ErrorAction SilentlyContinue) -match '\S' } 45) 'PowerShell pembanding terbuka'
 $biru = ((Get-Content $catatan -Raw).Trim() -split '\|')[3]
+Write-Host "Jendela pembanding: $(((Get-Content $catatan -Raw).Trim() -split '\|')[4])"
 Write-Host "Latar PowerShell yang dibuka langsung: $biru; konsol: $((Get-Process conhost, OpenConsole, WindowsTerminal -ErrorAction SilentlyContinue).ProcessName -join ', ')"
 Pastikan ($biru -like '562401,*') 'jendela pembanding berlatar biru'
 Stop-Process -Id $langsung.Id
@@ -149,11 +159,22 @@ Start-Sleep -Seconds 3
 Pastikan (-not (Test-Path $catatan)) 'permintaan yang ditolak tidak menjalankan PowerShell'
 Pastikan ((MintaPowershell $halaman) -match '"dibuka"') 'halaman wallpaper membuka PowerShell'
 Pastikan (Tunggu { (Get-Content $catatan -Raw -ErrorAction SilentlyContinue) -match '\S' } 45) 'PowerShell menampilkan prompt'
-$id, $admin, $letak, $latar = (Get-Content $catatan -Raw).Trim() -split '\|'
+$id, $admin, $letak, $latar, $jendela = (Get-Content $catatan -Raw).Trim() -split '\|'
 Write-Host "PowerShell: admin=$admin, folder=$letak, latar=$latar"
 Pastikan ($admin -eq 'True') 'PowerShell berjalan sebagai administrator'
 Pastikan ($letak -eq "$folderKerja") 'PowerShell terbuka di folder pilihan'
 Pastikan ($latar -like '0c0c0c,*') 'latar PowerShell hitam sejak awal'
+$kunciJendela = 'HKCU:\Console\PowerShell Desktop Pixel'
+$tempat = Get-ItemProperty $kunciJendela
+Add-Type -AssemblyName System.Windows.Forms
+$kerja = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+$kiri, $atas, $kanan, $bawah, $tampak, $depan, $kolom, $penyangga = $jendela -split ','
+Write-Host "Jendela: $jendela; layar kerja: $kerja"
+Pastikan ($tampak -eq 'True') 'jendela PowerShell terlihat'
+Pastikan ([int]$kiri -eq ($tempat.WindowPosition -band 0xffff) -and [int]$atas -eq ($tempat.WindowPosition -shr 16)) 'jendela PowerShell terbuka di tempat yang ditentukan'
+Pastikan ([int]$kolom -eq ($tempat.WindowSize -band 0xffff) -and $kolom -eq $penyangga) 'lebar jendela sesuai tanpa gulir mendatar'
+Pastikan ([int]$kanan -le $kerja.Right - 90 -and [int]$bawah -le $kerja.Bottom) 'jendela PowerShell tidak menutupi dok dan taskbar'
+Pastikan (-not (Get-Process cmd -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0)) 'tidak ada jendela perantara'
 Pastikan ($null -ne (Get-Process -Id $id -ErrorAction SilentlyContinue)) 'jendela PowerShell tetap terbuka'
 Stop-Process -Id $id
 Remove-Item $profil
@@ -163,6 +184,7 @@ $copot = (Get-ItemProperty $kunciCopot).QuietUninstallString
 cmd /c $copot
 Pastikan (Tunggu { -not (Test-Path $kunciCopot) }) 'entri di daftar aplikasi dihapus'
 Pastikan (-not (Test-Path (Split-Path $tujuan))) 'folder program dihapus'
+Pastikan (-not (Test-Path $kunciJendela)) 'setelan jendela PowerShell dihapus'
 Pastikan (-not (Get-ItemProperty $kunciMulai).PSObject.Properties['PemakaianAI']) 'mulai otomatis dihapus'
 Pastikan (-not (Get-Process pemakaian-ai -ErrorAction SilentlyContinue)) 'program berhenti'
 Pastikan (Test-Path "$proyek\a.jsonl") 'catatan Claude tidak disentuh'

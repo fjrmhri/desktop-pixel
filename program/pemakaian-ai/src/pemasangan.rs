@@ -22,7 +22,7 @@ use winreg::enums::{HKEY_CURRENT_USER, KEY_SET_VALUE};
 
 use crate::PORT_BAWAAN;
 use crate::pembaca::Galat;
-use crate::powershell::{BERKAS_POWERSHELL, Hasil, baca_folder};
+use crate::powershell::{BERKAS_POWERSHELL, Hasil, KUNCI_JENDELA, baca_folder};
 use crate::server::PENANDA;
 
 const NAMA: &str = "PemakaianAI";
@@ -303,6 +303,7 @@ fn kerjakan_copot() -> Result<String, Galat> {
     }
     // Hanya folder kosong yang dihapus; berkas lain di dalamnya dibiarkan.
     let _ = fs::remove_dir(&folder);
+    abaikan_tidak_ada(pengguna.delete_subkey(KUNCI_JENDELA))?;
     abaikan_tidak_ada(pengguna.delete_subkey(KUNCI_COPOT))?;
     Ok("Pemakaian AI sudah dicopot. Catatan Claude dan Antigravity tidak diubah.".into())
 }
