@@ -1,4 +1,4 @@
-import { bukaPanel, expect, test } from './bantuan';
+import { bukaPanel, pilihDari, expect, test } from './bantuan';
 
 test('panel GitHub menampilkan CI, commit, PR, dan issue', async ({ page }) => {
   await page.goto('/');
@@ -29,7 +29,7 @@ test('pilihan repo tersimpan dan data segar tidak diminta ulang setelah reload',
   await bukaPanel(page, 'github');
   const panel = page.locator('[data-widget="github"]');
   await expect(panel).toContainText('rombak UI/UX');
-  await panel.getByLabel('Repo GitHub').selectOption('repo-lain');
+  await pilihDari(page, 'Repo GitHub', 'repo-lain');
   await expect(panel).toContainText('commit repo lain');
   expect(permintaan).toHaveLength(9);
   await page.reload();

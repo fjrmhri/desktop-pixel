@@ -1,0 +1,52 @@
+.wadah {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.area {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.area[data-menyeret] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.bilah {
+  position: absolute;
+  top: 4px;
+  right: 1px;
+  bottom: 20px;
+  width: 14px;
+  touch-action: none;
+}
+
+.bilah[hidden] {
+  display: none;
+}
+
+.jempol {
+  position: relative;
+  cursor: grab;
+}
+
+.jempol::before {
+  content: '';
+  position: absolute;
+  inset: 0 5px;
+  border-radius: 2px;
+  background: var(--tinta-lembut);
+  opacity: 0.55;
+}
+
+.bilah:hover .jempol::before,
+.bilah:active .jempol::before {
+  inset: 0 4px;
+  opacity: 1;
+}

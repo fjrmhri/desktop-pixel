@@ -1,6 +1,14 @@
 import type { Page } from '@playwright/test';
 import { DAFTAR_GRUP } from '../src/logika/grup';
-import { bukaPanel, bukaPengaturan, expect, pilihLainnya, test, tombolDok } from './bantuan';
+import {
+  bukaPanel,
+  bukaPengaturan,
+  expect,
+  pilihDari,
+  pilihLainnya,
+  test,
+  tombolDok,
+} from './bantuan';
 
 test('seret bar judul Tugas lalu reload mempertahankan posisi', async ({ page }) => {
   await page.goto('/');
@@ -46,7 +54,7 @@ test('tab berganti di tempat yang sama dan tab terakhir diingat', async ({ page 
   await kalender.getByRole('tab', { name: 'Jurnal' }).click();
   await expect(kalender).toHaveCount(0);
   const baru = (await jurnal.boundingBox())!;
-  expect([baru.x, baru.y, baru.width]).toEqual([asal.x, asal.y, asal.width]);
+  expect(baru).toEqual(asal);
 
   await tombolDok(page, 'Harian').click();
   await expect(jurnal).toHaveCount(0);
@@ -97,7 +105,10 @@ test('tata letak versi 2: panel satu grup disatukan tanpa kehilangan tempat', as
   await page.goto('/');
   const letakX = async (id: string) =>
     Math.round((await page.locator(`[data-widget="${id}"]`).boundingBox())!.x);
-  await expect(page.locator('[data-widget="tugas"]')).toBeVisible();
+  // Panel ditutup sekali karena ukurannya disamakan.
+  await expect(page.locator('[data-widget]')).toHaveCount(1);
+  await tombolDok(page, 'Harian').click();
+  await tombolDok(page, 'Suasana').click();
   await expect(page.locator('[data-widget="kalender"]')).toHaveCount(0);
   expect(await letakX('tugas')).toBe(Math.round(0.4 * (1920 - 104)));
   expect(await letakX('musik')).toBe(Math.round(0.7 * (1920 - 104)));
@@ -140,7 +151,7 @@ test('jam dan pomodoro bisa diubah ukuran dengan batas maksimum', async ({ page 
   await bukaPanel(page, 'pomodoro');
   for (const [id, maksW, maksH] of [
     ['jam', 480, 260],
-    ['pomodoro', 460, 460],
+    ['pomodoro', 520, 600],
   ] as const) {
     const w = page.locator(`[data-widget="${id}"]`);
     const awal = (await w.boundingBox())!;
@@ -186,8 +197,8 @@ test('dok berada di samping kanan dan tidak menutupi panel', async ({ page }) =>
 
 test('dok bisa dipindah ke atas dan tersimpan', async ({ page }) => {
   await page.goto('/');
-  const dialog = await bukaPengaturan(page, 'Tampilan');
-  await dialog.getByLabel('Posisi dok').selectOption('atas');
+  await bukaPengaturan(page, 'Tampilan');
+  await pilihDari(page, 'Posisi dok', 'Atas');
   await page.keyboard.press('Escape');
   await page.reload();
   const papan = (await page.getByRole('navigation', { name: 'Dok' }).boundingBox())!;
@@ -353,6 +364,24 @@ test.describe('layar laptop 1920x1200 dengan skala 150%', () => {
     for (const nama of ['Harian', 'Pantau']) await tombolDok(page, nama).click();
     await bukaPanel(page, 'tugas');
     expect(await tugas.boundingBox()).toEqual(tersimpan);
+  });
+
+  test('ganti tab tidak mengubah ukuran panel dan tidak membuat panel bertumpuk', async ({
+    page,
+  }) => {
+    // Urutan terbalik membuat Harian kehabisan ruang sehingga panel lain harus dirapikan.
+    for (const grup of [...DAFTAR_GRUP].reverse()) await tombolDok(page, grup.label).click();
+    await expect(page.locator('[data-widget]')).toHaveCount(DAFTAR_GRUP.length + 1);
+    expect(await bertumpuk(page)).toEqual([]);
+    for (const grup of DAFTAR_GRUP) {
+      const panel = page.locator(`[data-widget]:has([data-tab-grup="${grup.tab[0].id}"])`);
+      const asal = await panel.boundingBox();
+      for (const { id } of [...grup.tab].reverse()) {
+        await page.locator(`[data-tab-grup="${id}"]`).click();
+        expect(await panel.boundingBox()).toEqual(asal);
+      }
+    }
+    expect(await bertumpuk(page)).toEqual([]);
   });
 
   test('semua grup muat sekaligus, dan Rapikan memisahkan panel yang ditumpuk', async ({

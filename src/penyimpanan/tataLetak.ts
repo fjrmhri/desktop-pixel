@@ -11,7 +11,7 @@ import {
 import {
   grupDari,
   ikutiTempat,
-  samakanTinggi,
+  samakanUkuran,
   satukanGrup,
   tabTampil,
   type TabTerakhir,
@@ -145,15 +145,19 @@ export const useTataLetak = create<StoreTataLetak>()(
       name: 'dp:tata-letak',
       onRehydrateStorage: () => (_state, galat) =>
         pulihkanJikaGalat('dp:tata-letak', 'tata letak', galat),
-      version: 4,
+      version: 5,
       storage: createJSONStorage(() => penyimpananAman),
       migrate: (state, versi) => {
         const lama = state as StoreTataLetak;
-        if (versi >= 4) return lama;
+        if (versi >= 5) return lama;
         if (versi >= 2) {
           const isi = { widget: lama.widget ?? {}, zTertinggi: lama.zTertinggi };
           const satu = versi === 2 ? satukanGrup(isi) : isi;
-          return { ...lama, ...satu, widget: samakanTinggi(satu.widget) };
+          return {
+            ...lama,
+            ...satu,
+            widget: samakanUkuran(satu.widget, versi === 4 ? 'pantau' : undefined),
+          };
         }
         // Tata letak v1 dibuat untuk panel lama yang selalu terbuka; hanya catatan yang dibawa.
         const widget = Object.fromEntries(

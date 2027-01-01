@@ -64,7 +64,37 @@ export interface UkuranWidget {
   maksTinggi: number;
 }
 
-/** Tab Pantau berukuran sama agar panelnya tidak berubah saat tab diganti. */
+/** Tab satu grup berukuran sama agar panelnya tidak berubah saat tab diganti. */
+const UKURAN_HARIAN: UkuranWidget = {
+  lebar: 340,
+  tinggi: 470,
+  dapatDiubahUkuran: true,
+  minLebar: 300,
+  minTinggi: 400,
+  maksLebar: 520,
+  maksTinggi: 640,
+};
+
+const UKURAN_FOKUS: UkuranWidget = {
+  lebar: 340,
+  tinggi: 440,
+  dapatDiubahUkuran: true,
+  minLebar: 300,
+  minTinggi: 400,
+  maksLebar: 520,
+  maksTinggi: 600,
+};
+
+const UKURAN_SUASANA: UkuranWidget = {
+  lebar: 340,
+  tinggi: 444,
+  dapatDiubahUkuran: true,
+  minLebar: 300,
+  minTinggi: 260,
+  maksLebar: 520,
+  maksTinggi: 640,
+};
+
 const UKURAN_PANTAU: UkuranWidget = {
   lebar: 340,
   tinggi: 440,
@@ -85,72 +115,16 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
     maksLebar: 480,
     maksTinggi: 260,
   },
-  kalender: {
-    lebar: 340,
-    tinggi: 500,
-    dapatDiubahUkuran: true,
-    minLebar: 300,
-    minTinggi: 400,
-    maksLebar: 480,
-    maksTinggi: 640,
-  },
-  tugas: {
-    lebar: 340,
-    tinggi: 340,
-    dapatDiubahUkuran: true,
-    minLebar: 260,
-    minTinggi: 200,
-    maksLebar: 520,
-    maksTinggi: 640,
-  },
-  pomodoro: {
-    lebar: 340,
-    tinggi: 390,
-    dapatDiubahUkuran: true,
-    minLebar: 300,
-    minTinggi: 340,
-    maksLebar: 460,
-    maksTinggi: 460,
-  },
-  jurnal: {
-    lebar: 340,
-    tinggi: 336,
-    dapatDiubahUkuran: true,
-    minLebar: 300,
-    minTinggi: 300,
-    maksLebar: 560,
-    maksTinggi: 640,
-  },
-  musik: {
-    lebar: 340,
-    tinggi: 280,
-    dapatDiubahUkuran: true,
-    minLebar: 300,
-    minTinggi: 260,
-    maksLebar: 480,
-    maksTinggi: 360,
-  },
+  kalender: UKURAN_HARIAN,
+  tugas: UKURAN_HARIAN,
+  pomodoro: UKURAN_FOKUS,
+  jurnal: UKURAN_HARIAN,
+  musik: UKURAN_SUASANA,
   github: UKURAN_PANTAU,
   token: UKURAN_PANTAU,
-  statistik: {
-    lebar: 340,
-    tinggi: 440,
-    dapatDiubahUkuran: true,
-    minLebar: 300,
-    minTinggi: 400,
-    maksLebar: 560,
-    maksTinggi: 600,
-  },
+  statistik: UKURAN_FOKUS,
   komputer: UKURAN_PANTAU,
-  latar: {
-    lebar: 340,
-    tinggi: 470,
-    dapatDiubahUkuran: true,
-    minLebar: 300,
-    minTinggi: 300,
-    maksLebar: 520,
-    maksTinggi: 640,
-  },
+  latar: UKURAN_SUASANA,
   catatan: {
     lebar: 220,
     tinggi: 140,

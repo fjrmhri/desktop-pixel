@@ -161,6 +161,15 @@ export async function bukaPanel(page: Page, id: IdWidget) {
   await page.locator(`[data-tab-grup="${id}"]`).click();
 }
 
+/** Memilih satu butir dari daftar pilihan dengan klik biasa. */
+export async function pilihDari(page: Page, label: string, butir: string) {
+  await page.getByRole('combobox', { name: label }).click();
+  await page
+    .getByRole('listbox', { name: label })
+    .getByRole('option', { name: butir, exact: true })
+    .click();
+}
+
 /** Menekan salah satu butir di menu Lainnya. */
 export async function pilihLainnya(page: Page, nama: string) {
   await tombolDok(page, 'Lainnya').click();

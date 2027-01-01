@@ -177,7 +177,7 @@ export default function AplikasiDesktop() {
       const sasaran = e.target as HTMLElement;
       const aksi = PINTASAN[e.key.toLowerCase()];
       if (!aksi || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-      if (sasaran.closest('input, textarea, select, [role="dialog"]')) return;
+      if (sasaran.closest('input, textarea, [role="combobox"], [role="dialog"]')) return;
       aksi();
     };
     window.addEventListener('keydown', tekan);
@@ -220,16 +220,10 @@ export default function AplikasiDesktop() {
     const sudahTampil = grup ? tabTampil(tata.widget, grup) : tata.widget[id]?.terlihat;
     tata.buka(id, area, area && grup?.id === 'pantau' ? selaPantau(tata.widget, area) : undefined);
     const { widget } = useTataLetak.getState();
-    if (area && !sudahTampil && widget[id] && adaYangMenumpuk(widget, id, area))
-      useToast
-        .getState()
-        .tampilkan(
-          'Tidak ada ruang kosong lagi.',
-          usePengaturan.getState().tataTerkunci
-            ? undefined
-            : { label: 'Rapikan', jalankan: rapikan },
-          'tata',
-        );
+    if (!area || sudahTampil || !widget[id] || !adaYangMenumpuk(widget, id, area)) return;
+    if (usePengaturan.getState().tataTerkunci)
+      useToast.getState().tampilkan('Tidak ada ruang kosong lagi.', undefined, 'tata');
+    else rapikan();
   }
 
   function rapikan() {

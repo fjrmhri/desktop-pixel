@@ -5,6 +5,7 @@ import {
   klikStage,
   pilihLainnya,
   test,
+  pilihDari,
   tungguSiap,
 } from './bantuan';
 
@@ -64,7 +65,7 @@ test('tema panel: otomatis gelap saat malam, bisa dipaksa terang', async ({ page
   const akar = page.locator('[data-tema]');
   await expect(akar).toHaveAttribute('data-tema', 'gelap');
   await bukaPengaturan(page);
-  await page.getByLabel('Tema panel').selectOption('terang');
+  await pilihDari(page, 'Tema panel', 'Terang');
   await expect(akar).toHaveAttribute('data-tema', 'terang');
 });
 
