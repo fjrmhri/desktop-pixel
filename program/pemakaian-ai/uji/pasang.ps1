@@ -93,7 +93,7 @@ Write-Host ('RAM: {0:n1} MB working set, {1:n1} MB privat; berkas {2:n1} MB' -f 
 $halaman = 'https://desktop-pixel.vercel.app'
 Pastikan ((MintaPowershell $halaman) -match 'belum-diatur') 'tanpa powershell.json tidak ada yang dibuka'
 $paket = New-Item -ItemType Directory "$env:RUNNER_TEMP\paket powershell"
-$folderKerja = New-Item -ItemType Directory "$env:RUNNER_TEMP\folder kerja's"
+$folderKerja = New-Item -ItemType Directory "$env:RUNNER_TEMP\folder %OS% & kerja's"
 $catatan = "$env:RUNNER_TEMP\prompt.txt"
 Copy-Item $Program "$paket\pemakaian-ai.exe"
 @{ folder = "$folderKerja" } | ConvertTo-Json | Set-Content "$paket\powershell.json" -Encoding utf8BOM
@@ -118,12 +118,21 @@ public static string Latar() {
   return i.warna[(i.atribut >> 4) & 15].ToString("x6") + "," + i.warna[5].ToString("x6");
 }
 '@
+`$awal = [Uji.Konsol]::Latar()
 function prompt {
   `$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-  Set-Content '$catatan' "`$PID|`$admin|`$(`$PWD.ProviderPath)|`$([Uji.Konsol]::Latar())"
+  Set-Content '$catatan' "`$PID|`$admin|`$(`$PWD.ProviderPath)|`$awal"
   'PS> '
 }
 "@
+# Pembanding: tanpa tombol, Windows membuka jendela PowerShell dengan latar biru.
+$langsung = Start-Process powershell -PassThru
+Pastikan (Tunggu { (Get-Content $catatan -Raw -ErrorAction SilentlyContinue) -match '\S' } 45) 'PowerShell pembanding terbuka'
+$biru = ((Get-Content $catatan -Raw).Trim() -split '\|')[3]
+Write-Host "Latar PowerShell yang dibuka langsung: $biru"
+Pastikan ($biru -like '562401,*') 'jendela pembanding berlatar biru'
+Stop-Process -Id $langsung.Id
+Remove-Item $catatan
 Pastikan ((MintaPowershell 'https://jahat.test') -like '403*' -and (MintaPowershell '') -like '403*') 'situs lain tidak bisa membuka PowerShell'
 Start-Sleep -Seconds 3
 Pastikan (-not (Test-Path $catatan)) 'permintaan yang ditolak tidak menjalankan PowerShell'
@@ -133,7 +142,7 @@ $id, $admin, $letak, $latar = (Get-Content $catatan -Raw).Trim() -split '\|'
 Write-Host "PowerShell: admin=$admin, folder=$letak, latar=$latar"
 Pastikan ($admin -eq 'True') 'PowerShell berjalan sebagai administrator'
 Pastikan ($letak -eq "$folderKerja") 'PowerShell terbuka di folder pilihan'
-Pastikan ($latar -eq '0c0c0c,0c0c0c') 'latar PowerShell hitam, bukan biru'
+Pastikan ($latar -like '0c0c0c,*') 'latar PowerShell hitam sejak awal'
 Pastikan ($null -ne (Get-Process -Id $id -ErrorAction SilentlyContinue)) 'jendela PowerShell tetap terbuka'
 Stop-Process -Id $id
 Remove-Item $profil
