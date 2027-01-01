@@ -69,3 +69,34 @@ test('latar pixel bisa dipilih lagi dan pilihannya tersimpan', async ({ page }) 
   await page.getByRole('tab', { name: 'Gambar' }).click();
   await expect(page.locator('[data-siap] canvas')).toHaveCount(0);
 });
+
+test('gambar baru hilang dari layar setelah benar-benar terhapus', async ({ page }) => {
+  await page.goto('/');
+  await tungguSiap(page);
+  const latar = page.locator('[data-latar="gambar"]');
+  await page.getByLabel('Berkas gambar latar').setInputFiles(gambar);
+  await expect(latar.locator('img')).toBeVisible();
+  await bukaPanel(page, 'latar');
+
+  await page.evaluate(
+    () =>
+      new Promise<void>((siap) => {
+        const minta = indexedDB.open('dp-latar');
+        minta.onsuccess = () => {
+          const tempat = minta.result.transaction('gambar', 'readwrite').objectStore('gambar');
+          const batas = performance.now() + 1500;
+          const tahan = () => {
+            if (performance.now() < batas) tempat.count().onsuccess = tahan;
+            else minta.result.close();
+          };
+          tahan();
+          siap();
+        };
+      }),
+  );
+  await page.getByRole('button', { name: 'Hapus gambar' }).click();
+  await expect(latar.locator('img')).toHaveCount(0);
+  await page.reload();
+  await tungguSiap(page);
+  await expect(latar.locator('img')).toHaveCount(0);
+});

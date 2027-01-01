@@ -87,10 +87,10 @@ export async function simpanGambarLatar(berkas: File): Promise<string | null> {
 }
 
 export async function hapusGambarLatar() {
-  pasang(null);
   try {
     await jalankan('readwrite', (t) => t.delete(KUNCI));
   } catch {
     /* tidak ada yang tersimpan */
   }
+  pasang(null);
 }
