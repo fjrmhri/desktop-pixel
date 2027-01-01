@@ -6,6 +6,9 @@ import { MARGIN, UKURAN_WIDGET, type AreaPanel, type StatusWidget } from './tata
 
 export type IdTetap = 'kontribusi' | 'token' | 'hariIni' | 'komputer';
 
+/** Yang lebih dulu menang bila layar terlalu kecil untuk semuanya. */
+export const URUTAN_TETAP: IdTetap[] = ['kontribusi', 'token', 'hariIni', 'komputer'];
+
 /** Sisi satu petak titik dalam piksel. */
 export const PETAK = 11;
 const MAKS_PEKAN = 53;
@@ -65,6 +68,18 @@ export function widgetTertutup(
     else terisi.push(kotak);
   }
   return tertutup;
+}
+
+/** Tempat widget tetap yang masih terlihat di sela panel yang terbuka. */
+export function tetapTerlihat(
+  pilihan: Record<IdTetap, boolean>,
+  widget: Record<string, StatusWidget>,
+  area: Area,
+): Kotak[] {
+  const letak = letakTetap(area);
+  const tampil = URUTAN_TETAP.filter((id) => pilihan[id]);
+  const tertutup = widgetTertutup(letak, tampil, widget, area);
+  return tampil.filter((id) => !tertutup.has(id)).map((id) => letak.kotak[id]);
 }
 
 export interface RingkasanAgenda {

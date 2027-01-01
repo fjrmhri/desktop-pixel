@@ -120,3 +120,30 @@ test('kontribusi yang gagal diambil memakai data terakhir', async ({ page }) => 
   await expect(tetap(page, 'kontribusi')).toContainText('dalam setahun terakhir');
   await expect(tetap(page, 'kontribusi')).toContainText('Terputus, data');
 });
+
+test('tab Pantau berukuran sama dan tidak menutupi widget kontribusi', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('dp:tata-letak')) return;
+    // Tata letak v3: tab Komputer terbuka tepat di atas widget kontribusi.
+    const s = { xRel: 0.1, yRel: 0.3, lebar: 340, terlihat: false, diciutkan: false, z: 11 };
+    const widget = {
+      komputer: { ...s, tinggi: 300, terlihat: true },
+      token: { ...s, tinggi: 490 },
+      github: { ...s, tinggi: 400 },
+    };
+    localStorage.setItem(
+      'dp:tata-letak',
+      JSON.stringify({ state: { widget, zTertinggi: 11 }, version: 3 }),
+    );
+  });
+  await page.goto('/');
+  await tungguSiap(page);
+  const kotak: unknown[] = [];
+  for (const id of ['komputer', 'token', 'github'] as const) {
+    await bukaPanel(page, id);
+    kotak.push(await page.locator(`[data-widget="${id}"]`).boundingBox());
+    await expect(tetap(page, 'kontribusi')).toHaveAttribute('data-tertutup', 'false');
+  }
+  expect(kotak[1]).toEqual(kotak[0]);
+  expect(kotak[2]).toEqual(kotak[0]);
+});

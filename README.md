@@ -37,7 +37,7 @@ Pilih jenisnya di **Suasana → Latar** atau **Pengaturan → Tampilan**.
 
 ### Panel
 
-Saat pertama dibuka hanya widget dan catatan yang tampil. Panel lain dibuka dari dok dan dikelompokkan menjadi empat menu. Tiap menu adalah satu panel dengan tab, dan tab yang terakhir dibuka diingat.
+Saat pertama dibuka hanya widget dan catatan yang tampil. Panel lain dibuka dari dok dan dikelompokkan menjadi empat menu. Tiap menu adalah satu panel dengan tab, dan tab yang terakhir dibuka diingat. Ukuran panel Pantau sama di semua tabnya.
 
 | Menu    | Tab                     |
 | ------- | ----------------------- |
@@ -67,7 +67,7 @@ Panel GitHub mengambil data langsung dari API GitHub tanpa login, jadi repo priv
 
 ### Widget
 
-Widget tampil otomatis tanpa bingkai di sudut wallpaper. Tiap widget, termasuk jam, bisa disembunyikan di **Pengaturan → Tampilan → Widget**. Klik widget untuk membuka panel lengkapnya. Widget yang tertutup panel memudar sampai panelnya ditutup, dan di layar yang lebih sempit dari 900 piksel hanya jam yang tampil.
+Widget tampil otomatis tanpa bingkai di sudut wallpaper. Tiap widget, termasuk jam, bisa disembunyikan di **Pengaturan → Tampilan → Widget**. Klik widget untuk membuka panel lengkapnya. Widget yang tertutup panel memudar sampai panelnya ditutup; panel Pantau dibuka di tempat yang tidak menutupi widget selama ruangnya cukup. Di layar yang lebih sempit dari 900 piksel hanya jam yang tampil.
 
 | Widget            | Tempat      | Isi                                                                                           |
 | ----------------- | ----------- | --------------------------------------------------------------------------------------------- |

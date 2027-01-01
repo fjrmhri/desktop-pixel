@@ -15,6 +15,8 @@ export interface Grup {
   ikon: NamaIkon;
   /** Panel yang berbagi satu tempat; hanya satu yang tampil pada satu waktu. */
   tab: { id: IdWidget; label: string }[];
+  /** Tinggi ikut diteruskan saat tab diganti, sehingga ukuran panel tidak berubah. */
+  samaTinggi?: boolean;
 }
 
 export const DAFTAR_GRUP: Grup[] = [
@@ -50,6 +52,7 @@ export const DAFTAR_GRUP: Grup[] = [
     id: 'pantau',
     label: 'Pantau',
     ikon: 'komputer',
+    samaTinggi: true,
     tab: [
       { id: 'komputer', label: 'Komputer' },
       { id: 'token', label: 'Token' },
@@ -73,20 +76,23 @@ export function tabTampil(widget: DaftarStatus, grup: Grup): IdWidget | undefine
 
 const batasi = (n: number, min: number, maks: number) => Math.min(Math.max(n, min), maks);
 
-/** Panel `id` menempati tempat dan lebar panel lain di grupnya, tetapi tingginya tetap sendiri. */
+/** Panel `id` menempati tempat dan lebar panel lain di grupnya; tingginya sendiri kecuali `samaTinggi`. */
 export function ikutiTempat(widget: DaftarStatus, id: IdWidget, asal: IdWidget): StatusWidget {
-  const { xRel, yRel, lebar, sementara } = widget[asal];
+  const { xRel, yRel, lebar, tinggi, sementara } = widget[asal];
   const { minLebar, maksLebar } = UKURAN_WIDGET[id];
+  const samaTinggi = grupDari(id)?.samaTinggi;
   const status: StatusWidget = {
     ...widget[id],
     xRel,
     yRel,
     lebar: batasi(lebar, minLebar, maksLebar),
   };
+  if (samaTinggi) status.tinggi = tinggi;
   delete status.sementara;
   if (sementara?.xRel !== undefined && sementara.yRel !== undefined) {
     const tempat: TempatSementara = { xRel: sementara.xRel, yRel: sementara.yRel };
     if (sementara.lebar !== undefined) tempat.lebar = batasi(sementara.lebar, minLebar, maksLebar);
+    if (samaTinggi && sementara.tinggi !== undefined) tempat.tinggi = sementara.tinggi;
     status.sementara = tempat;
   }
   return status;
@@ -116,4 +122,18 @@ export function satukanGrup(lama: TataLetak): TataLetak & { tab: TabTerakhir } {
     }
   }
   return { widget, zTertinggi: lama.zTertinggi, tab };
+}
+
+/**
+ * Tata letak v3 menyimpan tinggi berbeda untuk tiap tab Pantau. Panelnya ditutup sekali agar saat
+ * dibuka lagi tempatnya dicari ulang dengan ukuran baru.
+ */
+export function samakanTinggi(lama: DaftarStatus): DaftarStatus {
+  const widget = { ...lama };
+  for (const { id } of DAFTAR_GRUP.filter((g) => g.samaTinggi).flatMap((g) => g.tab)) {
+    if (!widget[id]) continue;
+    widget[id] = { ...widget[id], tinggi: UKURAN_WIDGET[id].tinggi, terlihat: false };
+    delete widget[id].sementara;
+  }
+  return widget;
 }
