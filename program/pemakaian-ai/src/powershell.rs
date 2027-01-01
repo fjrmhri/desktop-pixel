@@ -44,21 +44,26 @@ pub fn baca_folder(berkas: &Path) -> Result<String, Hasil> {
     Ok(isi.folder)
 }
 
-/// Warna ke-5 adalah latar biru bawaan jendela PowerShell. Yang diganti paletnya, bukan warna
-/// teksnya, supaya latar tetap hitam setelah PSReadLine mengembalikan warna ke bawaan.
-const LATAR_HITAM: &str = "Write-Host -NoNewline ([char]27+']4;5;rgb:0c/0c/0c'+[char]7)";
-
+/// Argumen `cmd.exe` yang menjalankan PowerShell di `folder`.
+///
+/// Windows memberi latar biru pada jendela yang dibuat oleh `powershell.exe` sendiri. Jendela yang
+/// dibuat `cmd.exe` hitam sejak awal, dan PowerShell di dalamnya memakai warna yang sama.
 /// Folder dipindah lewat perintah karena proses admin bisa dimulai di `System32`.
-pub fn argumen(folder: &str) -> String {
+pub fn argumen(powershell: &str, folder: &str) -> String {
     let mut aman = String::with_capacity(folder.len());
     for huruf in folder.chars() {
-        // PowerShell juga menganggap kutip tunggal melengkung sebagai penutup teks.
-        if matches!(huruf, '\'' | '\u{2018}'..='\u{201b}') {
-            aman.push(huruf);
+        match huruf {
+            // PowerShell juga menganggap kutip tunggal melengkung sebagai penutup teks.
+            '\'' | '\u{2018}'..='\u{201b}' => aman.extend([huruf, huruf]),
+            // `cmd.exe` mengganti %NAMA% walau di dalam kutip, dan tidak punya cara meloloskannya.
+            '%' => aman.push_str("'+[char]37+'"),
+            _ => aman.push(huruf),
         }
-        aman.push(huruf);
     }
-    format!("-NoExit -Command \"{LATAR_HITAM}; Set-Location -LiteralPath '{aman}'\"")
+    format!(
+        "/d /v:off /s /c \"title Windows PowerShell& \"{powershell}\" -NoExit -Command \
+         \"Set-Location -LiteralPath ('{aman}')\"\""
+    )
 }
 
 pub struct Powershell {
@@ -107,8 +112,9 @@ fn jalankan(folder: &str) -> Hasil {
         return Hasil::Gagal;
     }
     let sistem = String::from_utf16_lossy(&sistem[..n]);
-    let program = lebar(&format!(r"{sistem}\WindowsPowerShell\v1.0\powershell.exe"));
-    let (kerja, argumen, folder) = (lebar("runas"), lebar(&argumen(folder)), lebar(folder));
+    let program = lebar(&format!(r"{sistem}\cmd.exe"));
+    let argumen = argumen(&format!(r"{sistem}\WindowsPowerShell\v1.0\powershell.exe"), folder);
+    let (kerja, argumen, folder) = (lebar("runas"), lebar(&argumen), lebar(folder));
     // SAFETY: semua teks diakhiri nol dan hidup selama pemanggilan; COM ditutup hanya bila dibuka.
     unsafe {
         let com =

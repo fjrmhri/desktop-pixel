@@ -277,10 +277,12 @@ fn powershell_json_diperiksa_sebelum_dipakai() {
 
 #[test]
 fn nama_folder_tidak_bisa_menjadi_perintah() {
-    let biasa = argumen(r"D:\Folder Kerja");
-    assert!(biasa.starts_with("-NoExit -Command \""));
-    assert!(biasa.ends_with(r#"; Set-Location -LiteralPath 'D:\Folder Kerja'""#));
-    assert_eq!(biasa.matches('"').count(), 2);
-    assert!(argumen("D:\\a'; calc").ends_with("'D:\\a''; calc'\""));
-    assert!(argumen("D:\\a\u{2019}; calc").ends_with("'D:\\a\u{2019}\u{2019}; calc'\""));
+    let perintah = |folder: &str| argumen(r"C:\ps.exe", folder);
+    assert_eq!(
+        perintah(r"D:\Folder Kerja"),
+        r#"/d /v:off /s /c "title Windows PowerShell& "C:\ps.exe" -NoExit -Command "Set-Location -LiteralPath ('D:\Folder Kerja')"""#
+    );
+    assert!(perintah("D:\\a'; calc").ends_with("('D:\\a''; calc')\"\""));
+    assert!(perintah("D:\\a\u{2019}; calc").ends_with("('D:\\a\u{2019}\u{2019}; calc')\"\""));
+    assert!(perintah(r"D:\%PATH%").ends_with(r#"('D:\'+[char]37+'PATH'+[char]37+'')"""#));
 }

@@ -93,7 +93,7 @@ Write-Host ('RAM: {0:n1} MB working set, {1:n1} MB privat; berkas {2:n1} MB' -f 
 $halaman = 'https://desktop-pixel.vercel.app'
 Pastikan ((MintaPowershell $halaman) -match 'belum-diatur') 'tanpa powershell.json tidak ada yang dibuka'
 $paket = New-Item -ItemType Directory "$env:RUNNER_TEMP\paket powershell"
-$folderKerja = New-Item -ItemType Directory "$env:RUNNER_TEMP\folder kerja's"
+$folderKerja = New-Item -ItemType Directory "$env:RUNNER_TEMP\folder %OS% & kerja's"
 $catatan = "$env:RUNNER_TEMP\prompt.txt"
 Copy-Item $Program "$paket\pemakaian-ai.exe"
 @{ folder = "$folderKerja" } | ConvertTo-Json | Set-Content "$paket\powershell.json" -Encoding utf8BOM
@@ -118,12 +118,32 @@ public static string Latar() {
   return i.warna[(i.atribut >> 4) & 15].ToString("x6") + "," + i.warna[5].ToString("x6");
 }
 '@
+`$awal = [Uji.Konsol]::Latar()
 function prompt {
   `$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-  Set-Content '$catatan' "`$PID|`$admin|`$(`$PWD.ProviderPath)|`$([Uji.Konsol]::Latar())"
+  Set-Content '$catatan' "`$PID|`$admin|`$(`$PWD.ProviderPath)|`$awal"
   'PS> '
 }
 "@
+# Pembanding: tanpa tombol, Windows membuka jendela PowerShell dengan latar biru.
+# Warna dan jenis konsol disamakan dulu dengan Windows biasa: konsol klasik, bukan Windows Terminal.
+$mulaiKonsol = 'HKCU:\Console\%%Startup'
+Write-Host "Terminal bawaan runner: $((Get-ItemProperty $mulaiKonsol).DelegationConsole)"
+'DelegationConsole', 'DelegationTerminal' | ForEach-Object {
+  Set-ItemProperty $mulaiKonsol $_ '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}'
+}
+$kunciKonsol = (Get-Item HKCU:\).OpenSubKey('Console', $true).CreateSubKey('%SystemRoot%_System32_WindowsPowerShell_v1.0_powershell.exe')
+$kunciKonsol.SetValue('ColorTable05', 0x562401, 'DWord')
+$kunciKonsol.SetValue('ColorTable06', 0xf0edee, 'DWord')
+$kunciKonsol.SetValue('ScreenColors', 0x56, 'DWord')
+$kunciKonsol.Close()
+$langsung = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -PassThru
+Pastikan (Tunggu { (Get-Content $catatan -Raw -ErrorAction SilentlyContinue) -match '\S' } 45) 'PowerShell pembanding terbuka'
+$biru = ((Get-Content $catatan -Raw).Trim() -split '\|')[3]
+Write-Host "Latar PowerShell yang dibuka langsung: $biru; konsol: $((Get-Process conhost, OpenConsole, WindowsTerminal -ErrorAction SilentlyContinue).ProcessName -join ', ')"
+Pastikan ($biru -like '562401,*') 'jendela pembanding berlatar biru'
+Stop-Process -Id $langsung.Id
+Remove-Item $catatan
 Pastikan ((MintaPowershell 'https://jahat.test') -like '403*' -and (MintaPowershell '') -like '403*') 'situs lain tidak bisa membuka PowerShell'
 Start-Sleep -Seconds 3
 Pastikan (-not (Test-Path $catatan)) 'permintaan yang ditolak tidak menjalankan PowerShell'
@@ -133,7 +153,7 @@ $id, $admin, $letak, $latar = (Get-Content $catatan -Raw).Trim() -split '\|'
 Write-Host "PowerShell: admin=$admin, folder=$letak, latar=$latar"
 Pastikan ($admin -eq 'True') 'PowerShell berjalan sebagai administrator'
 Pastikan ($letak -eq "$folderKerja") 'PowerShell terbuka di folder pilihan'
-Pastikan ($latar -eq '0c0c0c,0c0c0c') 'latar PowerShell hitam, bukan biru'
+Pastikan ($latar -like '0c0c0c,*') 'latar PowerShell hitam sejak awal'
 Pastikan ($null -ne (Get-Process -Id $id -ErrorAction SilentlyContinue)) 'jendela PowerShell tetap terbuka'
 Stop-Process -Id $id
 Remove-Item $profil
