@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAFTAR_GRUP, grupDari, ikutiTempat, satukanGrup, tabTampil } from './grup';
+import { DAFTAR_GRUP, grupDari, ikutiTempat, samakanTinggi, satukanGrup, tabTampil } from './grup';
 import { hitungTataLetakDefault, UKURAN_WIDGET } from './tataLetak';
 
 const dasar = () => hitungTataLetakDefault(1816, 1008, [], 0).widget;
@@ -22,16 +22,31 @@ describe('grup panel', () => {
     expect(hasil.sementara).toBeUndefined();
   });
 
-  it('tempat sementara diteruskan tanpa tinggi, dan lebar mengikuti batas panel', () => {
+  it('tempat sementara diteruskan tanpa tinggi dan lebarnya mengikuti batas panel', () => {
     const widget = dasar();
-    widget.token = {
-      ...widget.token,
-      lebar: 520,
+    widget.jurnal = {
+      ...widget.jurnal,
+      lebar: 560,
       sementara: { xRel: 0.1, yRel: 0.3, lebar: 500, tinggi: 320, diciutkan: true },
     };
-    const hasil = ikutiTempat(widget, 'komputer', 'token');
-    expect(hasil.lebar).toBe(UKURAN_WIDGET.komputer.maksLebar);
+    const hasil = ikutiTempat(widget, 'kalender', 'jurnal');
+    expect(hasil.lebar).toBe(UKURAN_WIDGET.kalender.maksLebar);
     expect(hasil.sementara).toEqual({ xRel: 0.1, yRel: 0.3, lebar: 480 });
+  });
+
+  it('tab Pantau berukuran sama, juga setelah ukurannya diubah', () => {
+    const widget = dasar();
+    for (const id of ['token', 'github'] as const)
+      expect(UKURAN_WIDGET[id]).toEqual(UKURAN_WIDGET.komputer);
+    widget.token = {
+      ...widget.token,
+      lebar: 500,
+      tinggi: 600,
+      sementara: { xRel: 0.1, yRel: 0.3, lebar: 400, tinggi: 360 },
+    };
+    const hasil = ikutiTempat(widget, 'komputer', 'token');
+    expect(hasil).toMatchObject({ lebar: 500, tinggi: 600 });
+    expect(hasil.sementara).toEqual(widget.token.sementara);
   });
 });
 
@@ -47,5 +62,17 @@ describe('satukanGrup', () => {
     expect(hasil.widget.tugas).toEqual(widget.tugas);
     expect(hasil.widget.jam.terlihat).toBe(true);
     expect(hasil.tab).toEqual({ harian: 'tugas', suasana: 'musik' });
+  });
+});
+
+describe('samakanTinggi', () => {
+  it('menyamakan tinggi tab Pantau dan tidak menyentuh panel lain', () => {
+    const widget = dasar();
+    widget.komputer = { ...widget.komputer, tinggi: 300, terlihat: true, sementara: { xRel: 0.5 } };
+    widget.tugas = { ...widget.tugas, tinggi: 250, terlihat: true };
+    const hasil = samakanTinggi(widget);
+    expect(hasil.komputer).toEqual({ ...dasar().komputer, terlihat: false });
+    expect(hasil.komputer.tinggi).toBe(hasil.token.tinggi);
+    expect(hasil.tugas).toEqual(widget.tugas);
   });
 });

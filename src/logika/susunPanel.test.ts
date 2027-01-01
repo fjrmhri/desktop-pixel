@@ -7,6 +7,7 @@ import {
   tempatSaatDibuka,
   type Area,
 } from './susunPanel';
+import { tetapTerlihat } from './widgetTetap';
 import { hitungTataLetakDefault, JARAK_BAWAH, LEBAR_DOK, type StatusWidget } from './tataLetak';
 
 type Widget = Record<string, StatusWidget>;
@@ -118,5 +119,36 @@ describe('rapikan panel', () => {
   it('null bila layar terlalu kecil', () => {
     const kecil = { lebar: 500, tinggi: 300, dok: 0 };
     expect(rapikanPanel(terbukaSemua(semua(kecil)), kecil)).toBeNull();
+  });
+});
+
+describe('panel Pantau dan widget tetap', () => {
+  const pilihan = { kontribusi: true, token: true, hariIni: true, komputer: false };
+  const tetap = (widget: Widget, a: Area) =>
+    tetapTerlihat(pilihan, widget, { ...a, posisiDok: 'kanan' });
+
+  it.each([
+    [1280, 800],
+    [1366, 768],
+    [1920, 1080],
+  ])('%ix%i: tidak menutupi widget saat dibuka maupun dirapikan', (lebar, tinggi) => {
+    const a = area(lebar, tinggi);
+    const widget = semua(a);
+    const hindari = tetap(widget, a);
+    expect(hindari).toHaveLength(3);
+    const sementara = tempatSaatDibuka(widget, 'token', a, hindari);
+    const dibuka = { ...widget, token: { ...widget.token, terlihat: true, sementara } };
+    expect(tetap(dibuka, a)).toHaveLength(3);
+    expect(pasanganBertumpuk(dibuka, a)).toEqual([]);
+    const rapi = pasang(dibuka, rapikanPanel(dibuka, a, { id: 'token', hindari })!);
+    expect(tetap(rapi, a)).toHaveLength(3);
+  });
+
+  it('mengorbankan widget bila layar tidak cukup, bukan menumpuk panel', () => {
+    const a = area(1000, 600);
+    const widget = semua(a);
+    const sementara = tempatSaatDibuka(widget, 'token', a, tetap(widget, a));
+    const dibuka = { ...widget, token: { ...widget.token, terlihat: true, sementara } };
+    expect(pasanganBertumpuk(dibuka, a)).toEqual([]);
   });
 });

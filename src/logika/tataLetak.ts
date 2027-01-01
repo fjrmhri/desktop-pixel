@@ -64,6 +64,17 @@ export interface UkuranWidget {
   maksTinggi: number;
 }
 
+/** Tab Pantau berukuran sama agar panelnya tidak berubah saat tab diganti. */
+const UKURAN_PANTAU: UkuranWidget = {
+  lebar: 340,
+  tinggi: 440,
+  dapatDiubahUkuran: true,
+  minLebar: 300,
+  minTinggi: 300,
+  maksLebar: 520,
+  maksTinggi: 640,
+};
+
 export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
   jam: {
     lebar: 360,
@@ -119,24 +130,8 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
     maksLebar: 480,
     maksTinggi: 360,
   },
-  github: {
-    lebar: 340,
-    tinggi: 400,
-    dapatDiubahUkuran: true,
-    minLebar: 300,
-    minTinggi: 300,
-    maksLebar: 520,
-    maksTinggi: 640,
-  },
-  token: {
-    lebar: 340,
-    tinggi: 490,
-    dapatDiubahUkuran: true,
-    minLebar: 300,
-    minTinggi: 300,
-    maksLebar: 520,
-    maksTinggi: 640,
-  },
+  github: UKURAN_PANTAU,
+  token: UKURAN_PANTAU,
   statistik: {
     lebar: 340,
     tinggi: 440,
@@ -146,15 +141,7 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
     maksLebar: 560,
     maksTinggi: 600,
   },
-  komputer: {
-    lebar: 340,
-    tinggi: 300,
-    dapatDiubahUkuran: true,
-    minLebar: 280,
-    minTinggi: 280,
-    maksLebar: 480,
-    maksTinggi: 380,
-  },
+  komputer: UKURAN_PANTAU,
   latar: {
     lebar: 340,
     tinggi: 470,

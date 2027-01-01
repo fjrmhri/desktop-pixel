@@ -40,7 +40,14 @@ import Statistik from './widget/Statistik';
 import Tugas from './widget/Tugas';
 import { grupDari, tabTampil } from '@/logika/grup';
 import { adaYangMenumpuk } from '@/logika/susunPanel';
-import { JARAK_BAWAH, UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
+import { tetapTerlihat } from '@/logika/widgetTetap';
+import {
+  JARAK_BAWAH,
+  UKURAN_WIDGET,
+  jepit,
+  type AreaPanel,
+  type StatusWidget,
+} from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
 
 function alihWidget() {
@@ -64,6 +71,10 @@ function alihDok() {
   const { dokCiut, ubah } = usePengaturan.getState();
   ubah({ dokCiut: !dokCiut });
 }
+
+/** Isi Pantau melengkapi widget, jadi panelnya sebisa mungkin tidak menutupi widget yang tampil. */
+const selaPantau = (widget: Record<string, StatusWidget>, area: AreaPanel) =>
+  tetapTerlihat(usePengaturan.getState().widgetTetap, widget, area);
 
 const PINTASAN: Record<string, () => void> = { h: alihWidget, k: alihKunci, d: alihDok };
 
@@ -207,7 +218,7 @@ export default function AplikasiDesktop() {
     const tata = useTataLetak.getState();
     const grup = grupDari(id);
     const sudahTampil = grup ? tabTampil(tata.widget, grup) : tata.widget[id]?.terlihat;
-    tata.buka(id, area);
+    tata.buka(id, area, area && grup?.id === 'pantau' ? selaPantau(tata.widget, area) : undefined);
     const { widget } = useTataLetak.getState();
     if (area && !sudahTampil && widget[id] && adaYangMenumpuk(widget, id, area))
       useToast
@@ -223,7 +234,16 @@ export default function AplikasiDesktop() {
 
   function rapikan() {
     if (usePengaturan.getState().widgetTersembunyi) alihWidget();
-    const urungkan = useTataLetak.getState().rapikan(viewport);
+    const tata = useTataLetak.getState();
+    const pantau = tabTampil(tata.widget, grupDari('komputer')!);
+    const sela = pantau && {
+      id: pantau,
+      hindari: selaPantau(
+        { ...tata.widget, [pantau]: { ...tata.widget[pantau], terlihat: false } },
+        viewport,
+      ),
+    };
+    const urungkan = tata.rapikan(viewport, sela);
     useToast
       .getState()
       .tampilkan(

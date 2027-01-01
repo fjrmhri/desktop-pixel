@@ -8,8 +8,15 @@ import {
   type TataLetak,
   type TempatSementara,
 } from '@/logika/tataLetak';
-import { grupDari, ikutiTempat, satukanGrup, tabTampil, type TabTerakhir } from '@/logika/grup';
-import { rapikanPanel, tempatSaatDibuka, type Area } from '@/logika/susunPanel';
+import {
+  grupDari,
+  ikutiTempat,
+  samakanTinggi,
+  satukanGrup,
+  tabTampil,
+  type TabTerakhir,
+} from '@/logika/grup';
+import { rapikanPanel, tempatSaatDibuka, type Area, type Kotak } from '@/logika/susunPanel';
 import type { IdWidget } from '@/tipe';
 import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
@@ -23,11 +30,11 @@ interface StoreTataLetak extends TataLetak {
   ubah: (id: string, patch: Partial<StatusWidget>) => void;
   /**
    * Tab lain di grup yang sama ditutup dan tempatnya diteruskan. Tanpa area, panel dibuka di
-   * tempat tersimpannya walau bertumpuk.
+   * tempat tersimpannya walau bertumpuk. `hindari`: widget yang sebaiknya tidak tertutup.
    */
-  buka: (id: string, area: Area | null) => void;
+  buka: (id: string, area: Area | null, hindari?: Kotak[]) => void;
   /** Mengembalikan fungsi pembatal, atau null bila layar terlalu kecil. */
-  rapikan: (area: Area) => (() => void) | null;
+  rapikan: (area: Area, sela?: { id: string; hindari: Kotak[] }) => (() => void) | null;
   pindah: (id: string, x: number, y: number, lw: number, lt: number) => void;
   depan: (id: string) => void;
   tambah: (id: string, status: Omit<StatusWidget, 'z'>) => void;
@@ -82,7 +89,7 @@ export const useTataLetak = create<StoreTataLetak>()(
         set((s) =>
           s.widget[id] ? { widget: { ...s.widget, [id]: terapkan(s.widget[id], patch) } } : s,
         ),
-      buka: (id, area) =>
+      buka: (id, area, hindari) =>
         set((s) => {
           if (!s.widget[id]) return s;
           const widget = { ...s.widget };
@@ -96,16 +103,17 @@ export const useTataLetak = create<StoreTataLetak>()(
             if (lain) widget[lain] = terapkan(widget[lain], { terlihat: false });
           }
           widget[id] = terapkan(widget[id], { terlihat: true, diciutkan: false });
-          if (!terlihat && !lain && area) widget[id].sementara = tempatSaatDibuka(widget, id, area);
+          if (!terlihat && !lain && area)
+            widget[id].sementara = tempatSaatDibuka(widget, id, area, hindari);
           return {
             ...bawaKeDepan({ widget, zTertinggi: s.zTertinggi }, id),
             tab: grup ? { ...s.tab, [grup.id]: id as IdWidget } : s.tab,
             diganti: lain ? id : null,
           };
         }),
-      rapikan: (area) => {
+      rapikan: (area, sela) => {
         const { widget } = get();
-        const tempat = rapikanPanel(widget, area);
+        const tempat = rapikanPanel(widget, area, sela);
         if (!tempat) return null;
         const lama = Object.fromEntries(
           Object.keys(tempat).map((id) => [id, widget[id].sementara]),
@@ -137,16 +145,16 @@ export const useTataLetak = create<StoreTataLetak>()(
       name: 'dp:tata-letak',
       onRehydrateStorage: () => (_state, galat) =>
         pulihkanJikaGalat('dp:tata-letak', 'tata letak', galat),
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => penyimpananAman),
       migrate: (state, versi) => {
         const lama = state as StoreTataLetak;
-        if (versi >= 3) return lama;
-        if (versi === 2)
-          return {
-            ...lama,
-            ...satukanGrup({ widget: lama.widget ?? {}, zTertinggi: lama.zTertinggi }),
-          };
+        if (versi >= 4) return lama;
+        if (versi >= 2) {
+          const isi = { widget: lama.widget ?? {}, zTertinggi: lama.zTertinggi };
+          const satu = versi === 2 ? satukanGrup(isi) : isi;
+          return { ...lama, ...satu, widget: samakanTinggi(satu.widget) };
+        }
         // Tata letak v1 dibuat untuk panel lama yang selalu terbuka; hanya catatan yang dibawa.
         const widget = Object.fromEntries(
           Object.entries(lama.widget ?? {}).filter(([id]) => id.startsWith('catatan:')),
