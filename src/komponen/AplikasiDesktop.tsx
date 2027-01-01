@@ -5,6 +5,7 @@ import KanvasAdegan from '@/adegan/KanvasAdegan';
 import { useDebug } from '@/kait/useDebug';
 import { useGantiLatar } from '@/kait/useGantiLatar';
 import { useKeadaanAdegan } from '@/kait/useKeadaanAdegan';
+import { usePemakaianLatar } from '@/kait/usePemakaianLatar';
 import { usePomodoroLatar } from '@/kait/usePomodoroLatar';
 import { KonteksViewport, useViewportState } from '@/kait/useViewport';
 import { isiDataContohJikaPerlu } from '@/layanan/dataContoh';
@@ -20,6 +21,7 @@ import { usePomodoro } from '@/penyimpanan/pomodoro';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import { useToast } from '@/penyimpanan/toast';
 import LatarGambar, { AjakanGambar } from './LatarGambar';
+import WidgetTetap from './tetap/WidgetTetap';
 import BatasGalat from './ui/BatasGalat';
 import Dok from './ui/Dok';
 import Toast from './ui/Toast';
@@ -71,6 +73,7 @@ export default function AplikasiDesktop() {
   const debug = useDebug();
   const keadaan = useKeadaanAdegan();
   usePomodoroLatar();
+  usePemakaianLatar(viewport.ringkas);
   const pixel = usePengaturan((s) => s.jenisLatar === 'pixel');
   const gantiLatar = useGantiLatar(pixel && !keadaan.beku);
   const suasanaAktif = usePengaturan((s) => s.suasana);
@@ -279,6 +282,9 @@ export default function AplikasiDesktop() {
           />
         )}
         {!pixel && !debug.sembunyikanWidget && <AjakanGambar />}
+        {!debug.sembunyikanWidget && !tersembunyi && !viewport.ringkas && (
+          <WidgetTetap onBukaPanel={bukaPanel} />
+        )}
         {debug.sembunyikanWidget || tersembunyi ? null : viewport.ringkas ? (
           <div className={gaya.panelRingkas}>
             {urutanRingkas.map((w) => (

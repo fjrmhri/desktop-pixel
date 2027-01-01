@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { jalurTitik, susunTitik, TINGGI_TITIK } from './titik';
 
 describe('angka dari titik', () => {
-  it.each([...'0123456789:'])('%s memenuhi petaknya', (huruf) => {
+  it.each([...'0123456789:,'])('%s memenuhi petaknya', (huruf) => {
     const { lebar, nyala, padam } = susunTitik(huruf);
     expect(nyala.length + padam.length).toBe(lebar * TINGGI_TITIK);
     expect(nyala.length).toBeGreaterThan(0);

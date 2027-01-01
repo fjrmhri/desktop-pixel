@@ -12,6 +12,7 @@ Aplikasi ini berjalan sepenuhnya di browser: tanpa backend, akun, atau variabel 
 
 - [Fitur](#fitur)
 - [Memasang sebagai wallpaper Windows](#memasang-sebagai-wallpaper-windows)
+- [Widget kontribusi GitHub](#widget-kontribusi-github)
 - [Panel Token AI](#panel-token-ai)
 - [Tombol PowerShell](#tombol-powershell)
 - [Pengembangan](#pengembangan)
@@ -36,7 +37,7 @@ Pilih jenisnya di **Suasana → Latar** atau **Pengaturan → Tampilan**.
 
 ### Panel
 
-Saat pertama dibuka hanya jam dan catatan yang tampil. Panel lain dibuka dari dok dan dikelompokkan menjadi empat menu. Tiap menu adalah satu panel dengan tab, dan tab yang terakhir dibuka diingat.
+Saat pertama dibuka hanya widget dan catatan yang tampil. Panel lain dibuka dari dok dan dikelompokkan menjadi empat menu. Tiap menu adalah satu panel dengan tab, dan tab yang terakhir dibuka diingat.
 
 | Menu    | Tab                     |
 | ------- | ----------------------- |
@@ -63,6 +64,18 @@ Tombol **Lainnya** di dok berisi catatan baru, jam, sembunyikan panel, rapikan p
 | Komputer  | pemakaian CPU, GPU, RAM, dan jaringan ([hanya lewat Lively](#memasang-sebagai-wallpaper-windows)) |
 
 Panel GitHub mengambil data langsung dari API GitHub tanpa login, jadi repo privat tidak didukung dan jatahnya [60 permintaan per jam per alamat IP](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). Panel yang terbuka memperbarui diri tiap 15 menit. Jangan menaruh token di kode, karena halaman ini terbuka untuk publik.
+
+### Widget
+
+Widget tampil otomatis tanpa bingkai di sudut wallpaper. Tiap widget, termasuk jam, bisa disembunyikan di **Pengaturan → Tampilan → Widget**. Klik widget untuk membuka panel lengkapnya. Widget yang tertutup panel memudar sampai panelnya ditutup, dan di layar yang lebih sempit dari 900 piksel hanya jam yang tampil.
+
+| Widget            | Tempat      | Isi                                                                                           |
+| ----------------- | ----------- | --------------------------------------------------------------------------------------------- |
+| Jam dan cuaca     | kiri atas   | sapaan, waktu, tanggal, dan cuaca                                                             |
+| Kontribusi GitHub | kiri bawah  | kalender kontribusi setahun ([perlu token di server](#widget-kontribusi-github))              |
+| Token AI          | kanan bawah | token hari ini dan grafik 7 hari ([perlu program kecil](#panel-token-ai))                     |
+| Hari ini          | kanan atas  | agenda berikutnya dan kemajuan tugas                                                          |
+| Komputer          | tengah atas | CPU, GPU, dan RAM; bawaannya mati ([hanya lewat Lively](#memasang-sebagai-wallpaper-windows)) |
 
 ### Tata letak dan tampilan
 
@@ -104,9 +117,19 @@ Lively hanya membaca kartu jaringan pertama yang dilaporkan Windows. Nama kartun
 
 Tanpa Lively, buka aplikasi di browser lalu pilih **Lainnya → Layar penuh** di dok atau tekan F11.
 
+## Widget kontribusi GitHub
+
+Kalender kontribusi hanya tersedia lewat [API GraphQL GitHub](https://docs.github.com/en/graphql/reference/users), yang [diakses dengan token](https://docs.github.com/en/graphql/guides/forming-calls-with-graphql). Karena itu datanya diambil server lewat `/api/kontribusi`, dan token tidak pernah sampai ke browser.
+
+1. Buat [fine-grained token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) dengan akses repositori publik saja dan tanpa izin tambahan. Jawaban `/api/kontribusi` bisa dibuka siapa saja, jadi jangan memakai token yang bisa membaca data privat.
+2. Simpan sebagai variabel lingkungan `TOKEN_GITHUB` di Vercel (jenis Secret, lingkungan Production), atau di `.env.local` untuk pengembangan. Jangan memakai awalan `NEXT_PUBLIC_`.
+3. Deploy ulang agar variabelnya terbaca.
+
+Akun yang ditampilkan diatur oleh `AKUN_KONTRIBUSI` di `src/logika/kontribusi.ts`. Server menyimpan hasilnya 15 menit dan widget memperbarui diri tiap 30 menit. Bila GitHub tidak terjangkau atau token kedaluwarsa, widget menampilkan data terakhir beserta waktunya.
+
 ## Panel Token AI
 
-Tab **Token** di menu **Pantau** menampilkan pemakaian token Claude dan Antigravity per hari dan per model, untuk 7 atau 30 hari terakhir. Angkanya dibaca oleh program kecil **Pemakaian AI** di komputermu, bukan dari internet.
+Tab **Token** di menu **Pantau** dan widget Token AI menampilkan pemakaian token Claude dan Antigravity per hari dan per model, untuk 7 atau 30 hari terakhir. Angkanya dibaca oleh program kecil **Pemakaian AI** di komputermu, bukan dari internet.
 
 ### Memasang di Windows
 
@@ -168,7 +191,7 @@ Dibangun dengan Next.js 16, React 19, TypeScript, dan Zustand. Adegan pixel diga
 | Folder                  | Isi                                                                        |
 | ----------------------- | -------------------------------------------------------------------------- |
 | `src/adegan/`           | mesin gambar kanvas, lapisan adegan, dan sprite                            |
-| `src/komponen/`         | dok, panel, dan komponen antarmuka                                         |
+| `src/komponen/`         | dok, panel, widget, dan komponen antarmuka                                 |
 | `src/logika/`           | logika murni beserta unit test                                             |
 | `src/layanan/`          | cuaca, lokasi, musik, GitHub, dan sambungan ke program lokal               |
 | `src/penyimpanan/`      | data yang tersimpan di browser (Zustand)                                   |

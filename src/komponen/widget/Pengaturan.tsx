@@ -5,6 +5,7 @@ import { DAFTAR_LATAR, NAMA_LATAR } from '@/adegan/latar/daftar';
 import { useViewport } from '@/kait/useViewport';
 import { PILIHAN_JEDA_LATAR } from '@/logika/gantiLatar';
 import type { JarakTaskbar, PosisiDok } from '@/logika/tataLetak';
+import type { IdTetap } from '@/logika/widgetTetap';
 import Masukan from '@/komponen/ui/Masukan';
 import PilihGambar from '@/komponen/ui/PilihGambar';
 import Modal from '@/komponen/ui/Modal';
@@ -185,6 +186,35 @@ function PilihLatar() {
         pilihan={PILIHAN_JEDA_LATAR}
         onUbah={(v) => ubah({ jedaLatar: v || 'mati', latarSejak: Date.now() })}
       />
+    </Bagian>
+  );
+}
+
+const WIDGET_TETAP: { id: IdTetap; label: string }[] = [
+  { id: 'kontribusi', label: 'Kontribusi GitHub' },
+  { id: 'token', label: 'Token AI' },
+  { id: 'hariIni', label: 'Hari ini (agenda dan tugas)' },
+  { id: 'komputer', label: 'Komputer (CPU, GPU, RAM)' },
+];
+
+function PilihWidget() {
+  const tetap = usePengaturan((s) => s.widgetTetap);
+  const detik = usePengaturan((s) => s.tampilkanDetik);
+  const ubah = usePengaturan((s) => s.ubah);
+  const jam = useTataLetak((s) => s.widget.jam?.terlihat ?? false);
+  const ubahTata = useTataLetak((s) => s.ubah);
+  return (
+    <Bagian judul="Widget">
+      <Saklar label="Jam dan cuaca" nilai={jam} onUbah={(v) => ubahTata('jam', { terlihat: v })} />
+      <Saklar label="Tampilkan detik" nilai={detik} onUbah={(v) => ubah({ tampilkanDetik: v })} />
+      {WIDGET_TETAP.map(({ id, label }) => (
+        <Saklar
+          key={id}
+          label={label}
+          nilai={tetap[id]}
+          onUbah={(v) => ubah({ widgetTetap: { ...tetap, [id]: v } })}
+        />
+      ))}
     </Bagian>
   );
 }
@@ -388,6 +418,7 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
 
         <Halaman aktif={halaman === 'tampilan'}>
           <PilihLatar />
+          <PilihWidget />
           <Bagian judul="Panel">
             <Pilih
               label="Tema panel"
@@ -402,11 +433,6 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
                 onUbah={(v) => p.ubah({ redupkanLatar: v })}
               />
             )}
-            <Saklar
-              label="Tampilkan detik"
-              nilai={p.tampilkanDetik}
-              onUbah={(v) => p.ubah({ tampilkanDetik: v })}
-            />
             <Saklar
               label="Kurangi animasi"
               nilai={p.kurangiAnimasi ?? sistemKurangi}

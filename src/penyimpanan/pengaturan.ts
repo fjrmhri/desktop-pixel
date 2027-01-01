@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { latarSah } from '@/adegan/latar/daftar';
 import type { JedaLatar } from '@/logika/gantiLatar';
 import type { JarakTaskbar, PosisiDok } from '@/logika/tataLetak';
+import type { IdTetap } from '@/logika/widgetTetap';
 import type { IdLatar, JenisLatar } from '@/tipe';
 import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
@@ -36,6 +37,7 @@ export interface DataPengaturan {
   tema: TemaPanel;
   redupkanLatar: boolean;
   widgetTersembunyi: boolean;
+  widgetTetap: Record<IdTetap, boolean>;
   tataTerkunci: boolean;
   dokCiut: boolean;
   posisiDok: PosisiDok;
@@ -66,6 +68,7 @@ export const PENGATURAN_AWAL: DataPengaturan = {
   tema: 'otomatis',
   redupkanLatar: true,
   widgetTersembunyi: false,
+  widgetTetap: { kontribusi: true, token: true, hariIni: true, komputer: false },
   tataTerkunci: false,
   dokCiut: false,
   posisiDok: 'kanan',
@@ -87,7 +90,11 @@ export const usePengaturan = create<StorePengaturan>()(
       migrate: (state) => state as StorePengaturan,
       merge: (simpan, kini) => {
         const gabung = { ...kini, ...(simpan as Partial<StorePengaturan>) };
-        return { ...gabung, latar: latarSah(gabung.latar) };
+        return {
+          ...gabung,
+          latar: latarSah(gabung.latar),
+          widgetTetap: { ...kini.widgetTetap, ...gabung.widgetTetap },
+        };
       },
       partialize: (s) => {
         const { ubah, ...data } = s;

@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test as dasar, expect, type Page } from '@playwright/test';
 import { grupDari } from '../src/logika/grup';
+import type { Kontribusi } from '../src/logika/kontribusi';
+import { tambahHari, uraiTanggal } from '../src/logika/tanggal';
 import type { IdWidget, JenisLatar } from '../src/tipe';
 
 const geocoding = JSON.parse(
@@ -74,6 +76,25 @@ export function responsGithub(url: string): unknown {
   ];
 }
 
+/** Tanggal di browser uji (WIB), yang bisa berbeda dari tanggal di mesin uji. */
+export const tanggalWib = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+
+/** Setahun yang berakhir hari ini dengan pola tetap; hari ini 12 kontribusi. */
+function responsKontribusi(): Kontribusi {
+  const hariIni = tanggalWib();
+  const hari = 52 * 7 + uraiTanggal(hariIni).getDay() + 1;
+  const tingkat = Array.from({ length: hari }, (_, i) =>
+    i === hari - 1 ? 2 : i % 11 === 3 ? 1 : i % 17 === 5 ? 3 : i % 29 === 6 ? 4 : 0,
+  );
+  const jumlah = tingkat.map((t) => t * 6);
+  return {
+    total: jumlah.reduce((a, b) => a + b, 0),
+    awal: tambahHari(hariIni, 1 - hari),
+    jumlah,
+    tingkat: tingkat.join(''),
+  };
+}
+
 export const test = dasar.extend<{ dataContoh: boolean; jenisLatar: JenisLatar }>({
   jenisLatar: ['gambar', { option: true }],
   dataContoh: [false, { option: true }],
@@ -103,6 +124,7 @@ export const test = dasar.extend<{ dataContoh: boolean; jenisLatar: JenisLatar }
     await page.route('https://api.github.com/**', (route) =>
       route.fulfill({ json: responsGithub(route.request().url()) }),
     );
+    await page.route('**/api/kontribusi', (route) => route.fulfill({ json: responsKontribusi() }));
     await page.addInitScript(() => {
       navigator.geolocation.getCurrentPosition = (_ok, galat) => {
         galat?.({ code: 1, message: 'ditolak' } as GeolocationPositionError);

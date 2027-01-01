@@ -1,0 +1,169 @@
+/** Di bawah panel, yang urutannya mulai dari 10. */
+.widget {
+  position: absolute;
+  z-index: 5;
+  color: #ffffff;
+  line-height: 1.4;
+  user-select: none;
+  animation: muncul 0.16s ease-out;
+  transition:
+    opacity 0.2s,
+    visibility 0.2s;
+}
+
+.widget[data-tertutup='true'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.tombol {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tombol:focus-visible {
+  outline-color: #ffffff;
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+
+.tombol svg {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.tombol small {
+  color: #a6a6a6;
+  font-size: 12.5px;
+}
+
+.judul {
+  display: block;
+  color: #a6a6a6;
+}
+
+.kepala {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 36px;
+  margin: 7px 0 11px;
+}
+
+.tombol .angka {
+  width: auto;
+  height: 32px;
+}
+
+.satuan {
+  align-self: flex-end;
+  margin-left: -8px;
+  font-size: 16px;
+}
+
+.keterangan {
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.keterangan > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rincian {
+  margin-left: auto;
+  line-height: 1.35;
+}
+
+.rincian small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rincian small::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.rincian small[data-sumber='antigravity']::before {
+  scale: 0.56;
+  opacity: 0.8;
+}
+
+.rincian b {
+  margin-left: auto;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.kisi {
+  position: relative;
+  display: block;
+}
+
+.bulan {
+  fill: #a6a6a6;
+  font-size: 1.05px;
+}
+
+.bulan[data-kini='true'] {
+  fill: #ffffff;
+}
+
+.petunjuk {
+  position: absolute;
+  z-index: 1;
+  padding: 3px 9px;
+  border: 1px solid #2e2e2e;
+  border-radius: 8px;
+  background: #090909;
+  font-size: 12.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: 14px -50%;
+}
+
+.petunjuk[data-balik='true'] {
+  translate: calc(-100% - 14px) -50%;
+}
+
+.meter {
+  display: block;
+}
+
+.meter + .meter {
+  margin-top: 14px;
+}
+
+.barisMeter {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+/* Adegan pixel berwarna dan ramai, jadi teks butuh bayangan agar terbaca. */
+:global([data-jenis-latar='pixel']) .widget {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+:global([data-jenis-latar='pixel']) .tombol svg {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+}
+
+:global([data-jenis-latar='pixel']) .tombol :is(small, .judul) {
+  color: #ffffff;
+}
