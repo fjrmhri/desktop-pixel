@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAFTAR_GRUP, grupDari, ikutiTempat, samakanTinggi, satukanGrup, tabTampil } from './grup';
+import { DAFTAR_GRUP, grupDari, ikutiTempat, samakanUkuran, satukanGrup, tabTampil } from './grup';
 import { hitungTataLetakDefault, UKURAN_WIDGET } from './tataLetak';
 
 const dasar = () => hitungTataLetakDefault(1816, 1008, [], 0).widget;
@@ -13,40 +13,25 @@ describe('grup panel', () => {
     expect(grupDari('jam')).toBeUndefined();
   });
 
-  it('tab baru memakai tempat dan lebar tab lama, tetapi tingginya sendiri', () => {
+  it('semua tab satu grup berukuran sama', () => {
+    for (const { tab } of DAFTAR_GRUP)
+      for (const { id } of tab) expect(UKURAN_WIDGET[id]).toEqual(UKURAN_WIDGET[tab[0].id]);
+  });
+
+  it('tab baru memakai tempat dan ukuran tab lama', () => {
     const widget = dasar();
-    widget.kalender = { ...widget.kalender, xRel: 0.4, yRel: 0.2, lebar: 480 };
-    widget.tugas = { ...widget.tugas, tinggi: 300, sementara: { xRel: 0.9 } };
+    widget.kalender = { ...widget.kalender, xRel: 0.4, yRel: 0.2, lebar: 480, tinggi: 600 };
+    widget.tugas = { ...widget.tugas, tinggi: 420, sementara: { xRel: 0.9 } };
     const hasil = ikutiTempat(widget, 'tugas', 'kalender');
-    expect(hasil).toMatchObject({ xRel: 0.4, yRel: 0.2, lebar: 480, tinggi: 300 });
+    expect(hasil).toMatchObject({ xRel: 0.4, yRel: 0.2, lebar: 480, tinggi: 600 });
     expect(hasil.sementara).toBeUndefined();
   });
 
-  it('tempat sementara diteruskan tanpa tinggi dan lebarnya mengikuti batas panel', () => {
+  it('tempat sementara diteruskan dengan ukurannya, tetapi tidak dengan ciutnya', () => {
     const widget = dasar();
-    widget.jurnal = {
-      ...widget.jurnal,
-      lebar: 560,
-      sementara: { xRel: 0.1, yRel: 0.3, lebar: 500, tinggi: 320, diciutkan: true },
-    };
-    const hasil = ikutiTempat(widget, 'kalender', 'jurnal');
-    expect(hasil.lebar).toBe(UKURAN_WIDGET.kalender.maksLebar);
-    expect(hasil.sementara).toEqual({ xRel: 0.1, yRel: 0.3, lebar: 480 });
-  });
-
-  it('tab Pantau berukuran sama, juga setelah ukurannya diubah', () => {
-    const widget = dasar();
-    for (const id of ['token', 'github'] as const)
-      expect(UKURAN_WIDGET[id]).toEqual(UKURAN_WIDGET.komputer);
-    widget.token = {
-      ...widget.token,
-      lebar: 500,
-      tinggi: 600,
-      sementara: { xRel: 0.1, yRel: 0.3, lebar: 400, tinggi: 360 },
-    };
-    const hasil = ikutiTempat(widget, 'komputer', 'token');
-    expect(hasil).toMatchObject({ lebar: 500, tinggi: 600 });
-    expect(hasil.sementara).toEqual(widget.token.sementara);
+    const sementara = { xRel: 0.1, yRel: 0.3, lebar: 500, tinggi: 410 };
+    widget.jurnal = { ...widget.jurnal, sementara: { ...sementara, diciutkan: true } };
+    expect(ikutiTempat(widget, 'kalender', 'jurnal').sementara).toEqual(sementara);
   });
 });
 
@@ -65,14 +50,22 @@ describe('satukanGrup', () => {
   });
 });
 
-describe('samakanTinggi', () => {
-  it('menyamakan tinggi tab Pantau dan tidak menyentuh panel lain', () => {
+describe('samakanUkuran', () => {
+  it('menyamakan tinggi dan menutup panel, kecuali grup yang sudah disamakan', () => {
     const widget = dasar();
-    widget.komputer = { ...widget.komputer, tinggi: 300, terlihat: true, sementara: { xRel: 0.5 } };
-    widget.tugas = { ...widget.tugas, tinggi: 250, terlihat: true };
-    const hasil = samakanTinggi(widget);
-    expect(hasil.komputer).toEqual({ ...dasar().komputer, terlihat: false });
-    expect(hasil.komputer.tinggi).toBe(hasil.token.tinggi);
-    expect(hasil.tugas).toEqual(widget.tugas);
+    widget.tugas = {
+      ...widget.tugas,
+      lebar: 260,
+      tinggi: 250,
+      terlihat: true,
+      sementara: { xRel: 0.5 },
+    };
+    widget.komputer = { ...widget.komputer, tinggi: 600, terlihat: true };
+    const hasil = samakanUkuran(widget, 'pantau');
+    expect(hasil.tugas).toEqual({ ...dasar().tugas, lebar: 300, terlihat: false });
+    expect(hasil.tugas.tinggi).toBe(hasil.kalender.tinggi);
+    expect(hasil.komputer).toEqual(widget.komputer);
+    expect(hasil.jam).toEqual(widget.jam);
+    expect(samakanUkuran(widget).komputer).toEqual({ ...dasar().komputer, terlihat: false });
   });
 });

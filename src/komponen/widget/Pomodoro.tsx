@@ -2,6 +2,7 @@
 
 import AngkaTitik from '@/komponen/ui/AngkaTitik';
 import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
+import Pilihan from '@/komponen/ui/Pilihan';
 import Tab from '@/komponen/ui/Tab';
 import Tombol from '@/komponen/ui/Tombol';
 import { useTimerFokus } from '@/kait/useTimerFokus';
@@ -49,18 +50,15 @@ export default function Pomodoro() {
           </Tombol>
           <Tombol onClick={timer.ulangTimer}>Ulang</Tombol>
         </div>
-        <select
-          aria-label="Pilih tugas fokus"
-          value={tugasFokus ? tugasFokus.id : ''}
-          onChange={(e) => setTugasFokus(e.target.value || null)}
-        >
-          <option value="">Mau fokus ke apa?</option>
-          {tugasAktif.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.teks}
-            </option>
-          ))}
-        </select>
+        <Pilihan
+          label="Pilih tugas fokus"
+          nilai={tugasFokus ? tugasFokus.id : ''}
+          pilihan={[
+            { id: '', label: 'Mau fokus ke apa?' },
+            ...tugasAktif.map((t) => ({ id: t.id, label: t.teks })),
+          ]}
+          onUbah={(id) => setTugasFokus(id || null)}
+        />
         <div className={gaya.kaki}>
           {sesi} sesi hari ini{timer.modeUji && ' · mode uji'}
         </div>

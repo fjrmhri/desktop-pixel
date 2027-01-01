@@ -79,7 +79,8 @@ Widget tampil otomatis tanpa bingkai di sudut wallpaper. Tiap widget, termasuk j
 
 ### Tata letak dan tampilan
 
-- Panel bisa digeser dan diubah ukurannya. Panel yang baru dibuka mencari tempat kosong, dan **Lainnya → Rapikan panel** menyusun semua panel yang terbuka.
+- Panel bisa digeser dan diubah ukurannya. Panel yang baru dibuka mencari tempat kosong, dan panel lain dirapikan bila ruangnya habis. Tab dalam satu panel berukuran sama. **Lainnya → Rapikan panel** menyusun semua panel yang terbuka.
+- Isi panel digulir dengan menyeret isinya atau bilah di sisi kanan, karena Lively tidak meneruskan roda tetikus. Di browser biasa roda tetap berfungsi.
 - Tema panel terang, gelap, atau otomatis. Pada tema gelap, latar pagi sampai sore ikut diredupkan; ini bisa dimatikan di Pengaturan → Tampilan.
 - Dok bisa ditaruh di samping kanan (bawaan), atas, atau bawah.
 

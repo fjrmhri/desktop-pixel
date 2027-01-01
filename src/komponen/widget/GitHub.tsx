@@ -2,8 +2,10 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
+import Gulir from '@/komponen/ui/Gulir';
 import Ikon from '@/komponen/ui/Ikon';
 import Masukan from '@/komponen/ui/Masukan';
+import Pilihan from '@/komponen/ui/Pilihan';
 import Tab from '@/komponen/ui/Tab';
 import Tombol from '@/komponen/ui/Tombol';
 import type { NamaIkon } from '@/komponen/ui/Ikon';
@@ -82,18 +84,20 @@ function Daftar({ data, bagian, jam }: { data: DataRepo; bagian: Bagian; jam: nu
     return <p className={gaya.kosong}>Tidak ada {nama}.</p>;
   }
   return (
-    <ul className={gaya.daftar}>
-      {baris.map((b) => (
-        <li key={b.kunci}>
-          <a href={b.url} target="_blank" rel="noopener noreferrer" title={b.judul}>
-            <span>{b.judul}</span>
-            <small>
-              {b.rincian} · {formatLalu(b.waktu, jam)}
-            </small>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <Gulir>
+      <ul className={gaya.daftar}>
+        {baris.map((b) => (
+          <li key={b.kunci}>
+            <a href={b.url} target="_blank" rel="noopener noreferrer" title={b.judul}>
+              <span>{b.judul}</span>
+              <small>
+                {b.rincian} · {formatLalu(b.waktu, jam)}
+              </small>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Gulir>
   );
 }
 
@@ -134,16 +138,13 @@ function IsiGithub() {
           >
             {akun}
           </Tombol>
-          <select
-            aria-label="Repo GitHub"
-            value={repo}
-            disabled={pilihan.length === 0}
-            onChange={(e) => pilihRepo(e.target.value)}
-          >
-            {pilihan.map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          </select>
+          <Pilihan
+            label="Repo GitHub"
+            nilai={repo}
+            nonaktif={pilihan.length === 0}
+            pilihan={pilihan.map((n) => ({ id: n, label: n }))}
+            onUbah={pilihRepo}
+          />
         </div>
       )}
 

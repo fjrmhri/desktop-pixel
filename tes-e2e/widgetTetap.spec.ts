@@ -51,6 +51,7 @@ test('klik membuka panel, dan widget yang tertutup panel memudar', async ({ page
   await page.goto('/');
   await tetap(page, 'hariIni').getByRole('button', { name: 'Tugas' }).click();
   await expect(page.locator('[data-widget="tugas"]')).toBeVisible();
+  await tombolDok(page, 'Harian').click();
   await tetap(page, 'kontribusi').getByRole('button').click();
   await expect(page.locator('[data-widget="github"]')).toBeVisible();
   await tombolDok(page, 'Pantau').click();

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import Gulir from './Gulir';
 import Ikon from './Ikon';
 import gaya from './Modal.module.css';
 
@@ -75,7 +76,7 @@ export default function Modal({ judul, lebar = 520, samping = false, onTutup, ch
             <Ikon nama="tutup" />
           </button>
         </div>
-        <div className={gaya.isi}>{children}</div>
+        <Gulir className={gaya.isi}>{children}</Gulir>
       </div>
     </div>
   );

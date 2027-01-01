@@ -9,6 +9,7 @@ import type { IdTetap } from '@/logika/widgetTetap';
 import Masukan from '@/komponen/ui/Masukan';
 import PilihGambar from '@/komponen/ui/PilihGambar';
 import Modal from '@/komponen/ui/Modal';
+import Pilihan from '@/komponen/ui/Pilihan';
 import Saklar from '@/komponen/ui/Saklar';
 import Tab from '@/komponen/ui/Tab';
 import Tombol from '@/komponen/ui/Tombol';
@@ -91,17 +92,7 @@ function Pilih<T extends string>({
 }) {
   return (
     <Baris label={label}>
-      <select
-        className={gaya.pilih}
-        value={nilai}
-        onChange={(e) => onUbah(e.target.value as T | '')}
-      >
-        {pilihan.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.label}
-          </option>
-        ))}
-      </select>
+      <Pilihan label={label} nilai={nilai} pilihan={pilihan} onUbah={onUbah} />
     </Baris>
   );
 }

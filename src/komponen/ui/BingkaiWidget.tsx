@@ -11,10 +11,11 @@ import {
 import { useSeret } from '@/kait/useSeret';
 import { useViewport } from '@/kait/useViewport';
 import { grupDari, type Grup } from '@/logika/grup';
-import { statusTampil } from '@/logika/susunPanel';
+import { adaYangMenumpuk, statusTampil } from '@/logika/susunPanel';
 import { jepit, kePiksel } from '@/logika/tataLetak';
 import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
+import Gulir from './Gulir';
 import Ikon from './Ikon';
 import gaya from './BingkaiWidget.module.css';
 
@@ -187,6 +188,14 @@ export default function BingkaiWidget({
     });
   }
 
+  /** Panel yang tadinya ciut menjadi lebih tinggi dan bisa menutupi panel di bawahnya. */
+  function setelahDibentangkan(tampil: string) {
+    if (!status.diciutkan || ringkas || terkunci) return;
+    const tata = useTataLetak.getState();
+    const area = { lebar: lw, tinggi: lt, dok };
+    if (adaYangMenumpuk(tata.widget, tampil, area)) tata.rapikan(area);
+  }
+
   const warnaKertas = { '--warna-kertas': warnaLatar } as CSSProperties;
   const gayaBingkai: CSSProperties = ringkas
     ? { height: diciutkan ? undefined : tinggi }
@@ -227,7 +236,10 @@ export default function BingkaiWidget({
             aktif={id}
             onPilih={(baru, e) => {
               if (habisDigeser.current) habisDigeser.current = false;
-              else if (baru !== id) gantiTab(baru, e);
+              else if (baru !== id) {
+                gantiTab(baru, e);
+                setelahDibentangkan(baru);
+              }
             }}
           />
         ) : (
@@ -242,7 +254,10 @@ export default function BingkaiWidget({
               className={gaya.tombolBar}
               aria-label={status.diciutkan ? 'Bentangkan' : 'Ciutkan'}
               title={status.diciutkan ? 'Bentangkan' : 'Ciutkan'}
-              onClick={() => ubah(id, { diciutkan: !status.diciutkan })}
+              onClick={() => {
+                ubah(id, { diciutkan: !status.diciutkan });
+                setelahDibentangkan(id);
+              }}
             >
               <Ikon nama="ciutkan" />
             </button>
@@ -258,7 +273,12 @@ export default function BingkaiWidget({
           </button>
         </span>
       </div>
-      {!diciutkan && <div className={gaya.isi}>{children}</div>}
+      {!diciutkan &&
+        (polos ? (
+          <div className={gaya.isi}>{children}</div>
+        ) : (
+          <Gulir className={gaya.isi}>{children}</Gulir>
+        ))}
       {!diciutkan && dapatDiubahUkuran && !ringkas && !terkunci && (
         <div
           className={gaya.pegangan}

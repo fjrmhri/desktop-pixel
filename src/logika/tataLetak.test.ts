@@ -86,7 +86,7 @@ describe('tata letak default', () => {
 describe('ukuran', () => {
   it('jam dan pomodoro bisa diubah ukuran dengan batas', () => {
     expect(UKURAN_WIDGET.jam).toMatchObject({ maksLebar: 480, maksTinggi: 260 });
-    expect(UKURAN_WIDGET.pomodoro).toMatchObject({ maksLebar: 460, maksTinggi: 460 });
+    expect(UKURAN_WIDGET.pomodoro).toMatchObject({ maksLebar: 520, maksTinggi: 600 });
   });
 });
 

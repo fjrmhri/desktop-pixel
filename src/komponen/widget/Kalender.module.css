@@ -235,6 +235,11 @@
   width: auto;
 }
 
+/** Pemilih jam bawaan terbuka di jendela tersendiri yang tidak menerima klik di Lively. */
+.masukanJam::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
 .warna {
   display: flex;
   gap: 9px;

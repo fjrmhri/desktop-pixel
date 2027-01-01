@@ -1,0 +1,71 @@
+.pemicu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid var(--kertas-garis);
+  background: var(--masukan);
+  border-radius: var(--lengkung);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pemicu:hover:not(:disabled),
+.pemicu[aria-expanded='true'] {
+  border-color: var(--tinta-lembut);
+}
+
+.pemicu:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.pemicu svg {
+  flex: none;
+  color: var(--tinta-lembut);
+}
+
+.pemicu > span,
+.isi span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.daftar {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  font-weight: 400;
+}
+
+.isi {
+  padding: 4px;
+}
+
+.isi > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--lengkung);
+  cursor: pointer;
+}
+
+.isi > div[data-sorot] {
+  background: var(--kertas-2);
+}
+
+.isi svg {
+  flex: none;
+}

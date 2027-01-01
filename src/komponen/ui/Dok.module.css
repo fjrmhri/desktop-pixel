@@ -82,6 +82,13 @@
   color: var(--aksen-teks);
 }
 
+/** Musik tetap berjalan walau panelnya tertutup. */
+.tombol[data-musik],
+.pembuka[data-musik] {
+  box-shadow: inset 0 0 0 1.5px var(--aksen);
+  color: var(--tinta);
+}
+
 .petunjuk {
   position: absolute;
   bottom: calc(100% + 14px);

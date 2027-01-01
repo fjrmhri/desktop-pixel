@@ -53,9 +53,13 @@ describe('tempat saat panel dibuka', () => {
     expect(tempatSaatDibuka(semua(LAPTOP), 'pomodoro', LAPTOP)).toBeUndefined();
   });
 
-  it('layar laptop: lima panel yang dibuka berurutan tidak bertumpuk', () => {
+  it('layar laptop: panel keempat membuat panel lain dirapikan tanpa ada yang diciutkan', () => {
     let widget = semua(LAPTOP);
-    for (const id of ['kalender', 'tugas', 'pomodoro', 'musik']) widget = buka(widget, id, LAPTOP);
+    for (const id of ['kalender', 'pomodoro', 'musik']) widget = buka(widget, id, LAPTOP);
+    expect(pasanganBertumpuk(widget, LAPTOP)).toEqual([]);
+    const tempat = rapikanPanel(buka(widget, 'komputer', LAPTOP), LAPTOP)!;
+    expect(Object.values(tempat).some((s) => s.diciutkan)).toBe(false);
+    widget = pasang(buka(widget, 'komputer', LAPTOP), tempat);
     expect(pasanganBertumpuk(widget, LAPTOP)).toEqual([]);
   });
 
