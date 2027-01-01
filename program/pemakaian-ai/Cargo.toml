@@ -1,6 +1,6 @@
 [package]
 name = "pemakaian-ai"
-version = "1.1.0"
+version = "1.2.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Pemakaian AI untuk Desktop Pixel"
@@ -16,7 +16,11 @@ serde_json = "1.0.157"
 windows-sys = { version = "0.101.0", features = [
   "Win32_Foundation",
   "Win32_Security",
+  "Win32_System_Com",
+  "Win32_System_Registry",
+  "Win32_System_SystemInformation",
   "Win32_System_Threading",
+  "Win32_UI_Shell",
   "Win32_UI_WindowsAndMessaging",
 ] }
 winreg = "0.56.0"

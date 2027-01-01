@@ -36,7 +36,7 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --release --all-targets -- -D warnings
       - run: cargo test --locked --release
-      - run: cargo build --locked --release --bins --examples
+      - run: cargo build --locked --release --bins
       - name: Bandingkan dengan versi Node.js
         run: node uji/banding.mjs target/release/pemakaian-ai.exe 40
       - name: Uji pasang dan copot

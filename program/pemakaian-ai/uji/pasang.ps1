@@ -34,9 +34,9 @@ function Tunggu($syarat, $detik = 20) {
   $false
 }
 function Penanda { try { "$((Invoke-WebRequest $alamat -TimeoutSec 5).Headers['Server'])" } catch { '' } }
-function MintaGame($asal) {
+function MintaPowershell($asal) {
   $kepala = if ($asal) { @{ Origin = $asal } } else { @{} }
-  $r = Invoke-WebRequest 'http://127.0.0.1:43117/game' -Method Post -Headers $kepala -SkipHttpErrorCheck -TimeoutSec 10
+  $r = Invoke-WebRequest 'http://127.0.0.1:43117/powershell' -Method Post -Headers $kepala -SkipHttpErrorCheck -TimeoutSec 10
   "$($r.StatusCode) $($r.Content)"
 }
 function Proses { @(Get-Process pemakaian-ai -ErrorAction SilentlyContinue) }
@@ -89,29 +89,40 @@ $p = (Proses)[0]
 Write-Host ('RAM: {0:n1} MB working set, {1:n1} MB privat; berkas {2:n1} MB' -f `
   ($p.WorkingSet64 / 1MB), ($p.PrivateMemorySize64 / 1MB), ((Get-Item $tujuan).Length / 1MB))
 
-# Tombol Game: pasang ulang dengan game.json di samping berkas pemasang.
+# Tombol PowerShell. Runner sudah admin, jadi UAC tidak muncul; yang diuji hak dan foldernya.
 $halaman = 'https://desktop-pixel.vercel.app'
-Pastikan ((MintaGame $halaman) -match 'belum-diatur') 'tanpa game.json tidak ada yang dibuka'
-$paket = New-Item -ItemType Directory "$env:RUNNER_TEMP\paket game"
-$folderGame = New-Item -ItemType Directory "$env:RUNNER_TEMP\folder game"
-$game = "$paket\game uji.exe"
+Pastikan ((MintaPowershell $halaman) -match 'belum-diatur') 'tanpa powershell.json tidak ada yang dibuka'
+$paket = New-Item -ItemType Directory "$env:RUNNER_TEMP\paket powershell"
+$folderKerja = New-Item -ItemType Directory "$env:RUNNER_TEMP\folder kerja's"
+$catatan = "$env:RUNNER_TEMP\prompt.txt"
 Copy-Item $Program "$paket\pemakaian-ai.exe"
-Copy-Item (Resolve-Path "$PSScriptRoot\..\target\release\examples\game_uji.exe") $game
-@{ program = $game; folder = "$folderGame" } | ConvertTo-Json | Set-Content "$paket\game.json" -Encoding utf8BOM
+@{ folder = "$folderKerja" } | ConvertTo-Json | Set-Content "$paket\powershell.json" -Encoding utf8BOM
 $h = Jalankan "$paket\pemakaian-ai.exe" '--senyap'
-Pastikan ($h.Kode -eq 0 -and $h.Isi.Contains("Tombol Game membuka: $game")) 'game.json ikut terpasang'
-Pastikan ((MintaGame 'https://jahat.test') -like '403*' -and (MintaGame '') -like '403*') 'situs lain tidak bisa membuka game'
-Pastikan (-not (Get-Process 'game uji' -ErrorAction SilentlyContinue)) 'permintaan yang ditolak tidak menjalankan game'
-Pastikan ((MintaGame $halaman) -match '"dibuka"') 'halaman wallpaper membuka game'
-Pastikan (Tunggu { Test-Path "$folderGame\hasil.txt" }) 'game berjalan di folder kerjanya'
-Pastikan ((Get-Content "$folderGame\hasil.txt" -Raw).Trim() -eq 'terminal') 'game mendapat terminal sungguhan'
-Pastikan ((MintaGame $halaman) -match 'sudah-terbuka') 'klik kedua tidak membuka game kembar'
-Pastikan (@(Get-Process 'game uji').Count -eq 1) 'hanya satu game berjalan'
-Set-Content "$folderGame\tutup.txt" ''
-Pastikan (Tunggu { -not (Get-Process 'game uji' -ErrorAction SilentlyContinue) }) 'game ditutup'
-Remove-Item "$folderGame\*.txt"
-Pastikan ((MintaGame $halaman) -match '"dibuka"') 'game bisa dibuka lagi setelah ditutup'
-Set-Content "$folderGame\tutup.txt" ''
+Pastikan ($h.Kode -eq 0 -and $h.Isi.Contains("Tombol PowerShell membuka: $folderKerja")) 'powershell.json ikut terpasang'
+
+# Prompt dipanggil setelah -Command selesai, jadi folder yang dicatat adalah yang dilihat pengguna.
+$profil = powershell -NoProfile -Command '$PROFILE.CurrentUserAllHosts'
+New-Item -ItemType Directory -Force (Split-Path $profil) | Out-Null
+Set-Content $profil -Encoding utf8BOM @"
+function prompt {
+  `$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+  Set-Content '$catatan' "`$PID|`$admin|`$(`$PWD.ProviderPath)"
+  'PS> '
+}
+"@
+Pastikan ((MintaPowershell 'https://jahat.test') -like '403*' -and (MintaPowershell '') -like '403*') 'situs lain tidak bisa membuka PowerShell'
+Start-Sleep -Seconds 3
+Pastikan (-not (Test-Path $catatan)) 'permintaan yang ditolak tidak menjalankan PowerShell'
+Pastikan ((MintaPowershell $halaman) -match '"dibuka"') 'halaman wallpaper membuka PowerShell'
+Pastikan (Tunggu { (Get-Content $catatan -Raw -ErrorAction SilentlyContinue) -match '\S' } 45) 'PowerShell menampilkan prompt'
+$id, $admin, $letak = (Get-Content $catatan -Raw).Trim() -split '\|'
+Write-Host "PowerShell: admin=$admin, folder=$letak"
+Pastikan ($admin -eq 'True') 'PowerShell berjalan sebagai administrator'
+Pastikan ($letak -eq "$folderKerja") 'PowerShell terbuka di folder pilihan'
+Pastikan ($null -ne (Get-Process -Id $id -ErrorAction SilentlyContinue)) 'jendela PowerShell tetap terbuka'
+Stop-Process -Id $id
+Remove-Item $profil
+Set-Content "$(Split-Path $tujuan)\game.json" '{}' # sisa versi 1.1 harus ikut dibersihkan
 
 $copot = (Get-ItemProperty $kunciCopot).QuietUninstallString
 cmd /c $copot

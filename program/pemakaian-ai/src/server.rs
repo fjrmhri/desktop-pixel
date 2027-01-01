@@ -1,4 +1,4 @@
-//! Server HTTP kecil yang hanya menjawab `GET /pemakaian` dan `POST /game` dari halaman yang diizinkan.
+//! Server HTTP kecil yang hanya menjawab `GET /pemakaian` dan `POST /powershell` dari halaman yang diizinkan.
 
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use crate::game::Hasil;
+use crate::powershell::Hasil;
 
 pub const PENANDA: &str = concat!("PemakaianAI/", env!("CARGO_PKG_VERSION"));
 const UMUR_HASIL: Duration = Duration::from_secs(30);
@@ -139,7 +139,7 @@ impl Server {
             }
             tambahan += &format!("Access-Control-Allow-Origin: {a}\r\n");
         }
-        if p.jalur == "/game" {
+        if p.jalur == "/powershell" {
             // Browser selalu menyertakan Origin pada POST, jadi permintaan tanpa Origin ditolak.
             if !dari_halaman {
                 return kirim(&mut s, "403 Forbidden", &tambahan, r#"{"galat":"asal ditolak"}"#);
@@ -153,11 +153,12 @@ impl Server {
                 );
             }
             let (status, isi) = match (self.buka)() {
-                Hasil::Dibuka => ("200 OK", r#"{"game":"dibuka"}"#),
-                Hasil::SudahTerbuka => ("200 OK", r#"{"game":"sudah-terbuka"}"#),
-                Hasil::BelumDiatur => ("409 Conflict", r#"{"game":"belum-diatur"}"#),
-                Hasil::TidakDitemukan => ("409 Conflict", r#"{"game":"tidak-ditemukan"}"#),
-                Hasil::Gagal => ("500 Internal Server Error", r#"{"game":"gagal"}"#),
+                Hasil::Dibuka => ("200 OK", r#"{"powershell":"dibuka"}"#),
+                Hasil::Dibatalkan => ("200 OK", r#"{"powershell":"dibatalkan"}"#),
+                Hasil::Menunggu => ("200 OK", r#"{"powershell":"menunggu"}"#),
+                Hasil::BelumDiatur => ("409 Conflict", r#"{"powershell":"belum-diatur"}"#),
+                Hasil::TidakDitemukan => ("409 Conflict", r#"{"powershell":"tidak-ditemukan"}"#),
+                Hasil::Gagal => ("500 Internal Server Error", r#"{"powershell":"gagal"}"#),
             };
             return kirim(&mut s, status, &tambahan, isi);
         }

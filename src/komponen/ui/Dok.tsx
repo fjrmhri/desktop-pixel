@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useViewport } from '@/kait/useViewport';
 import { useTimerFokus } from '@/kait/useTimerFokus';
-import { bukaGame } from '@/layanan/game';
 import { alihPutar } from '@/layanan/pemutarMusik';
+import { bukaPowershell } from '@/layanan/powershell';
 import { DAFTAR_GRUP, tabTampil, type Grup } from '@/logika/grup';
 import { formatSisa } from '@/logika/pomodoro';
 import { useStatusMusik } from '@/penyimpanan/musik';
@@ -211,11 +211,11 @@ export default function Dok({
           <button
             type="button"
             className={gaya.tombol}
-            aria-label="Buka game"
-            onClick={() => void bukaGame()}
+            aria-label="Buka PowerShell admin"
+            onClick={() => void bukaPowershell()}
           >
-            <Ikon nama="game" ukuran={19} />
-            <Petunjuk teks="Game" />
+            <Ikon nama="terminal" ukuran={19} />
+            <Petunjuk teks="PowerShell" />
           </button>
         </div>
         <div className={gaya.alat}>
