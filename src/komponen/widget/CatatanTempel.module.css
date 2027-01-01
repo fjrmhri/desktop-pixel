@@ -7,7 +7,7 @@
   padding: 0;
   outline: none;
   background: none;
-  line-height: 24px;
+  line-height: 1.5;
 }
 
 .warna {
@@ -15,7 +15,9 @@
   height: 28px;
   border: 0;
   padding: 0;
-  background: conic-gradient(#f8dd94 25%, #f6bfb4 0 50%, #c9d9a4 0 75%, #b9d3dc 0) center / 15px
-    15px no-repeat;
+  background: conic-gradient(#f2f2f2 25%, #b8b8b8 0 50%, #6a6a6a 0 75%, #111111 0);
+  background-size: 14px 14px;
+  background-position: center;
+  background-repeat: no-repeat;
   cursor: pointer;
 }

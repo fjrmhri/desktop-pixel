@@ -10,20 +10,20 @@ import {
 } from 'react';
 import { useSeret } from '@/kait/useSeret';
 import { useViewport } from '@/kait/useViewport';
+import { grupDari, type Grup } from '@/logika/grup';
 import { statusTampil } from '@/logika/susunPanel';
 import { jepit, kePiksel } from '@/logika/tataLetak';
 import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
-import type { NamaIkon } from '@/adegan/sprite/ikon';
 import Ikon from './Ikon';
 import gaya from './BingkaiWidget.module.css';
 
 interface Props {
   id: string;
   judul: string;
-  ikon?: NamaIkon;
-  warnaJudul: string;
   warnaLatar?: string;
+  /** Terang atau gelapnya `warnaLatar`, untuk memilih warna teks. */
+  nada?: 'terang' | 'gelap';
   lebarAwal?: number;
   tinggiAwal?: number;
   minLebar: number;
@@ -41,19 +41,51 @@ interface Props {
   children: ReactNode;
 }
 
+type PilihTab = (id: string, e: MouseEvent) => void;
+
 interface Ukuran {
   lebar: number;
   tinggi: number;
 }
 
+/** Gerak sekecil ini pada tab dianggap klik, bukan geseran. */
+const AMBANG_GESER = 4;
+
 const batasi = (n: number, min: number, maks: number) => Math.min(Math.max(n, min), maks);
+
+function gantiTab(id: string, e: MouseEvent) {
+  useTataLetak.getState().buka(id, null);
+  // Klik dari keyboard tidak punya hitungan; fokus dipindah karena tab lama ikut hilang.
+  if (e.detail === 0)
+    setTimeout(() =>
+      document.querySelector<HTMLElement>(`[data-widget="${id}"] [data-tab-grup="${id}"]`)?.focus(),
+    );
+}
+
+function TabGrup({ grup, aktif, onPilih }: { grup: Grup; aktif: string; onPilih: PilihTab }) {
+  return (
+    <span className={gaya.tabGrup} role="tablist" aria-label={grup.label}>
+      {grup.tab.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          data-tab-grup={t.id}
+          aria-selected={t.id === aktif}
+          onClick={(e) => onPilih(t.id, e)}
+        >
+          {t.label}
+        </button>
+      ))}
+    </span>
+  );
+}
 
 export default function BingkaiWidget({
   id,
   judul,
-  ikon,
-  warnaJudul,
   warnaLatar,
+  nada,
   lebarAwal = 320,
   tinggiAwal = 240,
   minLebar,
@@ -78,6 +110,9 @@ export default function BingkaiWidget({
   const [ukur, setUkur] = useState<Ukuran | null>(null);
   const bingkai = useRef<HTMLElement>(null);
   const seret = useSeret();
+  const habisDigeser = useRef(false);
+  const [tanpaAnimasi] = useState(() => useTataLetak.getState().diganti === id);
+  const grup = grupDari(id);
 
   if (!tersimpan || !tersimpan.terlihat) return null;
   const status = ringkas ? tersimpan : statusTampil(tersimpan);
@@ -95,13 +130,17 @@ export default function BingkaiWidget({
 
   function mulaiTarik(e: MouseEvent<HTMLDivElement>) {
     if (!bisaGeser || e.button !== 0) return;
-    if ((e.target as HTMLElement).closest('button')) return;
+    // Tab ikut bisa digeser karena mengisi hampir seluruh bilah.
+    if ((e.target as HTMLElement).closest('button:not([data-tab-grup])')) return;
+    habisDigeser.current = false;
     const el = bingkai.current;
     if (!el) return;
     // Transform tidak memicu tata letak dan cat ulang; posisi baru disimpan saat dilepas.
     el.style.willChange = 'transform';
     seret(e, {
       gerak: (dx, dy) => {
+        if (!habisDigeser.current && Math.hypot(dx, dy) < AMBANG_GESER) return;
+        habisDigeser.current = true;
         const p = jepitBaru(posisi.x + dx, posisi.y + dy);
         el.style.transform = `translate(${p.x - posisi.x}px, ${p.y - posisi.y}px)`;
       },
@@ -109,7 +148,7 @@ export default function BingkaiWidget({
         const p = jepitBaru(posisi.x + dx, posisi.y + dy);
         el.style.transform = '';
         el.style.willChange = '';
-        if (dx || dy) pindah(id, p.x, p.y, lw, lt);
+        if (habisDigeser.current) pindah(id, p.x, p.y, lw, lt);
       },
     });
   }
@@ -168,7 +207,8 @@ export default function BingkaiWidget({
       style={{ ...gayaBingkai, ...warnaKertas }}
       data-widget={id}
       aria-label={judul}
-      data-terang={warnaLatar ? '' : undefined}
+      data-nada={nada}
+      data-tanpa-animasi={tanpaAnimasi || undefined}
       onPointerDownCapture={() => depan(id)}
     >
       <div
@@ -181,15 +221,22 @@ export default function BingkaiWidget({
         onMouseDown={mulaiTarik}
         onKeyDown={tombolPanah}
       >
-        {!warnaLatar && (
-          <span style={{ color: warnaJudul }}>
-            <Ikon nama={ikon ?? (id as NamaIkon)} />
-          </span>
+        {grup ? (
+          <TabGrup
+            grup={grup}
+            aktif={id}
+            onPilih={(baru, e) => {
+              if (habisDigeser.current) habisDigeser.current = false;
+              else if (baru !== id) gantiTab(baru, e);
+            }}
+          />
+        ) : (
+          <span className={gaya.judul}>{judul}</span>
         )}
-        <span className={gaya.judul}>{judul}</span>
         <span className={gaya.aksi}>
           {aksiTambahan}
-          {!polos && (
+          {/* Panel bertab hanya ciut bila tombol Rapikan kehabisan ruang. */}
+          {!polos && (!grup || status.diciutkan) && (
             <button
               type="button"
               className={gaya.tombolBar}

@@ -2,21 +2,22 @@
   display: flex;
   gap: 3px;
   padding: 3px;
-  background: var(--kertas-2);
-  clip-path: var(--sudut-kecil);
+  background: var(--masukan);
+  border-radius: var(--lengkung);
 }
 
 .tab {
   flex: 1;
   min-width: 0;
-  padding: 5px 8px 6px;
+  padding: 5px 8px;
+  font-size: 13.5px;
   border: 0;
   background: none;
   color: var(--tinta-lembut);
-  line-height: 1.1;
+  line-height: 1.4;
   white-space: nowrap;
   cursor: pointer;
-  clip-path: var(--sudut-kecil);
+  border-radius: 6px;
 }
 
 .tab:hover:not(:disabled):not(.aktif) {
@@ -24,7 +25,7 @@
 }
 
 .aktif {
-  background: var(--masukan);
+  background: var(--pilihan);
   color: var(--tinta);
 }
 

@@ -1,34 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import type { NamaIkon } from '@/adegan/sprite/ikon';
-import { useLagu } from '@/kait/useLagu';
 import { useViewport } from '@/kait/useViewport';
 import { useTimerFokus } from '@/kait/useTimerFokus';
 import { bukaGame } from '@/layanan/game';
-import { alihPutar, berikut } from '@/layanan/pemutarMusik';
+import { alihPutar } from '@/layanan/pemutarMusik';
+import { DAFTAR_GRUP, tabTampil, type Grup } from '@/logika/grup';
 import { formatSisa } from '@/logika/pomodoro';
+import { useStatusMusik } from '@/penyimpanan/musik';
 import { usePengaturan } from '@/penyimpanan/pengaturan';
+import { usePomodoro } from '@/penyimpanan/pomodoro';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import type { IdWidget } from '@/tipe';
 import Ikon from './Ikon';
-import PanelSuasana from './PanelSuasana';
-import Sampul from './Sampul';
-import Tombol from './Tombol';
+import MenuLainnya, { type ButirMenu } from './MenuLainnya';
 import gaya from './Dok.module.css';
-
-const WIDGET: { id: IdWidget; label: string; ikon: NamaIkon }[] = [
-  { id: 'jam', label: 'Jam', ikon: 'jam' },
-  { id: 'kalender', label: 'Kalender', ikon: 'kalender' },
-  { id: 'tugas', label: 'Tugas', ikon: 'tugas' },
-  { id: 'jurnal', label: 'Jurnal', ikon: 'jurnal' },
-  { id: 'pomodoro', label: 'Fokus', ikon: 'cangkir' },
-  { id: 'statistik', label: 'Statistik', ikon: 'statistik' },
-  { id: 'musik', label: 'Musik', ikon: 'musik' },
-  { id: 'github', label: 'GitHub', ikon: 'github' },
-  { id: 'token', label: 'Token', ikon: 'token' },
-  { id: 'komputer', label: 'Komputer', ikon: 'komputer' },
-];
 
 const JEDA_PUDAR_MS = 8000;
 
@@ -37,7 +23,6 @@ interface Props {
   onCatatanBaru: () => void;
   tersembunyi: boolean;
   onAlihWidget: () => void;
-  onGantiLatar: () => void;
   onBukaPanel: (id: IdWidget) => void;
   onRapikan: () => void;
   onAlihKunci: () => void;
@@ -45,50 +30,17 @@ interface Props {
   onPengaturan: () => void;
 }
 
-function MusikMini() {
-  const { genre, nomor, kosong, memutar, judul, artis } = useLagu();
-  return (
-    <div className={gaya.musik}>
-      <Sampul genre={genre} nomor={nomor} className={gaya.sampul} />
-      <span className={gaya.lagu}>
-        <span title={judul}>{judul}</span>
-        <small>{artis}</small>
-      </span>
-      <Tombol
-        varian="ikon"
-        disabled={kosong}
-        aria-label={memutar ? 'Jeda musik' : 'Putar musik'}
-        onClick={alihPutar}
-      >
-        <Ikon nama={memutar ? 'jeda' : 'putar'} />
-      </Tombol>
-      <Tombol
-        varian="ikon"
-        disabled={kosong}
-        aria-label="Lagu berikutnya"
-        onClick={() => berikut()}
-      >
-        <Ikon nama="berikut" />
-      </Tombol>
-    </div>
-  );
+function SisaFokus() {
+  const { sisa } = useTimerFokus();
+  return formatSisa(sisa);
 }
 
-function TimerMini() {
-  const { timer, sisa, rasio, alih } = useTimerFokus();
-  const nama = timer.mode === 'fokus' ? 'fokus' : 'istirahat';
+/** Nama tombol yang muncul saat disentuh. */
+function Petunjuk({ teks }: { teks: string }) {
   return (
-    <button
-      type="button"
-      className={gaya.timer}
-      data-berjalan={timer.berjalan}
-      aria-label={`${timer.berjalan ? 'Jeda' : 'Mulai'} ${nama}, sisa ${formatSisa(sisa)}`}
-      style={{ '--sisa': `${rasio * 100}%` } as React.CSSProperties}
-      onClick={alih}
-    >
-      <Ikon nama={timer.berjalan ? 'jeda' : 'putar'} />
-      <span>{formatSisa(sisa)}</span>
-    </button>
+    <span className={gaya.petunjuk} aria-hidden="true">
+      {teks}
+    </span>
   );
 }
 
@@ -97,18 +49,20 @@ export default function Dok({
   tersembunyi,
   onAlihWidget,
   onCatatanBaru,
-  onGantiLatar,
   onBukaPanel,
   onRapikan,
   onAlihKunci,
   onAlihDok,
   onPengaturan,
 }: Props) {
-  const [panelSuasana, setPanelSuasana] = useState(false);
-  const tutupPanel = useCallback(() => setPanelSuasana(false), []);
+  const [menuLainnya, setMenuLainnya] = useState(false);
+  const tutupMenu = useCallback(() => setMenuLainnya(false), []);
+  const memutar = useStatusMusik((s) => s.memutar);
+  const fokusBerjalan = usePomodoro((s) => s.berjalan);
   const { posisiDok: posisi, ringkas } = useViewport();
   const widget = useTataLetak((s) => s.widget);
   const ubah = useTataLetak((s) => s.ubah);
+  const tab = useTataLetak((s) => s.tab);
   const terkunci = usePengaturan((s) => s.tataTerkunci);
   const ciut = usePengaturan((s) => s.dokCiut);
   const [pudar, setPudar] = useState(false);
@@ -147,24 +101,31 @@ export default function Dok({
   }
 
   function alihPanel(id: IdWidget) {
-    const s = widget[id];
-    if (!s) return;
-    if (s.terlihat && !tersembunyi) ubah(id, { terlihat: false });
+    if (widget[id]?.terlihat && !tersembunyi) ubah(id, { terlihat: false });
     else onBukaPanel(id);
   }
 
+  const terbuka = (grup: Grup) => (tersembunyi ? undefined : tabTampil(widget, grup));
+
   function ciutkanDok() {
-    setPanelSuasana(false);
+    setMenuLainnya(false);
     onAlihDok();
   }
 
-  const alat: {
-    label: string;
-    tip: string;
-    ikon: NamaIkon;
-    aksi: () => void;
-    nonaktif?: boolean;
-  }[] = [
+  const lainnya: ButirMenu[] = [
+    {
+      label: 'Catatan baru',
+      tip: catatanPenuh ? 'Maksimal 12 catatan' : undefined,
+      ikon: 'catatan',
+      aksi: onCatatanBaru,
+      nonaktif: catatanPenuh,
+    },
+    {
+      label: 'Jam',
+      ikon: 'jam',
+      aksi: () => alihPanel('jam'),
+      menyala: !tersembunyi && (widget.jam?.terlihat ?? false),
+    },
     {
       label: tersembunyi ? 'Tampilkan panel' : 'Sembunyikan panel',
       tip: tersembunyi ? 'Tampilkan panel (H)' : 'Sembunyikan panel (H)',
@@ -177,7 +138,7 @@ export default function Dok({
       : [
           {
             label: 'Rapikan panel',
-            tip: terkunci ? 'Tata letak sedang dikunci' : 'Rapikan panel',
+            tip: terkunci ? 'Tata letak sedang dikunci' : undefined,
             ikon: 'rapikan' as const,
             aksi: onRapikan,
             nonaktif: terkunci,
@@ -189,14 +150,12 @@ export default function Dok({
             aksi: onAlihKunci,
           },
         ]),
-    { label: 'Pengaturan', tip: 'Pengaturan', ikon: 'pengaturan', aksi: onPengaturan },
     {
       label: layarPenuh ? 'Keluar layar penuh' : 'Layar penuh',
-      tip: layarPenuh ? 'Keluar layar penuh' : 'Layar penuh',
       ikon: layarPenuh ? 'keluarLayarPenuh' : 'layarPenuh',
       aksi: alihLayarPenuh,
     },
-    { label: 'Ciutkan dok', tip: 'Ciutkan dok (D)', ikon: 'ciutkan', aksi: ciutkanDok },
+    { label: 'Pengaturan', ikon: 'pengaturan', aksi: onPengaturan },
   ];
 
   if (ciut)
@@ -215,7 +174,7 @@ export default function Dok({
           title="Tampilkan dok (D)"
           onClick={onAlihDok}
         >
-          <Ikon nama={posisi === 'kanan' ? 'kiri' : 'menu'} skala={1.5} />
+          <Ikon nama={posisi === 'kanan' ? 'kiri' : 'menu'} ukuran={17} />
         </button>
       </nav>
     );
@@ -224,75 +183,76 @@ export default function Dok({
     <nav
       className={gaya.dok}
       data-posisi={posisi}
-      data-pudar={pudar && !panelSuasana}
+      data-pudar={pudar && !menuLainnya}
       aria-label="Dok"
     >
       <div className={`${gaya.papan} kertas`}>
-        <MusikMini />
         <div className={gaya.menu}>
-          {WIDGET.map((w) => (
-            <button
-              key={w.id}
-              type="button"
-              className={gaya.tombol}
-              aria-pressed={!tersembunyi && (widget[w.id]?.terlihat ?? false)}
-              onClick={() => alihPanel(w.id)}
-            >
-              <Ikon nama={w.ikon} skala={1.5} />
-              <span>{w.label}</span>
-            </button>
-          ))}
-          <button
-            type="button"
-            className={gaya.tombol}
-            aria-label="Catatan baru"
-            title={catatanPenuh ? 'Maksimal 12 catatan' : 'Catatan baru'}
-            disabled={catatanPenuh}
-            onClick={onCatatanBaru}
-          >
-            <Ikon nama="catatan" skala={1.5} />
-            <span>Catatan</span>
-          </button>
-          <button
-            type="button"
-            className={gaya.tombol}
-            data-pemicu-suasana
-            aria-expanded={panelSuasana}
-            onClick={() => setPanelSuasana((v) => !v)}
-          >
-            <Ikon nama="suasana" skala={1.5} />
-            <span>Suasana</span>
-          </button>
+          {DAFTAR_GRUP.map((grup) => {
+            const aktif = terbuka(grup);
+            return (
+              <button
+                key={grup.id}
+                type="button"
+                className={gaya.tombol}
+                aria-label={grup.label}
+                aria-pressed={Boolean(aktif)}
+                onClick={() => alihPanel(aktif ?? tab[grup.id] ?? grup.tab[0].id)}
+              >
+                {grup.id === 'fokus' && fokusBerjalan ? (
+                  <SisaFokus />
+                ) : (
+                  <Ikon nama={grup.ikon} ukuran={19} />
+                )}
+                <Petunjuk teks={grup.label} />
+              </button>
+            );
+          })}
           <button
             type="button"
             className={gaya.tombol}
             aria-label="Buka game"
-            title="Buka game"
             onClick={() => void bukaGame()}
           >
-            <Ikon nama="game" skala={1.5} />
-            <span>Game</span>
+            <Ikon nama="game" ukuran={19} />
+            <Petunjuk teks="Game" />
           </button>
         </div>
         <div className={gaya.alat}>
-          <TimerMini />
-          {alat.map((a) => (
-            <Tombol
-              key={a.ikon}
-              varian="ikon"
-              aria-label={a.label}
-              title={a.tip}
-              disabled={a.nonaktif}
-              onClick={a.aksi}
+          {memutar && (
+            <button
+              type="button"
+              className={gaya.tombol}
+              aria-label="Jeda musik"
+              onClick={alihPutar}
             >
-              <Ikon nama={a.ikon} />
-            </Tombol>
-          ))}
+              <Ikon nama="jeda" ukuran={18} />
+              <Petunjuk teks="Jeda musik" />
+            </button>
+          )}
+          <button
+            type="button"
+            className={gaya.tombol}
+            data-pemicu-lainnya
+            aria-label="Lainnya"
+            aria-expanded={menuLainnya}
+            onClick={() => setMenuLainnya((v) => !v)}
+          >
+            <Ikon nama="menu" ukuran={19} />
+            {!menuLainnya && <Petunjuk teks="Lainnya" />}
+          </button>
+          <button
+            type="button"
+            className={gaya.tombol}
+            aria-label="Ciutkan dok"
+            onClick={ciutkanDok}
+          >
+            <Ikon nama={posisi === 'kanan' ? 'kanan' : 'ciutkan'} ukuran={17} />
+            <Petunjuk teks="Ciutkan dok" />
+          </button>
         </div>
       </div>
-      {panelSuasana && (
-        <PanelSuasana dok={posisi} onBerikutnya={onGantiLatar} onTutup={tutupPanel} />
-      )}
+      {menuLainnya && <MenuLainnya daftar={lainnya} onTutup={tutupMenu} />}
     </nav>
   );
 }

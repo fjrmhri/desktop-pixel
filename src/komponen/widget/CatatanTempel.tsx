@@ -5,8 +5,16 @@ import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
 import { useCatatan } from '@/penyimpanan/catatan';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import { useToast } from '@/penyimpanan/toast';
+import type { WarnaCatatan } from '@/tipe';
 import { ukuranProps } from './ukuran';
 import gaya from './CatatanTempel.module.css';
+
+const NADA: Record<WarnaCatatan, 'terang' | 'gelap'> = {
+  kuning: 'terang',
+  pink: 'terang',
+  hijau: 'gelap',
+  biru: 'gelap',
+};
 
 export default function CatatanTempel({ id }: { id: string }) {
   const catatan = useCatatan((s) => s.daftar.find((c) => c.id === id));
@@ -69,8 +77,8 @@ export default function CatatanTempel({ id }: { id: string }) {
     <BingkaiWidget
       id={`catatan:${id}`}
       judul="Catatan"
-      warnaJudul="var(--tinta-lembut)"
       warnaLatar={warna}
+      nada={NADA[catatan.warna]}
       {...ukuranProps('catatan')}
       aksiTambahan={
         <button

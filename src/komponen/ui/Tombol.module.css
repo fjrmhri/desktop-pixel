@@ -1,5 +1,7 @@
 .tombol {
-  line-height: 1.1;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
   color: var(--tinta);
   border: 0;
   cursor: pointer;
@@ -7,16 +9,14 @@
 
 .biasa,
 .utama {
-  padding: 8px 14px 10px;
+  padding: 7px 12px;
   background: var(--kertas-2);
-  box-shadow: inset 0 -3px 0 var(--kertas-garis);
-  clip-path: var(--sudut-kecil);
+  border-radius: var(--lengkung);
 }
 
 .utama {
   background: var(--aksen);
   color: var(--aksen-teks);
-  box-shadow: inset 0 -3px 0 rgba(60, 20, 16, 0.25);
 }
 
 .biasa:hover:not(:disabled) {
@@ -24,13 +24,7 @@
 }
 
 .utama:hover:not(:disabled) {
-  filter: brightness(1.08);
-}
-
-.biasa:active:not(:disabled),
-.utama:active:not(:disabled) {
-  padding: 10px 14px 8px;
-  box-shadow: none;
+  opacity: 0.85;
 }
 
 .ikon {
@@ -42,7 +36,7 @@
   padding: 0;
   background: none;
   color: var(--tinta-lembut);
-  clip-path: var(--sudut-kecil);
+  border-radius: var(--lengkung);
 }
 
 .ikon:hover:not(:disabled) {

@@ -37,10 +37,6 @@
   padding: 7px 4px;
 }
 
-.baris + .baris {
-  border-top: 2px dashed var(--kertas-garis);
-}
-
 .baris:hover .aksi,
 .baris:focus-within .aksi,
 .aktifFokus.aktifFokus {
@@ -49,29 +45,28 @@
 
 .centang {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 0;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 42%, var(--kertas));
+  border-radius: 50%;
   padding: 0;
-  background: var(--masukan);
-  color: var(--kertas);
-  box-shadow: inset 0 0 0 3px var(--kertas-garis);
-  clip-path: var(--sudut-kecil);
+  background: none;
+  color: var(--aksen-teks);
   cursor: pointer;
 }
 
 .centang[aria-checked='true'] {
-  background: var(--judul-tugas);
-  box-shadow: none;
+  border-color: var(--aksen);
+  background: var(--aksen);
 }
 
 .teks {
   flex: 1;
   min-width: 0;
-  line-height: 1.2;
+  line-height: 1.4;
   overflow-wrap: anywhere;
   cursor: default;
 }
@@ -111,6 +106,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 38px;
+  min-height: 32px;
   color: var(--tinta-lembut);
+  font-size: 12.5px;
 }

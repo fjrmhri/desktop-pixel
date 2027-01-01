@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type KeyboardEvent } from 'react';
+import { useState, type CSSProperties, type KeyboardEvent } from 'react';
+import AngkaTitik from '@/komponen/ui/AngkaTitik';
 import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
 import Tab from '@/komponen/ui/Tab';
 import { useJam } from '@/kait/useJam';
@@ -36,11 +37,10 @@ interface PropsGrafik {
   total: string;
   puncak: string;
   nilai: number[];
-  warna: string;
   terpilih: number;
 }
 
-function Grafik({ judul, total, puncak, nilai, warna, terpilih }: PropsGrafik) {
+function Grafik({ judul, total, puncak, nilai, terpilih }: PropsGrafik) {
   const maks = Math.max(...nilai);
   return (
     <div className={gaya.grafik}>
@@ -52,9 +52,7 @@ function Grafik({ judul, total, puncak, nilai, warna, terpilih }: PropsGrafik) {
         {maks > 0 && <small className={gaya.puncak}>{puncak}</small>}
         {nilai.map((n, i) => (
           <span key={i} className={gaya.kolom} data-indeks={i} data-terpilih={i === terpilih}>
-            {n > 0 && (
-              <span style={{ height: `max(3px, ${(n / maks) * 100}%)`, background: warna }} />
-            )}
+            {n > 0 && <span style={{ '--tinggi': `${(n / maks) * 100}%` } as CSSProperties} />}
           </span>
         ))}
       </div>
@@ -107,7 +105,9 @@ function Isi() {
   return (
     <div className={gaya.isi}>
       <div className={gaya.streak}>
-        <strong>{streak}</strong>
+        <strong>
+          <AngkaTitik teks={String(streak)} />
+        </strong>
         <span>
           hari beruntun
           <small>Terpanjang {streakTerpanjang(data)} hari</small>
@@ -138,7 +138,6 @@ function Isi() {
           total={formatDurasi(jumlahkan(fokus))}
           puncak={formatDurasi(Math.max(...fokus))}
           nilai={fokus}
-          warna="var(--judul-pomodoro)"
           terpilih={pilih}
         />
         <Grafik
@@ -146,7 +145,6 @@ function Isi() {
           total={String(jumlahkan(tugas))}
           puncak={String(Math.max(...tugas))}
           nilai={tugas}
-          warna="var(--judul-tugas)"
           terpilih={pilih}
         />
         <div className={gaya.sumbu} aria-hidden="true">
@@ -175,12 +173,7 @@ function Isi() {
 
 export default function Statistik() {
   return (
-    <BingkaiWidget
-      id="statistik"
-      judul="Statistik"
-      warnaJudul="var(--judul-statistik)"
-      {...ukuranProps('statistik')}
-    >
+    <BingkaiWidget id="statistik" judul="Statistik" {...ukuranProps('statistik')}>
       <Isi />
     </BingkaiWidget>
   );

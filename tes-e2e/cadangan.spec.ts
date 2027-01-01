@@ -6,7 +6,7 @@ import { bukaPanel, bukaPengaturan, expect, test, tungguSiap } from './bantuan';
 test('cadangan: ekspor, hapus semua data, impor kembali', async ({ page }) => {
   await page.goto('/');
   await tungguSiap(page);
-  await bukaPanel(page, 'Tugas');
+  await bukaPanel(page, 'tugas');
 
   const tugas = page.locator('[data-widget="tugas"]');
   const kolom = page.getByPlaceholder('Tulis tugas, lalu Enter');
@@ -33,7 +33,7 @@ test('cadangan: ekspor, hapus semua data, impor kembali', async ({ page }) => {
     konfirmasi.getByRole('button', { name: 'Hapus sekarang' }).click(),
   ]);
   await tungguSiap(page);
-  await bukaPanel(page, 'Tugas');
+  await bukaPanel(page, 'tugas');
   await expect(page.locator('[data-widget="tugas"]').getByText('Tugas cadangan uji')).toHaveCount(
     0,
   );

@@ -1,4 +1,4 @@
-import { expect, test, tungguSiap } from './bantuan';
+import { bukaPengaturan, expect, test, tungguSiap } from './bantuan';
 
 test.use({ dataContoh: true });
 
@@ -12,7 +12,7 @@ test('tidak ada galat konsol atau galat halaman saat memuat normal', async ({ pa
   await page.goto('/');
   await tungguSiap(page);
   await page.waitForTimeout(2500);
-  await page.getByRole('button', { name: 'Pengaturan' }).click();
+  await bukaPengaturan(page);
   await page.keyboard.press('Escape');
   expect(galat).toEqual([]);
 });

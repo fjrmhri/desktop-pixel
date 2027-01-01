@@ -23,14 +23,14 @@
 
 .bagian + .bagian {
   padding-top: 18px;
-  border-top: 2px dashed var(--kertas-garis);
+  border-top: 1px solid var(--kertas-garis);
 }
 
 .judul {
   margin: 0;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--aksen);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .baris {
@@ -50,10 +50,10 @@
 }
 
 .angka {
-  border: 0;
+  border: 1px solid var(--kertas-garis);
   padding: 7px 6px 7px 14px;
   background: var(--masukan);
-  clip-path: var(--sudut-kecil);
+  border-radius: var(--lengkung);
 }
 
 .radio {
@@ -76,6 +76,7 @@
 
 .catatan {
   color: var(--tinta-lembut);
+  font-size: 12.5px;
 }
 
 .hasil {
@@ -83,7 +84,8 @@
   padding: 0;
   list-style: none;
   background: var(--masukan);
-  clip-path: var(--sudut-kecil);
+  border-radius: var(--lengkung);
+  overflow: hidden;
 }
 
 .hasil button {
@@ -119,11 +121,11 @@ input + .tombolData {
 .latar label {
   position: relative;
   padding: 5px 5px 7px;
-  font-size: 18px;
+  font-size: 12.5px;
   line-height: 1.1;
   text-align: center;
   color: var(--tinta-lembut);
-  clip-path: var(--sudut-kecil);
+  border-radius: var(--lengkung);
   cursor: pointer;
 }
 
@@ -137,8 +139,8 @@ input + .tombolData {
 }
 
 .latar label:focus-within {
-  outline: 3px solid var(--fokus);
-  outline-offset: -3px;
+  outline: 2px solid var(--fokus);
+  outline-offset: -2px;
 }
 
 .latar input {
@@ -151,5 +153,5 @@ input + .tombolData {
   margin-bottom: 6px;
   aspect-ratio: 16 / 9;
   background-size: cover;
-  clip-path: var(--sudut-kecil);
+  border-radius: var(--lengkung);
 }

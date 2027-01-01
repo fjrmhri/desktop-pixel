@@ -1,49 +1,53 @@
 .isi {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  color: #fff1d8;
-  line-height: 1;
-  text-shadow:
-    -2px 0 0 #4a2a30,
-    2px 0 0 #4a2a30,
-    0 -2px 0 #4a2a30,
-    0 2px 0 #4a2a30,
-    2px 2px 0 #4a2a30,
-    -2px 2px 0 #4a2a30,
-    0 5px 0 rgba(48, 24, 26, 0.55);
+  color: #ffffff;
+  line-height: 1.4;
   user-select: none;
+}
+
+.sapaan,
+.cuaca {
+  color: #a6a6a6;
+  font-size: 14px;
 }
 
 .waktu {
   display: flex;
-  align-items: baseline;
-  font-size: clamp(80px, min(33cqw, 58cqh), 156px);
+  align-items: flex-end;
+  gap: 14px;
+  margin: 12px 0 14px;
+}
+
+.angka {
+  height: clamp(54px, min(21.4cqw, 37cqh), 98px);
 }
 
 .detik {
-  margin-left: 10px;
-  font-size: 0.32em;
-  color: #ffd79a;
+  height: clamp(22px, min(8.6cqw, 15cqh), 38px);
+  opacity: 0.7;
 }
 
-.sapaan,
-.tanggal,
-.cuaca {
-  font-size: clamp(22px, 7cqw, 32px);
-}
-
-.sapaan {
-  color: #ffd79a;
+.tanggal {
+  font-size: 16px;
 }
 
 .cuaca {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 4px;
 }
 
-.cuaca svg {
-  filter: drop-shadow(2px 0 0 #4a2a30) drop-shadow(-2px 0 0 #4a2a30) drop-shadow(0 2px 0 #4a2a30);
+/* Adegan pixel berwarna dan ramai, jadi teks butuh bayangan agar terbaca. */
+:global([data-jenis-latar='pixel']) .isi {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+:global([data-jenis-latar='pixel']) .isi svg {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.8));
+}
+
+:global([data-jenis-latar='pixel']) .sapaan,
+:global([data-jenis-latar='pixel']) .cuaca {
+  color: #ffffff;
 }

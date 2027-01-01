@@ -5,17 +5,18 @@ test.use({ dataContoh: true });
 test('data contoh muncul sekali pada pembukaan pertama', async ({ page }) => {
   await page.goto('/');
   await tungguSiap(page);
-  await bukaPanel(page, 'Tugas');
-  await bukaPanel(page, 'Kalender');
+  await bukaPanel(page, 'tugas');
   const tugas = page.locator('[data-widget="tugas"]');
   await expect(tugas.getByText('Rapikan meja kerja')).toBeVisible();
   await expect(tugas.getByText('1/3 beres')).toBeVisible();
+  await bukaPanel(page, 'kalender');
   const kal = page.locator('[data-widget="kalender"]');
   await expect(kal.getByText('Rapat tim')).toBeVisible();
   await expect(kal.getByText('Kerjakan proyek')).toBeVisible();
   await expect(kal.getByText('Kelas daring')).toBeVisible();
   await expect(page.getByLabel('Isi catatan')).toHaveCount(2);
 
+  await bukaPanel(page, 'tugas');
   await tugas.getByRole('button', { name: 'Hapus: Olahraga 15 menit' }).click();
   await page.reload();
   await tungguSiap(page);

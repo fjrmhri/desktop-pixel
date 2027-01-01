@@ -33,7 +33,7 @@ test('panel token tidak menyentuh jaringan lokal sebelum Hubungkan ditekan', asy
   });
   await page.goto('/');
   await tungguSiap(page);
-  await bukaPanel(page, 'Token');
+  await bukaPanel(page, 'token');
   const panel = page.locator('[data-widget="token"]');
   await expect(panel.getByRole('button', { name: 'Hubungkan' })).toBeVisible();
   expect(jumlah).toBe(0);
@@ -55,7 +55,7 @@ test('pembaca yang mati menampilkan cara menjalankannya, bukan angka', async ({ 
   await page.route(ALAMAT_PEMBACA, (route) => route.abort());
   await page.goto('/');
   await tungguSiap(page);
-  await bukaPanel(page, 'Token');
+  await bukaPanel(page, 'token');
   const panel = page.locator('[data-widget="token"]');
   await panel.getByRole('button', { name: 'Hubungkan' }).click();
   await expect(panel.getByRole('button', { name: 'Coba lagi' })).toBeVisible();

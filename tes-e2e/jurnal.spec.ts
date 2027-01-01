@@ -1,5 +1,7 @@
 import { expect, klikStage, test, tungguSiap } from './bantuan';
 
+test.use({ jenisLatar: 'pixel' });
+
 test('jurnal: klik buku di adegan membuka jurnal, teks tersimpan setelah reload', async ({
   page,
 }) => {

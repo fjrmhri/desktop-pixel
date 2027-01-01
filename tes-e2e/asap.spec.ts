@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { DAFTAR_GRUP } from '../src/logika/grup';
 import { bukaPanel, expect, klikStage, test, tungguSiap } from './bantuan';
+
+test.use({ jenisLatar: 'pixel' });
 
 const daftarAset = JSON.parse(readFileSync('public/aset/daftar-aset.json', 'utf8')) as {
   ruangan: string | null;
@@ -16,19 +19,13 @@ test('asap: adegan, widget, dan dok tampil', async ({ page }) => {
   await expect(wadah).toHaveAttribute('data-ruangan', daftarAset.ruangan ? 'gambar' : 'prosedural');
   await expect(page.locator('[data-widget]')).toHaveCount(1);
   await expect(page.locator('[data-widget="jam"]')).toBeVisible();
-  for (const [id, nama] of [
-    ['kalender', 'Kalender'],
-    ['tugas', 'Tugas'],
-    ['pomodoro', 'Fokus'],
-    ['jurnal', 'Jurnal'],
-    ['musik', 'Musik'],
-    ['github', 'GitHub'],
-    ['token', 'Token'],
-    ['komputer', 'Komputer'],
-  ]) {
-    await bukaPanel(page, nama);
-    await expect(page.locator(`[data-widget="${id}"]`)).toBeVisible();
+  for (const grup of DAFTAR_GRUP) {
+    for (const { id } of grup.tab) {
+      await bukaPanel(page, id);
+      await expect(page.locator(`[data-widget="${id}"]`)).toBeVisible();
+    }
   }
+  await expect(page.locator('[data-widget]')).toHaveCount(1 + DAFTAR_GRUP.length);
   await expect(page.getByRole('navigation', { name: 'Dok' })).toBeVisible();
 });
 

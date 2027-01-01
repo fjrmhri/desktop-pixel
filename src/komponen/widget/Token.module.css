@@ -1,23 +1,8 @@
 .isi {
-  --claude: #b4573a;
-  --antigravity: #2a7fa8;
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-height: 100%;
-}
-
-:global([data-tema='gelap']) .isi {
-  --claude: #e07a52;
-  --antigravity: #3a9cc9;
-}
-
-.isi [data-sumber='claude'] {
-  background: var(--claude);
-}
-
-.isi [data-sumber='antigravity'] {
-  background: var(--antigravity);
 }
 
 .sumber {
@@ -25,27 +10,34 @@
   grid-template-columns: 12px 1fr auto;
   align-items: center;
   column-gap: 9px;
-  line-height: 1.15;
+  line-height: 1.4;
 }
 
 .tanda {
-  width: 12px;
-  height: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tinta);
+}
+
+.tanda[data-sumber='antigravity'] {
+  scale: 0.6;
+  opacity: 0.75;
 }
 
 .nama {
-  font-size: 22px;
+  font-size: 15px;
 }
 
 .sumber strong {
-  font-size: 28px;
-  font-weight: normal;
+  font-size: 16px;
+  font-weight: 500;
   line-height: 1;
 }
 
 .sumber small {
   grid-column: 2 / -1;
-  font-size: 18px;
+  font-size: 12.5px;
   color: var(--tinta-lembut);
 }
 
@@ -61,7 +53,6 @@
   flex: 1;
   min-height: 64px;
   display: flex;
-  border-bottom: 1px solid var(--kertas-garis);
 }
 
 .kolom {
@@ -70,7 +61,7 @@
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
-  gap: 2px;
+  border-radius: 4px;
 }
 
 .kolom[data-aktif='true'] {
@@ -78,16 +69,23 @@
 }
 
 .kolom span {
-  width: 70%;
-  max-width: 24px;
-  min-height: 2px;
+  flex: none;
+  width: round(down, min(100%, 24px), 8px);
+  height: max(8px, round(down, var(--tinggi), 8px));
+  background: var(--tinta);
+  mask: var(--titik) center bottom / 8px 8px;
+}
+
+.kolom span[data-sumber='antigravity'] {
+  mask-image: var(--titik-sedang);
+  opacity: 0.75;
 }
 
 .grafik figcaption {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 18px;
+  font-size: 12.5px;
   line-height: 1.1;
   color: var(--tinta-lembut);
 }
@@ -104,9 +102,9 @@
 .model {
   margin: 0;
   padding: 8px 0 0;
-  border-top: 2px dashed var(--kertas-garis);
+  border-top: 1px solid var(--kertas-garis);
   list-style: none;
-  font-size: 18px;
+  font-size: 12.5px;
 }
 
 .model li {
@@ -124,7 +122,7 @@
 }
 
 .footer {
-  font-size: 17px;
+  font-size: 12.5px;
   line-height: 1;
   color: var(--tinta-lembut);
 }

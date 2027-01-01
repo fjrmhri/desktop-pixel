@@ -1,12 +1,12 @@
 # Desktop Pixel
 
-Wallpaper pixel art interaktif untuk desktop. Karakter bekerja di depan laptop dengan latar yang bisa diganti, pemandangan yang mengikuti cuaca dan waktu di lokasimu, serta panel kerja sehari-hari: tugas, catatan, timer fokus, musik, dan lainnya.
+Panel kerja hitam putih untuk wallpaper desktop: tugas, catatan, kalender, timer fokus, musik, dan pemantau komputer di atas gambar pilihanmu. Adegan pixel art beranimasi yang mengikuti cuaca dan waktu tetap tersedia sebagai latar lain.
 
 **Versi langsung: [desktop-pixel.vercel.app](https://desktop-pixel.vercel.app)**
 
 ![Tangkapan layar Desktop Pixel](dokumentasi/tangkapan-layar.png)
 
-Aplikasi ini berjalan sepenuhnya di browser: tanpa backend, akun, atau variabel lingkungan. Data tersimpan di localStorage dan bisa diekspor atau diimpor sebagai berkas JSON lewat Pengaturan.
+Aplikasi ini berjalan sepenuhnya di browser: tanpa backend, akun, atau variabel lingkungan. Data tersimpan di browser dan bisa diekspor atau diimpor sebagai berkas JSON lewat Pengaturan, kecuali gambar latar.
 
 ## Daftar isi
 
@@ -20,16 +20,32 @@ Aplikasi ini berjalan sepenuhnya di browser: tanpa backend, akun, atau variabel 
 
 ## Fitur
 
-### Adegan
+### Latar
 
-- **Lima latar**: Gunung Fuji, Gang Kyoto, Pesisir Amalfi, Kanal Venesia, dan kamar kota. Posisi meja, kursi, dan karakter tetap sama, sedangkan perabotnya mengikuti budaya tempatnya. Latar dipilih di panel **Suasana** atau berganti otomatis tiap 15 menit, 1 jam, atau 1 hari.
+Pilih jenisnya di **Suasana → Latar** atau **Pengaturan → Tampilan**.
+
+- **Gambar** (bawaan): gambar diam dari komputermu. Gambar disimpan di browser (IndexedDB), tidak diunggah ke mana pun, dan tidak ikut cadangan. Tanpa gambar, latarnya hitam.
+- **Pixel**: adegan pixel art beranimasi yang dijelaskan di bawah.
+
+### Adegan pixel
+
+- **Lima latar**: Gunung Fuji, Gang Kyoto, Pesisir Amalfi, Kanal Venesia, dan kamar kota. Posisi meja, kursi, dan karakter tetap sama, sedangkan perabotnya mengikuti budaya tempatnya. Tempat dipilih di **Suasana → Latar** atau berganti otomatis tiap 15 menit, 1 jam, atau 1 hari.
 - **Cuaca dan waktu nyata** dari [Open-Meteo](https://open-meteo.com/): cerah, berawan, hujan, badai petir, dan kabut. Pagi, siang, sore, dan malam mengikuti matahari terbit dan terbenam di lokasimu.
 - **Karakter dan kucing**: karakter mengetik saat sesi fokus dan bersandar saat istirahat. Kucing Oyen berkeliaran, tidur di kasurnya, dan mengeong saat diklik.
 - **Suara suasana**: hujan, guntur, dan lalu lintas yang dibangkitkan langsung oleh browser.
 
 ### Panel
 
-Saat pertama dibuka hanya jam dan catatan yang tampil. Panel lain dibuka dari dok.
+Saat pertama dibuka hanya jam dan catatan yang tampil. Panel lain dibuka dari dok dan dikelompokkan menjadi empat menu. Tiap menu adalah satu panel dengan tab, dan tab yang terakhir dibuka diingat.
+
+| Menu    | Tab                     |
+| ------- | ----------------------- |
+| Harian  | Kalender, Tugas, Jurnal |
+| Fokus   | Timer, Statistik        |
+| Suasana | Musik, Latar            |
+| Pantau  | Komputer, Token, GitHub |
+
+Tombol **Lainnya** di dok berisi catatan baru, jam, sembunyikan panel, rapikan panel, kunci tata letak, layar penuh, dan pengaturan.
 
 | Panel     | Isi                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------- |
@@ -37,10 +53,11 @@ Saat pertama dibuka hanya jam dan catatan yang tampil. Panel lain dibuka dari do
 | Kalender  | libur nasional dan cuti bersama 2026–2027, serta agenda per tanggal                               |
 | Tugas     | daftar tugas yang bisa dipilih sebagai tugas fokus                                                |
 | Catatan   | catatan tempel, sampai 12 lembar                                                                  |
-| Fokus     | timer Pomodoro berupa cangkir teh yang menyusut                                                   |
+| Timer     | timer Pomodoro berupa lingkaran titik yang padam                                                  |
 | Jurnal    | jurnal harian dengan suasana hati                                                                 |
 | Statistik | menit fokus dan tugas selesai per hari untuk 7 atau 30 hari, serta streak                         |
 | Musik     | 30 lagu CC0 dalam tiga genre: Chill, Jazzy, Sleepy                                                |
+| Latar     | gambar atau adegan pixel, waktu, cuaca, dan suara suasana                                         |
 | GitHub    | status CI, 10 commit terakhir, serta PR dan issue terbuka dari satu repo publik                   |
 | Token     | pemakaian token Claude dan Antigravity ([perlu program kecil](#panel-token-ai))                   |
 | Komputer  | pemakaian CPU, GPU, RAM, dan jaringan ([hanya lewat Lively](#memasang-sebagai-wallpaper-windows)) |
@@ -49,7 +66,7 @@ Panel GitHub mengambil data langsung dari API GitHub tanpa login, jadi repo priv
 
 ### Tata letak dan tampilan
 
-- Panel bisa digeser dan diubah ukurannya. Panel yang baru dibuka mencari tempat kosong, dan tombol **Rapikan panel** menyusun semua panel yang terbuka.
+- Panel bisa digeser dan diubah ukurannya. Panel yang baru dibuka mencari tempat kosong, dan **Lainnya → Rapikan panel** menyusun semua panel yang terbuka.
 - Tema panel terang, gelap, atau otomatis. Pada tema gelap, latar pagi sampai sore ikut diredupkan; ini bisa dimatikan di Pengaturan → Tampilan.
 - Dok bisa ditaruh di samping kanan (bawaan), atas, atau bawah.
 
@@ -71,7 +88,8 @@ Desktop Pixel dipasang lewat [Lively Wallpaper](https://github.com/rocksdanister
 
 2. Seret `desktop-pixel-lively.zip` ke jendela Lively, lalu pilih wallpaper **Desktop Pixel**.
 3. Di pengaturan Lively, nyalakan **Disk cache**. Bila mati, tugas, catatan, dan pengaturan hilang setiap kali wallpaper dimuat ulang.
-4. Atur **Wallpaper input** sesuai kebutuhan:
+4. Tekan **Pilih gambar latar** di tengah layar, lalu pilih gambarnya. Lively tidak bisa menampilkan wallpaper Windows di belakang halaman, jadi gambar dipasang di dalam aplikasi ini.
+5. Atur **Wallpaper input** sesuai kebutuhan:
 
    | Pilihan  | Akibat                                                                  |
    | -------- | ----------------------------------------------------------------------- |
@@ -84,17 +102,17 @@ Dok dan panel otomatis diberi jarak dari taskbar saat aplikasi menutupi seluruh 
 
 Lively hanya membaca kartu jaringan pertama yang dilaporkan Windows. Nama kartunya tampil di panel Komputer; bila itu adaptor virtual, angka jaringan bukan milik koneksi utama.
 
-Tanpa Lively, buka aplikasi di browser lalu tekan tombol layar penuh di dok atau F11.
+Tanpa Lively, buka aplikasi di browser lalu pilih **Lainnya → Layar penuh** di dok atau tekan F11.
 
 ## Panel Token AI
 
-Panel **Token** di dok menampilkan pemakaian token Claude dan Antigravity per hari dan per model, untuk 7 atau 30 hari terakhir. Angkanya dibaca oleh program kecil **Pemakaian AI** di komputermu, bukan dari internet.
+Tab **Token** di menu **Pantau** menampilkan pemakaian token Claude dan Antigravity per hari dan per model, untuk 7 atau 30 hari terakhir. Angkanya dibaca oleh program kecil **Pemakaian AI** di komputermu, bukan dari internet.
 
 ### Memasang di Windows
 
 1. Unduh [pemakaian-ai.exe](https://github.com/fjrmhri/desktop-pixel/releases/latest/download/pemakaian-ai.exe), lalu buka berkasnya. Tidak perlu Node.js atau hak administrator.
 2. Tunggu jendela "Terpasang dan sudah berjalan di latar", lalu tekan **OK**. Berkas unduhan boleh dihapus.
-3. Buka panel **Token**, tekan **Hubungkan**, lalu izinkan akses jaringan lokal bila diminta.
+3. Buka **Pantau → Token**, tekan **Hubungkan**, lalu izinkan akses jaringan lokal bila diminta.
 
 Program berjalan tanpa jendela dan menyala setiap kali masuk ke Windows. Untuk memperbarui, unduh dan buka versi baru. Untuk mencopot, buka Settings → Apps → Installed apps → **Pemakaian AI (Desktop Pixel)** → Uninstall.
 
@@ -146,7 +164,7 @@ Halaman hanya bisa meminta "buka game"; jalur program selalu diambil dari `game.
 
 ## Pengembangan
 
-Dibangun dengan Next.js 16, React 19, TypeScript, dan Zustand. Adegan digambar di satu kanvas 480×270 yang diskalakan penuh layar.
+Dibangun dengan Next.js 16, React 19, TypeScript, dan Zustand. Adegan pixel digambar di satu kanvas 480×270 yang diskalakan penuh layar.
 
 | Folder                  | Isi                                                                        |
 | ----------------------- | -------------------------------------------------------------------------- |
@@ -189,7 +207,7 @@ Pertama kali memakai Playwright, pasang browser dengan `npx playwright install c
 
 #### Pratinjau adegan lewat URL
 
-Tambahkan `?debug=1` lalu parameter berikut:
+Pilih latar **Pixel**, lalu tambahkan `?debug=1` dan parameter berikut:
 
 ```
 /?debug=1&fase=malam&cuaca=hujan&intensitas=lebat&pose=istirahat&widget=0&seed=1&beku=1
@@ -250,7 +268,8 @@ Kode Rust ada di `program/pemakaian-ai/` dan harus memberi hasil yang sama denga
 
 - Data cuaca dan pencarian kota: [Open-Meteo.com](https://open-meteo.com/), lisensi CC BY 4.0.
 - Gaya visual terinspirasi karya pixel art Kirokaze.
-- Font: Jersey 15 (OFL-1.1) melalui paket `@fontsource`.
+- Font: Geist (OFL-1.1) melalui paket `@fontsource-variable`.
+- Ikon: [Lucide](https://lucide.dev/) (ISC).
 
 ### Kredit musik
 

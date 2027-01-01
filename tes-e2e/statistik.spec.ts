@@ -11,21 +11,26 @@ test('statistik: jeda, sesi tuntas, dan tugas tercatat serta bertahan setelah re
   await page.clock.install({ time: new Date('2026-12-29T10:00:00+07:00') });
   await page.goto('/');
   await tungguSiap(page);
-  await bukaPanel(page, 'Fokus');
-  await bukaPanel(page, 'Statistik');
-  await bukaPanel(page, 'Tugas');
+  await bukaPanel(page, 'statistik');
+  await bukaPanel(page, 'tugas');
   const panel = page.locator(PANEL);
   const fokus = page.locator('[data-widget="pomodoro"]');
   await expect(panel.getByText('Selesaikan satu sesi fokus')).toBeVisible();
 
+  await bukaPanel(page, 'pomodoro');
   await fokus.getByRole('button', { name: 'Mulai' }).click();
   await page.clock.fastForward('10:01');
+  await bukaPanel(page, 'statistik');
   await expect(panel.getByText('10 mnt · 0 sesi · 0 tugas')).toBeVisible();
+  await bukaPanel(page, 'pomodoro');
   await fokus.getByRole('button', { name: 'Jeda' }).click();
   await page.clock.fastForward('05:00');
+  await bukaPanel(page, 'statistik');
   await expect(panel.getByText('10 mnt · 0 sesi · 0 tugas')).toBeVisible();
+  await bukaPanel(page, 'pomodoro');
   await fokus.getByRole('button', { name: 'Mulai' }).click();
   await page.clock.fastForward('15:05');
+  await bukaPanel(page, 'statistik');
   await expect(panel.getByText('25 mnt · 1 sesi · 0 tugas')).toBeVisible();
 
   const kolom = page.getByPlaceholder('Tulis tugas, lalu Enter');
@@ -71,7 +76,7 @@ test('statistik: data versi lama tetap utuh dan ikut cadangan', async ({ page })
   expect(Math.round((await tugas.boundingBox())!.x)).toBe(Math.round(0.4 * (1920 - 104)));
   const panel = page.locator(PANEL);
   await expect(panel).toHaveCount(0);
-  await bukaPanel(page, 'Statistik');
+  await bukaPanel(page, 'statistik');
   await expect(panel.getByText('Terpanjang 2 hari')).toBeVisible();
 
   await page.getByRole('checkbox', { name: 'Selesai: Tugas lama' }).click();

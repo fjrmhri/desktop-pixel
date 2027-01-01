@@ -11,13 +11,50 @@ interface Props {
   className?: string;
 }
 
+const PETAK = 14;
+const SKALA = 16;
+
+function kanvasKecil(ukuran: number) {
+  const kanvas = document.createElement('canvas');
+  kanvas.width = ukuran;
+  kanvas.height = ukuran;
+  return { kanvas, ctx: kanvas.getContext('2d', { willReadFrequently: true })! };
+}
+
+/** Terang tiap petak menjadi besar titik, seperti cetakan halftone. */
+function gambarTitik(tujuan: HTMLCanvasElement, sumber: CanvasImageSource) {
+  const { ctx } = kanvasKecil(PETAK);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(sumber, 0, 0, PETAK, PETAK);
+  const { data } = ctx.getImageData(0, 0, PETAK, PETAK);
+  const terang = Array.from(
+    { length: PETAK * PETAK },
+    (_, i) => 0.3 * data[i * 4] + 0.59 * data[i * 4 + 1] + 0.11 * data[i * 4 + 2],
+  );
+  const min = Math.min(...terang);
+  const rentang = Math.max(1, Math.max(...terang) - min);
+  const hasil = tujuan.getContext('2d')!;
+  hasil.fillStyle = '#000000';
+  hasil.fillRect(0, 0, tujuan.width, tujuan.height);
+  hasil.fillStyle = '#ffffff';
+  terang.forEach((t, i) => {
+    const r = (0.08 + 0.38 * ((t - min) / rentang)) * SKALA;
+    hasil.beginPath();
+    hasil.arc(
+      ((i % PETAK) + 0.5) * SKALA,
+      (Math.floor(i / PETAK) + 0.5) * SKALA,
+      r,
+      0,
+      2 * Math.PI,
+    );
+    hasil.fill();
+  });
+}
+
 export default function Sampul({ genre, nomor, className }: Props) {
   const kanvas = useRef<HTMLCanvasElement>(null);
   const [daftar, setDaftar] = useState<string[] | null>(null);
-  const [gagal, setGagal] = useState<string | null>(null);
   const src = daftar ? berkasSampul(daftar, genre, nomor) : null;
-  const pakaiGambar = src !== null && gagal !== src;
-  const kelas = ['piksel', className].filter(Boolean).join(' ');
 
   useEffect(() => {
     let aktif = true;
@@ -30,23 +67,32 @@ export default function Sampul({ genre, nomor, className }: Props) {
   }, []);
 
   useEffect(() => {
-    if (pakaiGambar) return;
-    const ctx = kanvas.current?.getContext('2d');
-    if (ctx) gambarSampul(ctx, genre, nomor);
-  }, [genre, nomor, pakaiGambar]);
+    const tujuan = kanvas.current;
+    if (!tujuan || !daftar) return;
+    const cadangan = () => {
+      const { kanvas: sumber, ctx } = kanvasKecil(UKURAN_SAMPUL);
+      gambarSampul(ctx, genre, nomor);
+      gambarTitik(tujuan, sumber);
+    };
+    if (!src) return cadangan();
+    const gambar = new Image();
+    gambar.onload = () => gambarTitik(tujuan, gambar);
+    gambar.onerror = cadangan;
+    gambar.src = src;
+    return () => {
+      gambar.onload = null;
+      gambar.onerror = null;
+    };
+  }, [daftar, genre, nomor, src]);
 
-  const label = `Sampul ${NAMA_GENRE[genre]} ${nomor}`;
-  return pakaiGambar ? (
-    // eslint-disable-next-line @next/next/no-img-element -- piksel kecil; next/image menambah penghalusan yang tidak diinginkan
-    <img src={src} alt={label} className={kelas} onError={() => setGagal(src)} />
-  ) : (
+  return (
     <canvas
       ref={kanvas}
-      width={UKURAN_SAMPUL}
-      height={UKURAN_SAMPUL}
-      className={kelas}
+      width={PETAK * SKALA}
+      height={PETAK * SKALA}
+      className={className}
       role="img"
-      aria-label={label}
+      aria-label={`Sampul ${NAMA_GENRE[genre]} ${nomor}`}
     />
   );
 }

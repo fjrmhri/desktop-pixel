@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test as dasar, expect, type Page } from '@playwright/test';
+import { grupDari } from '../src/logika/grup';
+import type { IdWidget, JenisLatar } from '../src/tipe';
 
 const geocoding = JSON.parse(
   readFileSync(path.join(__dirname, 'fixture', 'geocoding-pekanbaru.json'), 'utf8'),
@@ -72,9 +74,18 @@ export function responsGithub(url: string): unknown {
   ];
 }
 
-export const test = dasar.extend<{ dataContoh: boolean }>({
+export const test = dasar.extend<{ dataContoh: boolean; jenisLatar: JenisLatar }>({
+  jenisLatar: ['gambar', { option: true }],
   dataContoh: [false, { option: true }],
-  page: async ({ page, dataContoh }, gunakan) => {
+  page: async ({ page, dataContoh, jenisLatar }, gunakan) => {
+    if (jenisLatar === 'pixel') {
+      await page.addInitScript(() => {
+        const mentah = localStorage.getItem('dp:pengaturan');
+        const simpanan = mentah ? JSON.parse(mentah) : { state: {}, version: 1 };
+        simpanan.state.jenisLatar ??= 'pixel';
+        localStorage.setItem('dp:pengaturan', JSON.stringify(simpanan));
+      });
+    }
     if (!dataContoh) {
       await page.addInitScript(() => {
         if (!localStorage.getItem('dp:meta')) {
@@ -114,16 +125,31 @@ export async function klikStage(page: Page, x: number, y: number) {
   await page.mouse.click(kotak.x + x * skala, kotak.y + y * skala);
 }
 
-/** Membuka panel dari dok bila belum tampil. */
-export async function bukaPanel(page: Page, nama: string) {
-  const tombol = page
+export function tombolDok(page: Page, nama: string) {
+  return page
     .getByRole('navigation', { name: 'Dok' })
     .getByRole('button', { name: nama, exact: true });
+}
+
+/** Membuka grup dari dok bila belum tampil, lalu memilih tab panelnya. */
+export async function bukaPanel(page: Page, id: IdWidget) {
+  const grup = grupDari(id)!;
+  const tombol = tombolDok(page, grup.label);
   if ((await tombol.getAttribute('aria-pressed')) !== 'true') await tombol.click();
+  await page.locator(`[data-tab-grup="${id}"]`).click();
+}
+
+/** Menekan salah satu butir di menu Lainnya. */
+export async function pilihLainnya(page: Page, nama: string) {
+  await tombolDok(page, 'Lainnya').click();
+  await page
+    .getByRole('group', { name: 'Menu lainnya' })
+    .getByRole('button', { name: nama, exact: true })
+    .click();
 }
 
 export async function bukaPengaturan(page: Page, halaman?: string) {
-  await page.getByRole('button', { name: 'Pengaturan' }).click();
+  await pilihLainnya(page, 'Pengaturan');
   const dialog = page.getByRole('dialog', { name: 'Pengaturan' });
   if (halaman) await dialog.getByRole('tab', { name: halaman }).click();
   return dialog;

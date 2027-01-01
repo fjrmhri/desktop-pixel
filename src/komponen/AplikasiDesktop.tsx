@@ -19,6 +19,7 @@ import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { usePomodoro } from '@/penyimpanan/pomodoro';
 import { useTataLetak } from '@/penyimpanan/tataLetak';
 import { useToast } from '@/penyimpanan/toast';
+import LatarGambar, { AjakanGambar } from './LatarGambar';
 import BatasGalat from './ui/BatasGalat';
 import Dok from './ui/Dok';
 import Toast from './ui/Toast';
@@ -28,12 +29,14 @@ import Jam from './widget/Jam';
 import Jurnal from './widget/Jurnal';
 import Kalender from './widget/Kalender';
 import Komputer from './widget/Komputer';
+import Latar from './widget/Latar';
 import Musik from './widget/Musik';
 import Pengaturan from './widget/Pengaturan';
 import Pomodoro from './widget/Pomodoro';
 import Token from './widget/Token';
 import Statistik from './widget/Statistik';
 import Tugas from './widget/Tugas';
+import { grupDari, tabTampil } from '@/logika/grup';
 import { adaYangMenumpuk } from '@/logika/susunPanel';
 import { JARAK_BAWAH, UKURAN_WIDGET, jepit } from '@/logika/tataLetak';
 import gaya from './AplikasiDesktop.module.css';
@@ -68,7 +71,8 @@ export default function AplikasiDesktop() {
   const debug = useDebug();
   const keadaan = useKeadaanAdegan();
   usePomodoroLatar();
-  const gantiLatar = useGantiLatar(!keadaan.beku);
+  const pixel = usePengaturan((s) => s.jenisLatar === 'pixel');
+  const gantiLatar = useGantiLatar(pixel && !keadaan.beku);
   const suasanaAktif = usePengaturan((s) => s.suasana);
   const volumeSuasana = usePengaturan((s) => s.volumeSuasana);
 
@@ -90,6 +94,24 @@ export default function AplikasiDesktop() {
     keadaan.fase,
     keadaan.anginKmh,
   ]);
+
+  // Adegan pixel membunyikan guntur bersama kilatnya; latar gambar tidak punya kilat.
+  const badaiTanpaAdegan = !pixel && suasanaAktif && keadaan.kategori === 'badai';
+  useEffect(() => {
+    if (!badaiTanpaAdegan) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const jadwalkan = () => {
+      timer = setTimeout(
+        () => {
+          guntur();
+          jadwalkan();
+        },
+        12_000 + Math.random() * 25_000,
+      );
+    };
+    jadwalkan();
+    return () => clearTimeout(timer);
+  }, [badaiTanpaAdegan]);
 
   useEffect(() => pasangInfoSistem(), []);
   useEffect(() => () => hentikanSuasana(), []);
@@ -131,6 +153,7 @@ export default function AplikasiDesktop() {
     <GitHub key="github" />,
     <Token key="token" />,
     <Statistik key="statistik" />,
+    <Latar key="latar" onBerikutnya={gantiLatar} />,
     <Komputer key="komputer" />,
     ...daftarCatatan.map((c) => <CatatanTempel key={`catatan:${c.id}`} id={c.id} />),
   ];
@@ -179,7 +202,8 @@ export default function AplikasiDesktop() {
     if (tersembunyi) alihWidget();
     const area = viewport.ringkas ? null : viewport;
     const tata = useTataLetak.getState();
-    const sudahTampil = tata.widget[id]?.terlihat;
+    const grup = grupDari(id);
+    const sudahTampil = grup ? tabTampil(tata.widget, grup) : tata.widget[id]?.terlihat;
     tata.buka(id, area);
     const { widget } = useTataLetak.getState();
     if (area && !sudahTampil && widget[id] && adaYangMenumpuk(widget, id, area))
@@ -226,23 +250,27 @@ export default function AplikasiDesktop() {
             '--jarak-bawah': `${JARAK_BAWAH}px`,
           } as CSSProperties
         }
+        data-jenis-latar={pixel ? 'pixel' : 'gambar'}
         data-tema={keadaan.gelap ? 'gelap' : 'terang'}
       >
-        <KanvasAdegan
-          keadaan={keadaan}
-          namaKucing={namaKucing}
-          musik={musikMemutar}
-          onPetir={guntur}
-          onKlikKarakter={klikKarakter}
-          onKlikBuku={klikBuku}
-        />
+        {pixel ? (
+          <KanvasAdegan
+            keadaan={keadaan}
+            namaKucing={namaKucing}
+            musik={musikMemutar}
+            onPetir={guntur}
+            onKlikKarakter={klikKarakter}
+            onKlikBuku={klikBuku}
+          />
+        ) : (
+          <LatarGambar />
+        )}
         {!debug.sembunyikanWidget && (
           <Dok
             catatanPenuh={daftarCatatan.length >= MAKS_CATATAN}
             onCatatanBaru={catatanBaru}
             tersembunyi={tersembunyi}
             onAlihWidget={alihWidget}
-            onGantiLatar={gantiLatar}
             onBukaPanel={bukaPanel}
             onRapikan={rapikan}
             onAlihKunci={alihKunci}
@@ -250,6 +278,7 @@ export default function AplikasiDesktop() {
             onPengaturan={() => setPengaturanTerbuka(true)}
           />
         )}
+        {!pixel && !debug.sembunyikanWidget && <AjakanGambar />}
         {debug.sembunyikanWidget || tersembunyi ? null : viewport.ringkas ? (
           <div className={gaya.panelRingkas}>
             {urutanRingkas.map((w) => (

@@ -1,9 +1,10 @@
 import type { Page } from '@playwright/test';
-import { bukaPanel, bukaPengaturan, expect, test } from './bantuan';
+import { DAFTAR_GRUP } from '../src/logika/grup';
+import { bukaPanel, bukaPengaturan, expect, pilihLainnya, test, tombolDok } from './bantuan';
 
 test('seret bar judul Tugas lalu reload mempertahankan posisi', async ({ page }) => {
   await page.goto('/');
-  await bukaPanel(page, 'Tugas');
+  await bukaPanel(page, 'tugas');
   const tugas = page.locator('[data-widget="tugas"]');
   await expect(tugas).toBeVisible();
   const bar = tugas.getByRole('toolbar');
@@ -29,10 +30,77 @@ test('seret bar judul Tugas lalu reload mempertahankan posisi', async ({ page })
 test('dok menampilkan dan menyembunyikan panel', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-widget="tugas"]')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Tugas', exact: true }).click();
+  await tombolDok(page, 'Harian').click();
+  await expect(page.locator('[data-widget="kalender"]')).toBeVisible();
+  await tombolDok(page, 'Harian').click();
+  await expect(page.locator('[data-widget="kalender"]')).toHaveCount(0);
+});
+
+test('tab berganti di tempat yang sama dan tab terakhir diingat', async ({ page }) => {
+  await page.goto('/');
+  await bukaPanel(page, 'kalender');
+  expect(await seretBilah(page, 'kalender', 200, 60)).toEqual([200, 60]);
+  const kalender = page.locator('[data-widget="kalender"]');
+  const jurnal = page.locator('[data-widget="jurnal"]');
+  const asal = (await kalender.boundingBox())!;
+  await kalender.getByRole('tab', { name: 'Jurnal' }).click();
+  await expect(kalender).toHaveCount(0);
+  const baru = (await jurnal.boundingBox())!;
+  expect([baru.x, baru.y, baru.width]).toEqual([asal.x, asal.y, asal.width]);
+
+  await tombolDok(page, 'Harian').click();
+  await expect(jurnal).toHaveCount(0);
+  await page.reload();
+  await tombolDok(page, 'Harian').click();
+  await expect(jurnal).toBeVisible();
+  expect(await jurnal.boundingBox()).toEqual(baru);
+
+  await jurnal.getByRole('tab', { name: 'Tugas' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.locator('[data-widget="tugas"]').getByRole('tab', { name: 'Tugas' }),
+  ).toBeFocused();
+});
+
+test('menggeser panel dari tab tidak mengganti tab', async ({ page }) => {
+  await page.goto('/');
+  await bukaPanel(page, 'kalender');
+  const kalender = page.locator('[data-widget="kalender"]');
+  const awal = (await kalender.boundingBox())!;
+  const tab = (await kalender.getByRole('tab', { name: 'Tugas' }).boundingBox())!;
+  const [x, y] = [tab.x + tab.width / 2, tab.y + tab.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 90, y + 50, { steps: 4 });
+  await page.mouse.up();
+  await expect(kalender).toBeVisible();
+  const akhir = (await kalender.boundingBox())!;
+  expect([Math.round(akhir.x - awal.x), Math.round(akhir.y - awal.y)]).toEqual([90, 50]);
+  await kalender.getByRole('tab', { name: 'Tugas' }).click();
   await expect(page.locator('[data-widget="tugas"]')).toBeVisible();
-  await page.getByRole('button', { name: 'Tugas', exact: true }).click();
-  await expect(page.locator('[data-widget="tugas"]')).toHaveCount(0);
+});
+
+test('tata letak versi 2: panel satu grup disatukan tanpa kehilangan tempat', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('dp:tata-letak')) return;
+    const s = { yRel: 0.3, lebar: 340, tinggi: 340, terlihat: true, diciutkan: false };
+    const widget = {
+      kalender: { ...s, xRel: 0.1, z: 11 },
+      tugas: { ...s, xRel: 0.4, z: 13 },
+      musik: { ...s, xRel: 0.7, tinggi: 264, z: 12 },
+    };
+    localStorage.setItem(
+      'dp:tata-letak',
+      JSON.stringify({ state: { widget, zTertinggi: 13 }, version: 2 }),
+    );
+  });
+  await page.goto('/');
+  const letakX = async (id: string) =>
+    Math.round((await page.locator(`[data-widget="${id}"]`).boundingBox())!.x);
+  await expect(page.locator('[data-widget="tugas"]')).toBeVisible();
+  await expect(page.locator('[data-widget="kalender"]')).toHaveCount(0);
+  expect(await letakX('tugas')).toBe(Math.round(0.4 * (1920 - 104)));
+  expect(await letakX('musik')).toBe(Math.round(0.7 * (1920 - 104)));
 });
 
 test('tata letak versi lama: panel ditutup, posisi catatan dipertahankan', async ({ page }) => {
@@ -61,7 +129,7 @@ test('mode ringkas menumpuk widget pada viewport sempit', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 1000 });
   await page.goto('/');
   await expect(page.locator('[data-ringkas="1"]')).toBeVisible();
-  await bukaPanel(page, 'Fokus');
+  await bukaPanel(page, 'pomodoro');
   const jam = (await page.locator('[data-widget="jam"]').boundingBox())!;
   const pomodoro = (await page.locator('[data-widget="pomodoro"]').boundingBox())!;
   expect(pomodoro.y).toBeGreaterThan(jam.y + jam.height - 1);
@@ -69,10 +137,10 @@ test('mode ringkas menumpuk widget pada viewport sempit', async ({ page }) => {
 
 test('jam dan pomodoro bisa diubah ukuran dengan batas maksimum', async ({ page }) => {
   await page.goto('/');
-  await bukaPanel(page, 'Fokus');
+  await bukaPanel(page, 'pomodoro');
   for (const [id, maksW, maksH] of [
     ['jam', 480, 260],
-    ['pomodoro', 460, 400],
+    ['pomodoro', 460, 460],
   ] as const) {
     const w = page.locator(`[data-widget="${id}"]`);
     const awal = (await w.boundingBox())!;
@@ -109,7 +177,7 @@ test('dok tidak tertutup taskbar saat menjadi wallpaper', async ({ page }) => {
 
 test('dok berada di samping kanan dan tidak menutupi panel', async ({ page }) => {
   await page.goto('/');
-  await bukaPanel(page, 'Fokus');
+  await bukaPanel(page, 'pomodoro');
   const papan = (await page.getByRole('navigation', { name: 'Dok' }).boundingBox())!;
   const fokus = (await page.locator('[data-widget="pomodoro"]').boundingBox())!;
   expect(papan.height).toBeGreaterThan(papan.width);
@@ -136,7 +204,7 @@ for (const [nama, tanda] of [
 ] as const) {
   test(`panel mengikuti geseran walau tanda tombol tetikus ${nama}`, async ({ page }) => {
     await page.goto('/');
-    await bukaPanel(page, 'Tugas');
+    await bukaPanel(page, 'tugas');
     const tugas = page.locator('[data-widget="tugas"]');
     const awal = (await tugas.boundingBox())!;
     const cdp = await page.context().newCDPSession(page);
@@ -179,18 +247,20 @@ async function seretBilah(page: Page, id: string, dx: number, dy: number) {
 
 test('kunci tata letak lewat tombol dan pintasan K; jam selalu diam', async ({ page }) => {
   await page.goto('/');
-  await bukaPanel(page, 'Tugas');
+  await bukaPanel(page, 'tugas');
   expect(await seretBilah(page, 'tugas', 60, 40)).toEqual([60, 40]);
   expect(await seretBilah(page, 'jam', 60, 40)).toEqual([0, 0]);
 
   await page.keyboard.press('k');
+  await tombolDok(page, 'Lainnya').click();
   await expect(page.getByRole('button', { name: 'Buka kunci tata letak' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Rapikan panel' })).toBeDisabled();
+  await tombolDok(page, 'Lainnya').click();
   expect(await seretBilah(page, 'tugas', 60, 40)).toEqual([0, 0]);
   await page.reload();
   expect(await seretBilah(page, 'tugas', 60, 40)).toEqual([0, 0]);
 
-  await page.getByRole('button', { name: 'Buka kunci tata letak' }).click();
+  await pilihLainnya(page, 'Buka kunci tata letak');
   expect(await seretBilah(page, 'tugas', 60, 40)).toEqual([60, 40]);
 });
 
@@ -202,7 +272,7 @@ test('dok bisa diciutkan, tersimpan, dan ditampilkan lagi', async ({ page }) => 
   expect((await papan.boundingBox())!.height).toBeLessThan(60);
   await page.reload();
   await page.getByRole('button', { name: 'Tampilkan dok' }).click();
-  await expect(papan.getByRole('button', { name: 'Tugas', exact: true })).toBeVisible();
+  await expect(tombolDok(page, 'Harian')).toBeVisible();
   await page.keyboard.press('d');
   await expect(papan.getByRole('button')).toHaveCount(1);
 });
@@ -218,7 +288,7 @@ for (const [lebar, tinggi] of [
       Object.defineProperty(screen, 'availHeight', { get: () => innerHeight - 48 });
     });
     await page.goto('/');
-    await bukaPanel(page, 'Tugas');
+    await bukaPanel(page, 'tugas');
     const tugas = page.locator('[data-widget="tugas"]');
     const awal = (await tugas.boundingBox())!;
     await page.mouse.move(awal.x + 100, awal.y + 20);
@@ -236,18 +306,6 @@ for (const [lebar, tinggi] of [
 
 test.describe('layar laptop 1920x1200 dengan skala 150%', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
-
-  const PANEL = [
-    'Kalender',
-    'Tugas',
-    'Jurnal',
-    'Fokus',
-    'Statistik',
-    'Musik',
-    'GitHub',
-    'Token',
-    'Komputer',
-  ];
 
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
@@ -280,33 +338,42 @@ test.describe('layar laptop 1920x1200 dengan skala 150%', () => {
   test('panel yang dibuka mencari tempat kosong tanpa menghapus posisi tersimpan', async ({
     page,
   }) => {
-    await bukaPanel(page, 'Tugas');
+    await bukaPanel(page, 'tugas');
     const tugas = page.locator('[data-widget="tugas"]');
     const tersimpan = (await tugas.boundingBox())!;
-    await page.getByRole('button', { name: 'Tugas', exact: true }).click();
-    for (const nama of ['Kalender', 'GitHub', 'Tugas']) await bukaPanel(page, nama);
+    await tombolDok(page, 'Harian').click();
+    // Pantau digeser ke tempat Harian supaya keduanya berebut.
+    await bukaPanel(page, 'github');
+    const github = (await page.locator('[data-widget="github"]').boundingBox())!;
+    await seretBilah(page, 'github', tersimpan.x - github.x, tersimpan.y - github.y);
+    await bukaPanel(page, 'tugas');
     expect(await bertumpuk(page)).toEqual([]);
     expect(await tugas.boundingBox()).not.toEqual(tersimpan);
 
-    for (const nama of ['Tugas', 'Kalender', 'GitHub'])
-      await page.getByRole('button', { name: nama, exact: true }).click();
-    await bukaPanel(page, 'Tugas');
+    for (const nama of ['Harian', 'Pantau']) await tombolDok(page, nama).click();
+    await bukaPanel(page, 'tugas');
     expect(await tugas.boundingBox()).toEqual(tersimpan);
   });
 
-  test('tombol Rapikan memisahkan semua panel dan bisa diurungkan', async ({ page }) => {
-    for (const nama of PANEL) await bukaPanel(page, nama);
+  test('semua grup muat sekaligus, dan Rapikan memisahkan panel yang ditumpuk', async ({
+    page,
+  }) => {
+    for (const grup of DAFTAR_GRUP) await tombolDok(page, grup.label).click();
+    await expect(page.locator('[data-widget]')).toHaveCount(DAFTAR_GRUP.length + 1);
+    expect(await bertumpuk(page)).toEqual([]);
+
+    await seretBilah(page, 'komputer', -150, 80);
+    await seretBilah(page, 'musik', -200, -120);
     const sebelum = await bertumpuk(page);
     expect(sebelum.length).toBeGreaterThan(0);
-    await expect(page.getByText('Tidak ada ruang kosong lagi.')).toHaveCount(1);
-    await page.getByRole('button', { name: 'Rapikan panel' }).click();
+    await pilihLainnya(page, 'Rapikan panel');
     expect(await bertumpuk(page)).toEqual([]);
     await page.getByRole('button', { name: 'Urungkan' }).click();
     expect(await bertumpuk(page)).toEqual(sebelum);
 
-    await page.getByRole('button', { name: 'Rapikan panel' }).click();
+    await pilihLainnya(page, 'Rapikan panel');
     await page.reload();
-    await expect(page.locator('[data-widget]')).toHaveCount(PANEL.length + 1);
+    await expect(page.locator('[data-widget]')).toHaveCount(DAFTAR_GRUP.length + 1);
     expect(await bertumpuk(page)).toEqual([]);
   });
 });

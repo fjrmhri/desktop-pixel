@@ -4,13 +4,12 @@ export default function LayarMuat() {
       style={{
         position: 'fixed',
         inset: 0,
-        background: '#2A1A22',
-        color: '#F0CB87',
+        background: '#000000',
+        color: '#A0A0A0',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontFamily: 'var(--font-judul)',
-        fontSize: 22,
+        fontSize: 14,
       }}
     >
       Memuat…

@@ -9,50 +9,31 @@
 }
 
 .rentang::-webkit-slider-runnable-track {
-  height: 6px;
-  background: linear-gradient(
-    90deg,
-    var(--isi-rentang, var(--aksen)) var(--terisi),
-    var(--kertas-garis) var(--terisi)
-  );
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--aksen) var(--terisi), var(--kertas-garis) var(--terisi));
 }
 
 .rentang::-moz-range-track {
-  height: 6px;
-  background: linear-gradient(
-    90deg,
-    var(--isi-rentang, var(--aksen)) var(--terisi),
-    var(--kertas-garis) var(--terisi)
-  );
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--aksen) var(--terisi), var(--kertas-garis) var(--terisi));
 }
 
 .rentang::-webkit-slider-thumb {
   appearance: none;
-  width: 12px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   margin-top: -5px;
+  border-radius: 50%;
   background: var(--tinta);
-  clip-path: polygon(
-    3px 0,
-    9px 0,
-    9px 3px,
-    12px 3px,
-    12px 12px,
-    9px 12px,
-    9px 15px,
-    3px 15px,
-    3px 12px,
-    0 12px,
-    0 3px,
-    3px 3px
-  );
 }
 
 .rentang::-moz-range-thumb {
-  width: 12px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   border: 0;
-  border-radius: 0;
+  border-radius: 50%;
   background: var(--tinta);
 }
 

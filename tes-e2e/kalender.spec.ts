@@ -3,7 +3,7 @@ import { bukaPanel, expect, test, tungguSiap } from './bantuan';
 test('kalender: grid 42 sel, libur ditandai, agenda ditambah', async ({ page }) => {
   await page.goto('/');
   await tungguSiap(page);
-  await bukaPanel(page, 'Kalender');
+  await bukaPanel(page, 'kalender');
   const kal = page.locator('[data-widget="kalender"]');
   await expect(kal.locator('[data-tanggal]')).toHaveCount(42);
   await expect(kal.getByText('Belum ada agenda.')).toBeVisible();

@@ -34,7 +34,6 @@ export default class BatasGalat extends Component<Props, Keadaan> {
           padding: 12,
           background: 'var(--kertas)',
           border: '3px solid var(--bingkai)',
-          boxShadow: '4px 4px 0 var(--bayangan)',
           display: 'flex',
           gap: 10,
           alignItems: 'center',

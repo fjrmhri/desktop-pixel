@@ -1,9 +1,9 @@
-import { expect, test, tungguSiap } from './bantuan';
+import { expect, pilihLainnya, test, tungguSiap } from './bantuan';
 
 test('catatan: tambah, ketik, reload tersimpan, hapus lalu urungkan', async ({ page }) => {
   await page.goto('/');
   await tungguSiap(page);
-  await page.getByRole('button', { name: 'Catatan baru' }).click();
+  await pilihLainnya(page, 'Catatan baru');
   const area = page.getByLabel('Isi catatan');
   await expect(area).toBeVisible();
   await area.fill('Isi catatan uji');

@@ -3,65 +3,21 @@
   flex-direction: column;
   gap: 10px;
   min-height: 100%;
-  --isi-rentang: var(--judul-musik);
 }
 
 .lagu {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 40px;
-}
-
-.album {
-  position: relative;
-  flex: none;
-  width: clamp(66px, 38cqh, 116px);
-  aspect-ratio: 1;
+  gap: 16px;
 }
 
 .sampul {
-  position: relative;
   display: block;
-  width: 100%;
-  height: 100%;
-  clip-path: var(--sudut-kecil);
-}
-
-/** Piringan hitam yang mengintip dari balik sampul dan berputar saat lagu diputar. */
-.piringan {
-  position: absolute;
-  inset: 4px;
-  left: 45%;
-  width: calc(100% - 8px);
-  height: calc(100% - 8px);
-  border-radius: 50%;
-  background:
-    conic-gradient(
-      transparent 0 8%,
-      rgba(255, 241, 216, 0.28) 8% 16%,
-      transparent 16% 58%,
-      rgba(255, 241, 216, 0.28) 58% 66%,
-      transparent 66%
-    ),
-    radial-gradient(
-      circle,
-      #fbeeda 0 7%,
-      var(--isi-rentang) 7% 32%,
-      #33212a 32% 46%,
-      #4a333c 46% 50%,
-      #33212a 50%
-    );
-}
-
-.album[data-memutar='true'] .piringan {
-  animation: putar 4s steps(24) infinite;
-}
-
-@keyframes putar {
-  to {
-    rotate: 360deg;
-  }
+  flex: none;
+  width: clamp(66px, 32cqh, 110px);
+  aspect-ratio: 1;
+  border-radius: var(--lengkung);
 }
 
 .keterangan {
@@ -70,11 +26,12 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  line-height: 1.15;
+  line-height: 1.35;
 }
 
 .judul {
-  font-size: 24px;
+  font-size: 16px;
+  font-weight: 500;
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -90,14 +47,14 @@
 }
 
 .urutan {
-  font-size: 18px;
+  font-size: 12.5px;
 }
 
 .progres {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 18px;
+  font-size: 12.5px;
   line-height: 1;
   color: var(--tinta-lembut);
 }
@@ -112,15 +69,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  background: var(--judul-musik);
+  border-radius: 50%;
 }
 
 .aktif.aktif {
   background: var(--kertas-2);
-  color: var(--judul-musik);
+  color: var(--tinta);
 }
 
 .volume {

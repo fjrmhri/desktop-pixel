@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { latarSah } from '@/adegan/latar/daftar';
 import type { JedaLatar } from '@/logika/gantiLatar';
 import type { JarakTaskbar, PosisiDok } from '@/logika/tataLetak';
-import type { IdLatar } from '@/tipe';
+import type { IdLatar, JenisLatar } from '@/tipe';
 import { pulihkanJikaGalat } from './pemulih';
 import { penyimpananAman } from './penyimpananAman';
 
@@ -29,6 +29,7 @@ export interface DataPengaturan {
   volumeSuasana: number;
   kurangiAnimasi: boolean | null;
   tampilkanDetik: boolean;
+  jenisLatar: JenisLatar;
   latar: IdLatar;
   jedaLatar: JedaLatar;
   latarSejak: number;
@@ -58,6 +59,7 @@ export const PENGATURAN_AWAL: DataPengaturan = {
   volumeSuasana: 0.5,
   kurangiAnimasi: null,
   tampilkanDetik: true,
+  jenisLatar: 'gambar',
   latar: 'fuji',
   jedaLatar: 'mati',
   latarSejak: 0,

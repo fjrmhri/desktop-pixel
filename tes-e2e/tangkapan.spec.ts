@@ -1,6 +1,8 @@
 import { mkdirSync } from 'node:fs';
 import { test, tungguSiap } from './bantuan';
 
+test.use({ jenisLatar: 'pixel' });
+
 const FASE = ['pagi', 'siang', 'sore', 'malam'];
 const CUACA = ['cerah', 'berawan', 'hujan', 'badai', 'kabut'];
 const HASIL = 'tes-e2e/hasil';

@@ -1,7 +1,7 @@
 .isi {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .navigasi {
@@ -13,7 +13,8 @@
 .label {
   flex: 1;
   text-align: center;
-  font-size: 22px;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .grid {
@@ -25,24 +26,37 @@
 .header {
   padding-bottom: 4px;
   text-align: center;
-  font-size: 17px;
+  font-size: 12.5px;
   line-height: 1;
   color: var(--tinta-lembut);
 }
 
 .sel {
   position: relative;
-  height: clamp(28px, 6.8cqh, 48px);
+  isolation: isolate;
+  height: clamp(28px, 6.4cqh, 44px);
   border: 0;
   padding: 0;
   background: none;
-  font-size: clamp(20px, 6.4cqw, 28px);
+  font-size: clamp(14px, 4.4cqw, 18px);
   line-height: 1;
   cursor: pointer;
-  clip-path: var(--sudut-kecil);
 }
 
-.sel:hover {
+/* Lingkaran hari ini, hari terpilih, dan sentuhan tetikus. */
+.sel::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.sel:hover::before {
   background: var(--kertas-2);
 }
 
@@ -50,33 +64,53 @@
   opacity: 0.38;
 }
 
-.libur {
-  color: var(--merah-libur);
+.terpilih::before {
+  border: 1px solid var(--tinta-lembut);
 }
 
-.cuti {
-  color: var(--jingga-cuti);
-}
-
-.terpilih {
-  background: var(--kertas-2);
-  box-shadow: inset 0 0 0 3px var(--kertas-garis);
-}
-
-.hariIni,
-.hariIni:hover {
-  background: var(--aksen);
+.hariIni {
   color: var(--aksen-teks);
-  box-shadow: none;
+  font-weight: 600;
 }
 
+.hariIni::before,
+.hariIni:hover::before {
+  background: var(--aksen);
+}
+
+/* Libur ditandai titik penuh, cuti bersama titik berongga. */
+.libur::after,
+.cuti::after,
+.kotakLibur,
+.kotakCuti {
+  width: 5px;
+  height: 5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.libur::after,
+.cuti::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  translate: -50% 0;
+}
+
+.libur::after,
+.kotakLibur {
+  background: currentColor;
+}
+
+/* Tanggal yang punya agenda. */
 .titik {
   position: absolute;
-  left: 50%;
-  bottom: 2px;
+  top: 2px;
+  left: calc(50% + 9px);
   width: 6px;
-  height: 3px;
-  margin-left: -3px;
+  height: 6px;
+  border-radius: 50%;
 }
 
 .hariIni .titik {
@@ -86,32 +120,24 @@
 .legenda {
   display: flex;
   gap: 16px;
-  font-size: 18px;
+  font-size: 12.5px;
   line-height: 1;
   color: var(--tinta-lembut);
 }
 
 .legenda i {
   display: inline-block;
-  width: 9px;
-  height: 9px;
-  margin-right: 6px;
-}
-
-.kotakLibur {
-  background: var(--merah-libur);
-}
-
-.kotakCuti {
-  background: var(--jingga-cuti);
+  margin-right: 7px;
+  color: var(--tinta);
+  vertical-align: 2px;
 }
 
 .agenda {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 2px dashed var(--kertas-garis);
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--kertas-garis);
 }
 
 .judulAgenda {
@@ -122,6 +148,7 @@
 }
 
 .judulAgenda strong {
+  font-weight: 500;
 }
 
 .kosong {
@@ -136,8 +163,9 @@
 
 .bar {
   flex: none;
-  width: 6px;
-  height: 18px;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
 }
 
 .isiItem {
@@ -189,11 +217,11 @@
   gap: 8px;
   padding: 10px;
   background: var(--kertas-2);
-  clip-path: var(--sudut-kecil);
+  border-radius: var(--lengkung);
 }
 
 .form button {
-  background-color: var(--kertas-garis);
+  background-color: var(--pilihan);
 }
 
 .barisForm {
@@ -209,24 +237,26 @@
 
 .warna {
   display: flex;
-  gap: 4px;
+  gap: 9px;
 }
 
 .pilihWarna {
-  width: 26px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
   border: 0;
   padding: 0;
-  clip-path: var(--sudut-kecil);
+  border-radius: var(--lengkung);
   cursor: pointer;
 }
 
 .pilihAktif {
-  box-shadow: inset 0 0 0 4px var(--tinta);
+  outline: 2px solid var(--tinta);
+  outline-offset: 2px;
 }
 
 .footer {
-  padding-top: 10px;
-  border-top: 2px dashed var(--kertas-garis);
+  padding-top: 8px;
+  border-top: 1px solid var(--kertas-garis);
   color: var(--tinta-lembut);
+  font-size: 12.5px;
 }

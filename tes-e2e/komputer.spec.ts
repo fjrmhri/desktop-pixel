@@ -14,7 +14,7 @@ const DATA = {
 
 test('tanpa Lively panel menyatakan data belum tersedia', async ({ page }) => {
   await page.goto('/');
-  await bukaPanel(page, 'Komputer');
+  await bukaPanel(page, 'komputer');
   const panel = page.locator('[data-widget="komputer"]');
   await expect(panel).toContainText('Data komputer belum tersedia');
   await expect(panel.getByRole('meter')).toHaveCount(0);
@@ -22,7 +22,7 @@ test('tanpa Lively panel menyatakan data belum tersedia', async ({ page }) => {
 
 test('data dari Lively tampil dan hilang lagi saat kiriman berhenti', async ({ page }) => {
   await page.goto('/');
-  await bukaPanel(page, 'Komputer');
+  await bukaPanel(page, 'komputer');
   const panel = page.locator('[data-widget="komputer"]');
   await expect(panel).toBeVisible();
   await page.evaluate((d) => window.livelySystemInformation?.(JSON.stringify(d)), DATA);

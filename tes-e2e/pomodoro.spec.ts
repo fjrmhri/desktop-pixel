@@ -1,4 +1,14 @@
-import { bukaPanel, bukaPengaturan, expect, klikStage, test, tungguSiap } from './bantuan';
+import {
+  bukaPanel,
+  bukaPengaturan,
+  expect,
+  klikStage,
+  test,
+  tombolDok,
+  tungguSiap,
+} from './bantuan';
+
+test.use({ jenisLatar: 'pixel' });
 
 async function nyalakanModeUji(page: import('@playwright/test').Page) {
   const dialog = await bukaPengaturan(page, 'Fokus');
@@ -16,12 +26,12 @@ test('pomodoro: mode uji selesai -> sesi +1, tab istirahat; klik karakter mengga
   const pomo = page.locator('[data-widget="pomodoro"]');
 
   await nyalakanModeUji(page);
-  await bukaPanel(page, 'Fokus');
+  await bukaPanel(page, 'pomodoro');
   await expect(pomo.getByRole('timer')).toHaveText('00:10');
   await pomo.getByRole('button', { name: 'Mulai' }).click();
   await expect(wadah).toHaveAttribute('data-pose', 'kerja');
   await expect(pomo.getByRole('button', { name: 'Jeda' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Jeda fokus, sisa 00:/ })).toBeVisible();
+  await expect(tombolDok(page, 'Fokus')).toHaveText(/^00:\d\dFokus$/);
 
   await page.waitForTimeout(11_000);
   await expect(pomo.getByText('1 sesi hari ini')).toBeVisible();
@@ -41,7 +51,7 @@ test('pomodoro: istirahat berjalan mengubah pose karakter menjadi istirahat', as
   const wadah = page.locator('[data-siap]');
   const pomo = page.locator('[data-widget="pomodoro"]');
   await nyalakanModeUji(page);
-  await bukaPanel(page, 'Fokus');
+  await bukaPanel(page, 'pomodoro');
   await pomo.getByRole('tab', { name: 'Istirahat' }).click();
   await pomo.getByRole('button', { name: 'Mulai' }).click();
   await expect(wadah).toHaveAttribute('data-pose', 'istirahat');

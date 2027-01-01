@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DAFTAR_GRUP } from './grup';
 import {
   bawaKeDepan,
   hitungArea,
@@ -26,6 +27,12 @@ function tumpangTindih(a: ReturnType<typeof kotak>, b: ReturnType<typeof kotak>)
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
+/** Tab dalam satu grup berbagi tempat, jadi hanya panel pertamanya yang menentukan tata letak. */
+function panelUtama(widget: Record<string, StatusWidget>) {
+  const tabLain = DAFTAR_GRUP.flatMap((g) => g.tab.slice(1).map((t): string => t.id));
+  return Object.entries(widget).filter(([id]) => !tabLain.includes(id));
+}
+
 describe('tata letak default', () => {
   it('hanya jam dan catatan yang tampil sejak awal', () => {
     const { widget } = hitungTataLetakDefault(1920, 1080, ['a']);
@@ -39,9 +46,9 @@ describe('tata letak default', () => {
     const p = (id: string) => kePiksel(widget[id], 1920, 1080);
     expect(p('jam')).toEqual({ x: 32, y: 32 });
     expect(p('kalender')).toEqual({ x: 32, y: 254 });
-    expect(p('tugas')).toEqual({ x: 404, y: 32 });
+    expect(p('tugas')).toEqual(p('kalender'));
+    expect(p('latar')).toEqual(p('musik'));
     expect(p('pomodoro')).toEqual({ x: 1920 - 32 - 340, y: 32 });
-    expect(p('jurnal').x).toBe(1920 - 32 - 340);
     expect(p('musik').x).toBe(1920 - 32 - 340);
   });
 
@@ -50,7 +57,7 @@ describe('tata letak default', () => {
     ['kanan', 1920 - LEBAR_DOK, 1032 - JARAK_BAWAH, 0],
   ])('1920x1080, dok %s: tidak ada panel yang bertumpuk', (_dok, lw, lt, dok) => {
     const { widget } = hitungTataLetakDefault(lw, lt, ['a', 'b'], dok);
-    const daftar = Object.entries(widget).map(([id, s]) => kotak(id, s, lw, lt));
+    const daftar = panelUtama(widget).map(([id, s]) => kotak(id, s, lw, lt));
     const catatan = (k: { id: string }) => k.id.startsWith('catatan');
     daftar.forEach((a, i) =>
       daftar.slice(i + 1).forEach((b) => {
@@ -66,7 +73,7 @@ describe('tata letak default', () => {
     [1280, 720],
   ])('%ix%i: semua panel di dalam viewport dan di atas dok', (lw, lt) => {
     const { widget } = hitungTataLetakDefault(lw, lt, ['a', 'b']);
-    for (const [id, s] of Object.entries(widget)) {
+    for (const [id, s] of panelUtama(widget)) {
       const k = kotak(id, s, lw, lt);
       expect(k.x).toBeGreaterThanOrEqual(0);
       expect(k.y).toBeGreaterThanOrEqual(0);
@@ -79,7 +86,7 @@ describe('tata letak default', () => {
 describe('ukuran', () => {
   it('jam dan pomodoro bisa diubah ukuran dengan batas', () => {
     expect(UKURAN_WIDGET.jam).toMatchObject({ maksLebar: 480, maksTinggi: 260 });
-    expect(UKURAN_WIDGET.pomodoro).toMatchObject({ maksLebar: 460, maksTinggi: 400 });
+    expect(UKURAN_WIDGET.pomodoro).toMatchObject({ maksLebar: 460, maksTinggi: 460 });
   });
 });
 
