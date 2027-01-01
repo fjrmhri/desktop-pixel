@@ -7,7 +7,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use chrono::{DateTime, Local, TimeZone, Utc};
 use pemakaian_ai::pembaca::{Harian, Lingkungan, Pemakaian, Pembaca};
-use pemakaian_ai::powershell::{Hasil, Powershell, argumen, baca_folder};
+use pemakaian_ai::powershell::{
+    Hasil, JUDUL, KUNCI_JENDELA, Powershell, argumen, baca_folder, tempat,
+};
 use pemakaian_ai::server::Server;
 use rusqlite::Connection;
 use serde_json::{Value, json};
@@ -280,9 +282,32 @@ fn nama_folder_tidak_bisa_menjadi_perintah() {
     let perintah = |folder: &str| argumen(r"C:\ps.exe", folder);
     assert_eq!(
         perintah(r"D:\Folder Kerja"),
-        r#"/d /v:off /s /c "title Windows PowerShell& "C:\ps.exe" -NoExit -Command "Set-Location -LiteralPath ('D:\Folder Kerja')"""#
+        r#"/d /v:off /s /c "start "PowerShell Desktop Pixel" "C:\ps.exe" -NoExit -Command "Set-Location -LiteralPath ('D:\Folder Kerja')"""#
     );
     assert!(perintah("D:\\a'; calc").ends_with("('D:\\a''; calc')\"\""));
     assert!(perintah("D:\\a\u{2019}; calc").ends_with("('D:\\a\u{2019}\u{2019}; calc')\"\""));
     assert!(perintah(r"D:\%PATH%").ends_with(r#"('D:\'+[char]37+'PATH'+[char]37+'')"""#));
+}
+
+#[test]
+fn jendela_powershell_tidak_menutupi_dok() {
+    assert_eq!(KUNCI_JENDELA, format!(r"Console\{JUDUL}"));
+    // Kiri, atas, kanan, bawah, skala layar.
+    for (kerja, dpi) in [
+        ((0, 0, 1920, 1128), 144),
+        ((0, 0, 1920, 1040), 96),
+        ((0, 0, 3840, 2064), 192),
+        ((0, 0, 1366, 728), 96),
+        ((0, 0, 1024, 728), 96),
+        ((72, 48, 1920, 1200), 144),
+    ] {
+        let t = tempat(kerja, dpi);
+        let lebar = (t.kolom * 9 + 34) * dpi / 96;
+        let tinggi = (t.baris * 16 + 40) * dpi / 96;
+        assert!(t.x > kerja.0 && t.y >= kerja.1, "{t:?}");
+        assert!(t.x + lebar <= kerja.2 - 90 * dpi / 96, "menutupi dok: {t:?}");
+        assert!(t.y + tinggi <= kerja.3, "menutupi taskbar: {t:?}");
+    }
+    let t = tempat((0, 0, 1920, 1128), 144);
+    assert_eq!((t.kolom, t.baris, t.x, t.y), (100, 30, 36, 174));
 }

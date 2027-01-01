@@ -155,7 +155,9 @@ Tombol **PowerShell** di dok membuka Windows PowerShell sebagai administrator, l
 
 2. Buka `pemakaian-ai.exe`. Jendela hasil pemasangan menampilkan folder yang akan dibuka. Untuk mengganti folder, ubah `powershell.json` lalu ulangi langkah ini.
 
-Windows meminta izin administrator (UAC) setiap kali tombol ditekan. Nama yang tampil adalah Windows Command Processor, karena jendelanya dibuka lewat `cmd.exe` agar berlatar hitam sejak awal; warna PowerShell yang dibuka dengan cara lain tidak berubah. Bila jendela izinnya tidak muncul di depan, klik ikon perisai yang berkedip di taskbar.
+Windows meminta izin administrator (UAC) setiap kali tombol ditekan. Nama yang tampil adalah Windows Command Processor, karena PowerShell dibuka lewat `cmd.exe`. Bila jendela izinnya tidak muncul di depan, klik ikon perisai yang berkedip di taskbar.
+
+Sejak versi 1.3 jendelanya selalu terbuka di sisi kiri layar utama dengan ukuran 100 × 30 huruf (lebih kecil bila layar tidak cukup), sehingga dok tetap terlihat. Tempat itu disimpan di kunci registry `HKCU\Console\PowerShell Desktop Pixel`, ikut dihapus saat program dicopot, dan tidak mengubah PowerShell yang dibuka dengan cara lain. Setelah terbuka, jendelanya bisa digeser seperti biasa; tombol **Rapikan** hanya mengatur panel wallpaper. Bila terminal bawaan Windows adalah Windows Terminal, tempat ini diabaikan.
 
 Halaman hanya bisa meminta "buka PowerShell"; folder selalu diambil dari `powershell.json` di komputermu, dan tidak ada perintah yang bisa dikirim. Permintaan dari situs lain ditolak berdasarkan header `Origin` dan `Host`. Jangan mematikan UAC, karena izin itu pengaman terakhir sebelum hak administrator diberikan.
 
