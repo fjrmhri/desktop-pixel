@@ -23,7 +23,7 @@
     "aset:sprite": "node skrip/gambar-sprite.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^6.0.2",
+    "@fontsource-variable/space-grotesk": "^6.0.2",
     "lucide-react": "^1.98.0",
     "next": "^16.4.6",
     "react": "^19.3.1",

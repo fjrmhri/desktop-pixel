@@ -19,7 +19,7 @@
   --agenda-merah: color-mix(in srgb, var(--tinta) 70%, var(--kertas));
   --agenda-hijau: color-mix(in srgb, var(--tinta) 50%, var(--kertas));
   --agenda-kuning: color-mix(in srgb, var(--tinta) 32%, var(--kertas));
-  --font: 'Geist Variable', 'Segoe UI', sans-serif;
+  --font: 'Space Grotesk Variable', 'Segoe UI', sans-serif;
   --lengkung: 8px;
   --lengkung-panel: 14px;
   /* Petak titik halftone seperti pada wallpaper: satu titik tiap 8 piksel. */
