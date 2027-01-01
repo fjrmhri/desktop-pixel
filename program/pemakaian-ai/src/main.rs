@@ -6,8 +6,8 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use chrono::Utc;
-use pemakaian_ai::game::{BERKAS_GAME, Game};
 use pemakaian_ai::pembaca::{Galat, Lingkungan, Pembaca};
+use pemakaian_ai::powershell::{BERKAS_POWERSHELL, Powershell};
 use pemakaian_ai::server::Server;
 use pemakaian_ai::{ASAL_BAWAAN, PORT_BAWAAN};
 
@@ -65,11 +65,11 @@ fn utama() -> Result<(), Galat> {
     let port = opsi("port").map_or(Ok(PORT_BAWAAN), str::parse)?;
     let mut asal: Vec<String> = ASAL_BAWAAN.map(String::from).into();
     asal.extend(opsi("asal").into_iter().flat_map(|a| a.split(',')).map(String::from));
-    let berkas_game = match opsi("game") {
+    let berkas_powershell = match opsi("powershell") {
         Some(b) => PathBuf::from(b),
-        None => std::env::current_exe()?.with_file_name(BERKAS_GAME),
+        None => std::env::current_exe()?.with_file_name(BERKAS_POWERSHELL),
     };
-    let game = Game::baru(berkas_game);
+    let powershell = Powershell::baru(berkas_powershell);
     let pendengar = buka_port(port)?;
     let _ = writeln!(
         std::io::stdout(),
@@ -79,7 +79,7 @@ fn utama() -> Result<(), Galat> {
     let server = Server::baru(
         asal,
         Box::new(move || serde_json::to_string(&pembaca.baca(Utc::now())).expect("JSON sah")),
-        Box::new(move || game.buka()),
+        Box::new(move || powershell.buka()),
     );
     server.jalankan(pendengar);
     Ok(())

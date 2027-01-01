@@ -13,7 +13,7 @@ Aplikasi ini berjalan sepenuhnya di browser: tanpa backend, akun, atau variabel 
 - [Fitur](#fitur)
 - [Memasang sebagai wallpaper Windows](#memasang-sebagai-wallpaper-windows)
 - [Panel Token AI](#panel-token-ai)
-- [Tombol Game](#tombol-game)
+- [Tombol PowerShell](#tombol-powershell)
 - [Pengembangan](#pengembangan)
 - [Kredit](#kredit)
 - [Lisensi](#lisensi)
@@ -118,13 +118,13 @@ Program berjalan tanpa jendela dan menyala setiap kali masuk ke Windows. Untuk m
 
 Berkasnya belum bertanda tangan digital, jadi Windows bisa menampilkan "Windows protected your PC". Cocokkan dulu SHA-256 berkas dengan yang tertulis di [halaman rilis](https://github.com/fjrmhri/desktop-pixel/releases/latest) lewat `Get-FileHash pemakaian-ai.exe` di PowerShell. Bila sama dan kamu ingin melanjutkan, pilih **More info** → **Run anyway**. Bila Smart App Control memblokirnya, jangan matikan perlindungan itu; pakai versi Node.js di bawah.
 
-Yang diubah di komputer: berkas `%LOCALAPPDATA%\Programs\PemakaianAI\pemakaian-ai.exe`, nilai `PemakaianAI` di kunci registry `Run`, dan entri di daftar aplikasi, ditambah `game.json` di folder yang sama bila memakai tombol Game, semuanya hanya untuk pengguna yang sedang masuk. Pemulai otomatis lama `pemakaian-ai.cmd` di folder Startup dihapus bila isinya menjalankan skrip Node.js. Pencopotan meninggalkan satu salinan program di folder `%TEMP%` (`pemakaian-ai-copot.exe`) yang boleh dihapus.
+Yang diubah di komputer: berkas `%LOCALAPPDATA%\Programs\PemakaianAI\pemakaian-ai.exe`, nilai `PemakaianAI` di kunci registry `Run`, dan entri di daftar aplikasi, ditambah `powershell.json` di folder yang sama bila memakai tombol PowerShell, semuanya hanya untuk pengguna yang sedang masuk. Pemulai otomatis lama `pemakaian-ai.cmd` di folder Startup dihapus bila isinya menjalankan skrip Node.js. Pencopotan meninggalkan satu salinan program di folder `%TEMP%` (`pemakaian-ai-copot.exe`) yang boleh dihapus.
 
 Untuk memeriksa hasil bacaan tanpa panel, buka `http://127.0.0.1:43117/pemakaian` di browser.
 
 ### Versi Node.js
 
-`node skrip/pemakaian-ai.mjs` memberi data token yang sama (tanpa tombol Game) dan butuh Node.js 22.13 atau lebih baru. Biarkan jendelanya terbuka. Tambahkan `--sekali` untuk mencetak hasilnya sekali saja.
+`node skrip/pemakaian-ai.mjs` memberi data token yang sama (tanpa tombol PowerShell) dan butuh Node.js 22.13 atau lebih baru. Biarkan jendelanya terbuka. Tambahkan `--sekali` untuk mencetak hasilnya sekali saja.
 
 ### Yang dihitung
 
@@ -141,26 +141,23 @@ Untuk memeriksa hasil bacaan tanpa panel, buka `http://127.0.0.1:43117/pemakaian
 - Format catatan kedua aplikasi bersifat internal dan bisa berubah setelah pembaruan aplikasi.
 - Program hanya melayani `127.0.0.1` dan hanya menjawab halaman produksi serta `http://localhost:3000`. Alamat lain bisa ditambahkan pada versi Node.js dengan `--asal=https://alamat-lain`. Yang dikirim ke halaman hanya tanggal, nama model, dan jumlah token.
 
-## Tombol Game
+## Tombol PowerShell
 
-Halaman web tidak bisa menjalankan program, jadi tombol **Game** di dok meminta program [Pemakaian AI](#memasang-di-windows) versi 1.1 atau lebih baru untuk melakukannya.
+Tombol **PowerShell** di dok membuka Windows PowerShell sebagai administrator, langsung di folder pilihanmu. Halaman web tidak bisa menjalankan program, jadi tombol ini meminta program [Pemakaian AI](#memasang-di-windows) versi 1.2 atau lebih baru untuk melakukannya.
 
-1. Buat berkas `game.json` di folder yang sama dengan `pemakaian-ai.exe` hasil unduhan:
+1. Buat berkas `powershell.json` di folder yang sama dengan `pemakaian-ai.exe` hasil unduhan. `folder` harus berupa jalur lengkap:
 
    ```json
    {
-     "program": "D:\\Game\\arcade.exe",
-     "folder": "D:\\Game"
+     "folder": "D:\\Proyek"
    }
    ```
 
-   `program` harus berupa jalur lengkap ke berkas `.exe`. `folder` adalah folder kerjanya dan boleh dihapus bila sama dengan letak program.
+2. Buka `pemakaian-ai.exe`. Jendela hasil pemasangan menampilkan folder yang akan dibuka. Untuk mengganti folder, ubah `powershell.json` lalu ulangi langkah ini.
 
-2. Buka `pemakaian-ai.exe`. Jendela hasil pemasangan menampilkan game yang akan dibuka. Untuk mengganti game, ubah `game.json` lalu ulangi langkah ini.
+Windows meminta izin administrator (UAC) setiap kali tombol ditekan. Bila jendela izinnya tidak muncul di depan, klik ikon perisai yang berkedip di taskbar.
 
-Game terminal dibuka di jendela terminal baru. Selama game masih terbuka, tombolnya tidak membuka jendela kedua.
-
-Halaman hanya bisa meminta "buka game"; jalur program selalu diambil dari `game.json` di komputermu. Permintaan dari situs lain ditolak berdasarkan header `Origin` dan `Host`.
+Halaman hanya bisa meminta "buka PowerShell"; folder selalu diambil dari `powershell.json` di komputermu, dan tidak ada perintah yang bisa dikirim. Permintaan dari situs lain ditolak berdasarkan header `Origin` dan `Host`. Jangan mematikan UAC, karena izin itu pengaman terakhir sebelum hak administrator diberikan.
 
 ## Pengembangan
 
@@ -175,7 +172,7 @@ Dibangun dengan Next.js 16, React 19, TypeScript, dan Zustand. Adegan pixel diga
 | `src/penyimpanan/`      | data yang tersimpan di browser (Zustand)                                   |
 | `src/kait/`             | React hooks                                                                |
 | `skrip/`                | pembuat gambar latar dan sprite, daftar musik, pembaca token versi Node.js |
-| `program/pemakaian-ai/` | program Windows (Rust) untuk panel Token dan tombol Game                   |
+| `program/pemakaian-ai/` | program Windows (Rust) untuk panel Token dan tombol PowerShell             |
 | `lively/`               | paket untuk Lively Wallpaper                                               |
 | `public/`               | gambar, musik, dan bunyi                                                   |
 | `tes-e2e/`              | uji E2E Playwright                                                         |

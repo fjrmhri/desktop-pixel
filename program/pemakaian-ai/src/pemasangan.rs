@@ -21,12 +21,14 @@ use winreg::RegKey;
 use winreg::enums::{HKEY_CURRENT_USER, KEY_SET_VALUE};
 
 use crate::PORT_BAWAAN;
-use crate::game::{BERKAS_GAME, Hasil, baca_tujuan};
 use crate::pembaca::Galat;
+use crate::powershell::{BERKAS_POWERSHELL, Hasil, baca_folder};
 use crate::server::PENANDA;
 
 const NAMA: &str = "PemakaianAI";
 const BERKAS: &str = "pemakaian-ai.exe";
+/// Dipakai tombol Game di versi 1.1; hanya perlu dibersihkan saat mencopot.
+const BERKAS_GAME_LAMA: &str = "game.json";
 const JUDUL: &str = "Pemakaian AI";
 const KUNCI_MULAI: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const KUNCI_COPOT: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\PemakaianAI";
@@ -182,24 +184,25 @@ fn periksa() -> String {
     format!("{}\n{}", baris("claude", "Claude"), baris("antigravity", "Antigravity"))
 }
 
-/// `game.json` di samping berkas pemasang disalin; tanpa itu, pengaturan lama tetap dipakai.
-fn pasang_game(asal: &Path, tujuan: &Path) -> Result<String, Galat> {
-    let baru = asal.with_file_name(BERKAS_GAME);
-    let terpasang = tujuan.with_file_name(BERKAS_GAME);
+/// `powershell.json` di samping berkas pemasang disalin; tanpa itu, pengaturan lama tetap dipakai.
+fn pasang_powershell(asal: &Path, tujuan: &Path) -> Result<String, Galat> {
+    let baru = asal.with_file_name(BERKAS_POWERSHELL);
+    let terpasang = tujuan.with_file_name(BERKAS_POWERSHELL);
     if baru.is_file()
         && fs::canonicalize(&baru)? != fs::canonicalize(&terpasang).unwrap_or_default()
     {
         fs::copy(&baru, &terpasang)?;
     }
-    Ok(match baca_tujuan(&terpasang) {
-        Ok(t) => format!("Tombol Game membuka: {}", t.program.display()),
+    Ok(match baca_folder(&terpasang) {
+        Ok(f) => format!("Tombol PowerShell membuka: {f}"),
         Err(Hasil::BelumDiatur) => {
-            "Tombol Game: belum diatur (game.json tidak ada di samping berkas pemasang)".into()
+            "Tombol PowerShell: belum diatur (powershell.json tidak ada di samping berkas pemasang)"
+                .into()
         }
         Err(Hasil::TidakDitemukan) => {
-            "Tombol Game: program atau folder di game.json tidak ditemukan".into()
+            "Tombol PowerShell: folder di powershell.json tidak ditemukan".into()
         }
-        Err(_) => "Tombol Game: isi game.json tidak sah".into(),
+        Err(_) => "Tombol PowerShell: isi powershell.json tidak sah".into(),
     })
 }
 
@@ -247,12 +250,12 @@ fn kerjakan_pasang() -> Result<String, Galat> {
         let isi = fs::read(&ini)?;
         ulangi(|| fs::write(&tujuan, &isi))?;
     }
-    let game = pasang_game(&ini, &tujuan)?;
+    let powershell = pasang_powershell(&ini, &tujuan)?;
     daftarkan(&tujuan)?;
     let pemulai_lama = hapus_pemulai_lama();
     jalankan(&tujuan, &["--layani"])?;
     let mut isi = format!(
-        "Terpasang dan sudah berjalan di latar. Program ikut menyala setiap kali Anda masuk ke Windows.\n\n{}\n{game}\n\n\
+        "Terpasang dan sudah berjalan di latar. Program ikut menyala setiap kali Anda masuk ke Windows.\n\n{}\n{powershell}\n\n\
          Untuk angka token, buka panel Token di wallpaper lalu tekan Hubungkan.\n\n\
          Untuk mencopot: Settings > Apps > Installed apps > Pemakaian AI (Desktop Pixel).",
         periksa()
@@ -295,9 +298,11 @@ fn kerjakan_copot() -> Result<String, Galat> {
     hentikan()?;
     let folder = folder_pasang()?;
     abaikan_tidak_ada(ulangi(|| fs::remove_file(folder.join(BERKAS))))?;
-    abaikan_tidak_ada(fs::remove_file(folder.join(BERKAS_GAME)))?;
+    for berkas in [BERKAS_POWERSHELL, BERKAS_GAME_LAMA] {
+        abaikan_tidak_ada(fs::remove_file(folder.join(berkas)))?;
+    }
     // Hanya folder kosong yang dihapus; berkas lain di dalamnya dibiarkan.
     let _ = fs::remove_dir(&folder);
     abaikan_tidak_ada(pengguna.delete_subkey(KUNCI_COPOT))?;
-    Ok("Pemakaian AI sudah dicopot. Catatan Claude, Antigravity, dan game tidak diubah.".into())
+    Ok("Pemakaian AI sudah dicopot. Catatan Claude dan Antigravity tidak diubah.".into())
 }
