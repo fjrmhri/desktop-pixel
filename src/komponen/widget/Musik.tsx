@@ -32,10 +32,7 @@ export default function Musik() {
       <div className={gaya.isi}>
         <Tab pilihan={TAB_GENRE} aktif={genre} onPilih={pilihGenre} label="Genre musik" />
         <div className={gaya.lagu}>
-          <div className={gaya.album} data-memutar={memutar}>
-            <span className={gaya.piringan} aria-hidden="true" />
-            <Sampul genre={genre} nomor={nomor} className={gaya.sampul} />
-          </div>
+          <Sampul genre={genre} nomor={nomor} className={gaya.sampul} />
           <div className={gaya.keterangan}>
             <div className={gaya.judul} title={judul} data-judul-lagu>
               {judul}

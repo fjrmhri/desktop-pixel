@@ -8,6 +8,8 @@ import {
   tungguSiap,
 } from './bantuan';
 
+test.use({ jenisLatar: 'pixel' });
+
 async function nyalakanModeUji(page: import('@playwright/test').Page) {
   const dialog = await bukaPengaturan(page, 'Fokus');
   await dialog.getByRole('switch', { name: 'Mode uji (10 detik)' }).check();
@@ -29,7 +31,7 @@ test('pomodoro: mode uji selesai -> sesi +1, tab istirahat; klik karakter mengga
   await pomo.getByRole('button', { name: 'Mulai' }).click();
   await expect(wadah).toHaveAttribute('data-pose', 'kerja');
   await expect(pomo.getByRole('button', { name: 'Jeda' })).toBeVisible();
-  await expect(tombolDok(page, 'Fokus')).toHaveText(/^00:\d\d$/);
+  await expect(tombolDok(page, 'Fokus')).toHaveText(/^00:\d\dFokus$/);
 
   await page.waitForTimeout(11_000);
   await expect(pomo.getByText('1 sesi hari ini')).toBeVisible();

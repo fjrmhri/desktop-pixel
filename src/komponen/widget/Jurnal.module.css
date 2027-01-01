@@ -7,8 +7,8 @@
 
 .tombolRiwayat.tombolRiwayat {
   margin-right: 4px;
-  padding: 5px 10px 7px;
-  font-size: 18px;
+  padding: 4px 10px;
+  font-size: 12.5px;
 }
 
 .tombolRiwayat[aria-pressed='true'] {
@@ -33,15 +33,19 @@
 
 .suasana {
   display: flex;
-  justify-content: space-between;
+  padding: 3px;
+  border-radius: var(--lengkung);
+  background: var(--masukan);
 }
 
 .wajah {
   border: 0;
-  padding: 6px 9px;
+  flex: auto;
+  padding: 5px 4px;
   background: none;
   color: var(--tinta-lembut);
-  clip-path: var(--sudut-kecil);
+  font-size: 12.5px;
+  border-radius: var(--lengkung);
   cursor: pointer;
 }
 
@@ -51,24 +55,19 @@
 
 .aktif,
 .aktif:hover {
-  background: var(--aksen);
-  color: var(--aksen-teks);
+  background: var(--pilihan);
+  color: var(--tinta);
 }
 
-/** Halaman buku bergaris. */
 .teks {
   flex: 1;
   min-height: 110px;
   resize: none;
-  border: 0;
-  padding: 6px 14px;
-  background-color: var(--masukan);
-  background-image: linear-gradient(transparent 24px, var(--kertas-2) 24px);
-  background-size: 100% 26px;
-  background-position: 0 6px;
-  background-attachment: local;
-  line-height: 26px;
-  clip-path: var(--sudut-kecil);
+  border: 1px solid var(--kertas-garis);
+  padding: 9px 12px;
+  background: var(--masukan);
+  line-height: 1.55;
+  border-radius: var(--lengkung);
 }
 
 .teks::placeholder {
@@ -78,7 +77,7 @@
 .status {
   display: flex;
   justify-content: space-between;
-  font-size: 18px;
+  font-size: 12.5px;
   line-height: 1;
   color: var(--tinta-lembut);
 }
@@ -105,7 +104,7 @@
   align-items: center;
   gap: 10px;
   border: 0;
-  border-bottom: 2px dashed var(--kertas-garis);
+  border-bottom: 1px solid var(--kertas-garis);
   padding: 8px 4px;
   background: none;
   text-align: left;
@@ -121,11 +120,11 @@
   min-width: 90px;
 }
 
-.ikonRiwayat {
+.suasanaRiwayat {
   flex: none;
-  width: 16px;
-  height: 16px;
-  color: var(--judul-jurnal);
+  width: 62px;
+  font-size: 12.5px;
+  text-transform: capitalize;
 }
 
 .cuplikan {

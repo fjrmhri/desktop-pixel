@@ -2,6 +2,8 @@ export type FaseWaktu = 'pagi' | 'siang' | 'sore' | 'malam';
 export type KategoriCuaca = 'cerah' | 'berawan' | 'hujan' | 'badai';
 export type Intensitas = 'ringan' | 'sedang' | 'lebat';
 export type IdLatar = 'fuji' | 'kyoto' | 'amalfi' | 'venesia' | 'kamar';
+/** Gambar milik pengguna, atau adegan pixel art beranimasi. */
+export type JenisLatar = 'gambar' | 'pixel';
 export type Pose = 'kerja' | 'istirahat';
 export type ModePomodoro = 'fokus' | 'istirahat' | 'panjang';
 export type IdWidget =

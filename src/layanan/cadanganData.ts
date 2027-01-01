@@ -6,6 +6,7 @@ import {
   uraiFileCadangan,
   type HasilValidasi,
 } from '@/logika/cadangan';
+import { hapusGambarLatar } from '@/penyimpanan/gambarLatar';
 import { kunciPenyimpanan } from '@/penyimpanan/penyimpananAman';
 
 export function ekspor() {
@@ -43,8 +44,9 @@ export function terapkanImpor(data: Record<string, string>) {
   location.reload();
 }
 
-export function hapusSemuaData() {
+export async function hapusSemuaData() {
   kunciPenyimpanan();
   hapusSemuaKunci();
+  await hapusGambarLatar();
   location.reload();
 }

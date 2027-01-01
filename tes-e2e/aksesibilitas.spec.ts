@@ -58,9 +58,13 @@ test('urutan tab dimulai dari dok dan modal menjebak fokus serta kembali ke pemi
   await expect(pemicu).toBeFocused();
 });
 
-test('preferensi kurangi gerak tetap memuat adegan', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/?debug=1&seed=1&widget=0');
-  await tungguSiap(page);
-  await expect(page.locator('[data-siap] canvas')).toBeVisible();
+test.describe('adegan pixel', () => {
+  test.use({ jenisLatar: 'pixel' });
+
+  test('preferensi kurangi gerak tetap memuat adegan', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/?debug=1&seed=1&widget=0');
+    await tungguSiap(page);
+    await expect(page.locator('[data-siap] canvas')).toBeVisible();
+  });
 });

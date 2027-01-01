@@ -64,7 +64,7 @@ function BarisTugas({ tugas }: { tugas: ItemTugas }) {
         className={gaya.centang}
         onClick={() => alih(tugas.id)}
       >
-        {tugas.selesai && <Ikon nama="centang" />}
+        {tugas.selesai && <Ikon nama="centang" ukuran={13} />}
       </button>
       {edit === null ? (
         <span
@@ -150,7 +150,7 @@ export default function Tugas() {
         <Tab pilihan={FILTER} aktif={filter} onPilih={setFilter} label="Filter tugas" />
         {tampil.length === 0 && (
           <div className={gaya.kosong}>
-            <Ikon nama="tugas" skala={2} />
+            <Ikon nama="tugas" ukuran={24} />
             <span>{PESAN_KOSONG[daftar.length === 0 ? 'semua' : filter]}</span>
           </div>
         )}

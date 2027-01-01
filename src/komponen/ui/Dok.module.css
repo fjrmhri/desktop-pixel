@@ -26,105 +26,103 @@
 }
 
 .papan {
-  position: relative;
-  height: 72px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 12px;
+  padding: 5px;
+  border-radius: 16px;
 }
 
-.pembuka {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  color: var(--tinta);
-  cursor: pointer;
-}
-
-.pembuka:hover {
-  color: var(--aksen);
+.menu,
+.alat {
+  display: flex;
+  align-items: center;
+  gap: 3px;
 }
 
 .menu {
-  display: flex;
-  min-width: 0;
-  gap: 4px;
-  padding-right: 10px;
-  border-right: 2px dashed var(--kertas-garis);
+  margin-right: 5px;
+  padding-right: 5px;
+  border-right: 1px solid var(--kertas-garis);
 }
 
-.tombol {
-  flex: 0 1 66px;
-  width: 66px;
-  min-width: 52px;
-  height: 56px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
+.tombol,
+.pembuka {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border: 0;
+  border-radius: 11px;
   background: none;
   color: var(--tinta-lembut);
-  font-size: 17px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
   cursor: pointer;
-  clip-path: var(--sudut-kecil);
 }
 
-.tombol > svg {
-  transition: translate 0.15s steps(3);
+.pembuka.pembuka {
+  border: 1px solid var(--bingkai);
+  background: var(--kertas);
 }
 
-.tombol:hover:not(:disabled) {
+.tombol:hover,
+.pembuka:hover {
+  background: var(--kertas-2);
   color: var(--tinta);
-}
-
-.tombol:hover:not(:disabled) > svg {
-  translate: 0 -3px;
 }
 
 .tombol[aria-pressed='true'],
 .tombol[aria-expanded='true'] {
-  background: var(--kertas-2);
-  color: var(--aksen);
+  background: var(--aksen);
+  color: var(--aksen-teks);
 }
 
-.tombol[aria-pressed='true'] > span,
-.tombol[aria-expanded='true'] > span {
+.petunjuk {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 6px 10px;
+  border: 1px solid var(--bingkai);
+  border-radius: var(--lengkung);
+  background: var(--kertas);
   color: var(--tinta);
+  font-size: 12.5px;
+  font-weight: 400;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.tombol:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+.tombol:hover > .petunjuk,
+.tombol:focus-visible > .petunjuk {
+  visibility: visible;
 }
 
-.alat {
-  display: flex;
-  align-items: center;
-  gap: 2px;
+.dok[data-posisi='atas'] .petunjuk {
+  top: calc(100% + 14px);
+  bottom: auto;
 }
 
 .lainnya {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 14px);
-  width: 250px;
+  bottom: calc(100% + 12px);
+  width: 220px;
   max-height: calc(100vh - 130px - var(--taskbar));
   display: flex;
   flex-direction: column;
-  padding: 10px;
+  padding: 7px;
   overflow: auto;
 }
 
 .dok[data-posisi='atas'] .lainnya {
-  top: calc(100% + 14px);
+  top: calc(100% + 12px);
   bottom: auto;
 }
 
@@ -133,13 +131,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 8px 10px 9px;
+  padding: 8px 10px;
   border: 0;
+  border-radius: var(--lengkung);
   background: none;
-  line-height: 1.1;
   text-align: left;
   cursor: pointer;
-  clip-path: var(--sudut-kecil);
 }
 
 .lainnya button > svg {
@@ -159,24 +156,13 @@
   cursor: not-allowed;
 }
 
-@media (max-width: 480px) {
-  .papan {
-    gap: 4px;
-    padding: 0 8px;
-  }
-
-  .menu {
-    gap: 0;
-    padding-right: 4px;
-  }
-
+@media (max-width: 380px) {
   .tombol {
-    min-width: 0;
-    font-size: 15px;
+    width: 36px;
   }
 }
 
-/** Dok tegak di sisi kanan: jauh dari ikon desktop dan tidak menutupi tengah pemandangan. */
+/** Dok tegak di sisi kanan, jauh dari ikon desktop. */
 .dok[data-posisi='kanan'] {
   top: calc((100vh + 8px - var(--jarak-bawah) - var(--taskbar)) / 2);
   right: 14px;
@@ -189,44 +175,28 @@
   translate: 24px -50%;
 }
 
-.dok[data-posisi='kanan'] .papan {
-  width: 76px;
-  height: auto;
+.dok[data-posisi='kanan'] .papan,
+.dok[data-posisi='kanan'] .menu,
+.dok[data-posisi='kanan'] .alat {
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 0 8px;
 }
 
 .dok[data-posisi='kanan'] .menu {
-  width: 64px;
-  flex-direction: column;
-  padding: 0 0 8px;
-  border-width: 0 0 2px;
-  border-style: dashed;
+  margin: 0 0 5px;
+  padding: 0 0 5px;
+  border-width: 0 0 1px;
+  border-style: solid;
   border-color: var(--kertas-garis);
 }
 
-.dok[data-posisi='kanan'] .tombol {
-  flex: none;
-  width: 64px;
-  height: 54px;
-}
-
-.dok[data-posisi='kanan'] .alat {
-  flex-wrap: wrap;
-  justify-content: center;
-  width: 64px;
-}
-
-.dok[data-posisi='kanan'] .alat > * {
-  width: 30px;
-}
-
-.dok[data-posisi='kanan'] .alat > .jeda {
-  width: 100%;
+.dok[data-posisi='kanan'] .petunjuk {
+  right: calc(100% + 14px);
+  bottom: auto;
+  left: auto;
+  translate: none;
 }
 
 .dok[data-posisi='kanan'] .lainnya {
-  right: calc(100% + 14px);
+  right: calc(100% + 12px);
   bottom: 0;
 }

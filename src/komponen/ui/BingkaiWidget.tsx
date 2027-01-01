@@ -22,6 +22,8 @@ interface Props {
   id: string;
   judul: string;
   warnaLatar?: string;
+  /** Terang atau gelapnya `warnaLatar`, untuk memilih warna teks. */
+  nada?: 'terang' | 'gelap';
   lebarAwal?: number;
   tinggiAwal?: number;
   minLebar: number;
@@ -83,6 +85,7 @@ export default function BingkaiWidget({
   id,
   judul,
   warnaLatar,
+  nada,
   lebarAwal = 320,
   tinggiAwal = 240,
   minLebar,
@@ -204,7 +207,7 @@ export default function BingkaiWidget({
       style={{ ...gayaBingkai, ...warnaKertas }}
       data-widget={id}
       aria-label={judul}
-      data-terang={warnaLatar ? '' : undefined}
+      data-nada={nada}
       data-tanpa-animasi={tanpaAnimasi || undefined}
       onPointerDownCapture={() => depan(id)}
     >

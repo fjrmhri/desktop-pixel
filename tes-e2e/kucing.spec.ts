@@ -1,5 +1,7 @@
 import { expect, klikStage, test, tungguSiap } from './bantuan';
 
+test.use({ jenisLatar: 'pixel' });
+
 test('kucing: klik menimbulkan reaksi', async ({ page }) => {
   await page.goto('/?debug=1&seed=3&widget=0');
   await tungguSiap(page);

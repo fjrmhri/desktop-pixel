@@ -140,7 +140,7 @@ test('jam dan pomodoro bisa diubah ukuran dengan batas maksimum', async ({ page 
   await bukaPanel(page, 'pomodoro');
   for (const [id, maksW, maksH] of [
     ['jam', 480, 260],
-    ['pomodoro', 460, 400],
+    ['pomodoro', 460, 460],
   ] as const) {
     const w = page.locator(`[data-widget="${id}"]`);
     const awal = (await w.boundingBox())!;

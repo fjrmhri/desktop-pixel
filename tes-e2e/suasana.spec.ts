@@ -1,5 +1,7 @@
 import { bukaPanel, expect, test, tungguSiap } from './bantuan';
 
+test.use({ jenisLatar: 'pixel' });
+
 test('suara suasana: aktif dari panel Suasana, tersimpan, berjalan tanpa galat saat badai', async ({
   page,
 }) => {

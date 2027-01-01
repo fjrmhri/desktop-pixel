@@ -84,12 +84,10 @@ function Editor({ tanggal }: { tanggal: string }) {
             key={s.id}
             type="button"
             className={entri?.suasana === s.id ? `${gaya.wajah} ${gaya.aktif}` : gaya.wajah}
-            aria-label={s.label}
             aria-pressed={entri?.suasana === s.id}
-            title={s.label}
             onClick={() => pilihSuasana(s.id)}
           >
-            <Ikon nama={s.id} skala={2} />
+            {s.label}
           </button>
         ))}
       </div>
@@ -178,7 +176,7 @@ export default function Jurnal() {
                   }}
                 >
                   <span className={gaya.tglRiwayat}>{formatTanggalSingkat(tanggal)}</span>
-                  <span className={gaya.ikonRiwayat}>{e.suasana && <Ikon nama={e.suasana} />}</span>
+                  <span className={gaya.suasanaRiwayat}>{e.suasana}</span>
                   <span className={gaya.cuplikan}>{cuplikan(e.teks)}</span>
                 </button>
               </li>

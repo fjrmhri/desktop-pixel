@@ -12,11 +12,12 @@
   grid-template-columns: auto 1fr auto;
   align-items: baseline;
   gap: 5px 10px;
-  line-height: 1;
+  line-height: 1.4;
 }
 
 .label {
-  font-size: 22px;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .nama {
@@ -24,49 +25,50 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 17px;
+  font-size: 12.5px;
   line-height: 1.15;
   color: var(--tinta-lembut);
 }
 
 .nilai {
   grid-column: 3;
-  font-size: 22px;
+  font-size: 14px;
+  font-weight: 500;
 }
 
-/** Batang berpetak: celah tiap 9 piksel digambar di atas isi. */
+/** Deret titik; yang menyala mengikuti persentase. */
 .meter {
   position: relative;
   grid-column: 1 / -1;
-  height: 12px;
-  overflow: hidden;
-  background: var(--kertas-2);
+  height: 8px;
+  margin: 3px 0;
 }
 
-.meter::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--judul-komputer);
-  transform: scaleX(var(--isi));
-  transform-origin: left;
-  transition: transform 0.6s steps(6);
-}
-
+.meter::before,
 .meter::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 9px, var(--kertas) 9px 12px);
+  background: var(--titik-redup);
+  mask: var(--titik-halus) left / 8px 8px;
 }
 
-.meter[data-tinggi='true']::before {
-  background: var(--aksen);
+.meter::after {
+  width: round(up, calc(var(--isi) * 100%), 8px);
+  background: var(--tinta);
+  mask-image: var(--titik);
+}
+
+.meter[data-tinggi='true']::after {
+  height: 12px;
+  top: -2px;
+  mask-size: 8px 12px;
+  mask-image: linear-gradient(90deg, transparent 1px, #000 1px 7px, transparent 7px);
 }
 
 .jaringan {
   padding-top: 10px;
-  border-top: 2px dashed var(--kertas-garis);
+  border-top: 1px solid var(--kertas-garis);
 }
 
 .laju {
@@ -85,8 +87,9 @@
 }
 
 .kosong strong {
-  font-size: 22px;
-  font-weight: normal;
+  font-size: 14px;
+  font-weight: 500;
+  font-weight: 500;
 }
 
 .kosong p {

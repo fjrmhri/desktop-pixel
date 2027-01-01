@@ -1,5 +1,6 @@
 'use client';
 
+import AngkaTitik from '@/komponen/ui/AngkaTitik';
 import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
 import Tab from '@/komponen/ui/Tab';
 import Tombol from '@/komponen/ui/Tombol';
@@ -8,7 +9,7 @@ import { formatSisa, jumlahSesi } from '@/logika/pomodoro';
 import { tanggalLokal } from '@/logika/tanggal';
 import { useTugas } from '@/penyimpanan/tugas';
 import type { ModePomodoro } from '@/tipe';
-import Cangkir from './Cangkir';
+import LingkaranTitik from './LingkaranTitik';
 import { ukuranProps } from './ukuran';
 import gaya from './Pomodoro.module.css';
 
@@ -37,24 +38,16 @@ export default function Pomodoro() {
           label="Mode fokus"
         />
         <div className={gaya.tengah}>
-          <Cangkir
-            className={gaya.cangkir}
-            mode={mode}
-            rasio={rasio}
-            mengepul={berjalan}
-            waktu={sekarang}
-          />
-          <div className={gaya.kanan}>
-            <div className={gaya.waktu} role="timer" aria-label="Sisa waktu">
-              {formatSisa(sisa)}
-            </div>
-            <div className={gaya.tombol}>
-              <Tombol varian="utama" onClick={alih}>
-                {berjalan ? 'Jeda' : 'Mulai'}
-              </Tombol>
-              <Tombol onClick={timer.ulangTimer}>Ulang</Tombol>
-            </div>
+          <LingkaranTitik className={gaya.lingkaran} rasio={rasio} />
+          <div className={gaya.waktu} role="timer" aria-label="Sisa waktu">
+            <AngkaTitik teks={formatSisa(sisa)} />
           </div>
+        </div>
+        <div className={gaya.tombol}>
+          <Tombol varian="utama" onClick={alih}>
+            {berjalan ? 'Jeda' : 'Mulai'}
+          </Tombol>
+          <Tombol onClick={timer.ulangTimer}>Ulang</Tombol>
         </div>
         <select
           aria-label="Pilih tugas fokus"

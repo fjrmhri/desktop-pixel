@@ -3,9 +3,13 @@
 import { DAFTAR_LATAR, NAMA_LATAR } from '@/adegan/latar/daftar';
 import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
 import Ikon from '@/komponen/ui/Ikon';
+import PilihGambar from '@/komponen/ui/PilihGambar';
 import Rentang from '@/komponen/ui/Rentang';
 import Saklar from '@/komponen/ui/Saklar';
+import Tab from '@/komponen/ui/Tab';
 import Tombol from '@/komponen/ui/Tombol';
+import { gantiJenisLatar, PILIHAN_JENIS_LATAR } from '@/layanan/jenisLatar';
+import { hapusGambarLatar, useGambarLatar } from '@/penyimpanan/gambarLatar';
 import { usePengaturan } from '@/penyimpanan/pengaturan';
 import { usePratinjau, type PratinjauCuaca } from '@/penyimpanan/pratinjau';
 import type { FaseWaktu } from '@/tipe';
@@ -59,38 +63,72 @@ function Pemilih<T extends string>({
   );
 }
 
-/** Meracik suasana: tempat, waktu, cuaca, dan suara. */
-export default function Latar({ onBerikutnya }: { onBerikutnya: () => void }) {
-  const { latar, suasana, volumeSuasana, ubah } = usePengaturan();
+function Gambar() {
+  const { status, url } = useGambarLatar();
+  return (
+    <>
+      <div
+        className={gaya.pratinjau}
+        style={{ backgroundImage: url ? `url(${url})` : undefined }}
+        data-kosong={!url}
+      >
+        {status === 'kosong' && 'Belum ada gambar, latar hitam polos.'}
+      </div>
+      <div className={gaya.tombol}>
+        <PilihGambar />
+        {url && <Tombol onClick={() => void hapusGambarLatar()}>Hapus gambar</Tombol>}
+      </div>
+    </>
+  );
+}
+
+function Pixel({ onBerikutnya }: { onBerikutnya: () => void }) {
+  const { latar, ubah } = usePengaturan();
   const { fase, cuaca, setFase, setCuaca } = usePratinjau();
+  return (
+    <>
+      <div className={gaya.latar} role="group" aria-label="Pilih latar">
+        {DAFTAR_LATAR.map((id) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={id === latar}
+            onClick={() => ubah({ latar: id, latarSejak: Date.now() })}
+          >
+            <span
+              className={`${gaya.gambar} piksel`}
+              style={{ backgroundImage: `url(/aset/latar/${id}-kecil.png)` }}
+            />
+            {NAMA_LATAR[id]}
+          </button>
+        ))}
+        <button type="button" aria-label="Latar berikutnya" onClick={onBerikutnya}>
+          <span className={gaya.gambar}>
+            <Ikon nama="berikut" ukuran={18} />
+          </span>
+          Berikutnya
+        </button>
+      </div>
+      <Pemilih judul="Waktu" daftar={FASE} nilai={fase} onPilih={setFase} />
+      <Pemilih judul="Cuaca" daftar={CUACA} nilai={cuaca} onPilih={setCuaca} />
+    </>
+  );
+}
+
+/** Latar layar dan suara suasana. */
+export default function Latar({ onBerikutnya }: { onBerikutnya: () => void }) {
+  const { jenisLatar, suasana, volumeSuasana, ubah } = usePengaturan();
 
   return (
-    <BingkaiWidget id="latar" judul="Latar & cuaca" {...ukuranProps('latar')}>
+    <BingkaiWidget id="latar" judul="Latar" {...ukuranProps('latar')}>
       <div className={gaya.isi}>
-        <div className={gaya.latar} role="group" aria-label="Pilih latar">
-          {DAFTAR_LATAR.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={id === latar}
-              onClick={() => ubah({ latar: id, latarSejak: Date.now() })}
-            >
-              <span
-                className={`${gaya.gambar} piksel`}
-                style={{ backgroundImage: `url(/aset/latar/${id}-kecil.png)` }}
-              />
-              {NAMA_LATAR[id]}
-            </button>
-          ))}
-          <button type="button" aria-label="Latar berikutnya" onClick={onBerikutnya}>
-            <span className={gaya.gambar}>
-              <Ikon nama="berikut" skala={1.5} />
-            </span>
-            Berikutnya
-          </button>
-        </div>
-        <Pemilih judul="Waktu" daftar={FASE} nilai={fase} onPilih={setFase} />
-        <Pemilih judul="Cuaca" daftar={CUACA} nilai={cuaca} onPilih={setCuaca} />
+        <Tab
+          pilihan={PILIHAN_JENIS_LATAR}
+          aktif={jenisLatar}
+          onPilih={gantiJenisLatar}
+          label="Jenis latar"
+        />
+        {jenisLatar === 'pixel' ? <Pixel onBerikutnya={onBerikutnya} /> : <Gambar />}
         <Saklar label="Suara hujan & kota" nilai={suasana} onUbah={(v) => ubah({ suasana: v })} />
         <Rentang
           max={100}

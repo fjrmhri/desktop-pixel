@@ -1,45 +1,79 @@
-import { IKON, type NamaIkon } from '@/adegan/sprite/ikon';
+import {
+  Activity,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
+  Clock,
+  Ellipsis,
+  Eye,
+  EyeOff,
+  Gamepad2,
+  LayoutGrid,
+  ListTodo,
+  Lock,
+  LockOpen,
+  Maximize,
+  Minimize,
+  Minus,
+  Music,
+  Pause,
+  Play,
+  RefreshCw,
+  Settings,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  StickyNote,
+  Target,
+  Timer,
+  Volume2,
+  X,
+} from 'lucide-react';
 
-const cache = new Map<string, string>();
+const IKON = {
+  acak: Shuffle,
+  berikut: SkipForward,
+  catatan: StickyNote,
+  centang: Check,
+  ciutkan: ChevronDown,
+  fokus: Target,
+  game: Gamepad2,
+  jam: Clock,
+  jeda: Pause,
+  kalender: Calendar,
+  kanan: ChevronRight,
+  keluarLayarPenuh: Minimize,
+  kiri: ChevronLeft,
+  komputer: Activity,
+  kunci: Lock,
+  kunciBuka: LockOpen,
+  layarPenuh: Maximize,
+  mata: Eye,
+  mataTutup: EyeOff,
+  menu: Ellipsis,
+  muatUlang: RefreshCw,
+  musik: Music,
+  pengaturan: Settings,
+  putar: Play,
+  rapikan: LayoutGrid,
+  sebelum: SkipBack,
+  strip: Minus,
+  timer: Timer,
+  tugas: ListTodo,
+  tutup: X,
+  volume: Volume2,
+};
 
-function bangunPath(nama: string): string {
-  const ada = cache.get(nama);
-  if (ada !== undefined) return ada;
-  const baris = IKON[nama] ?? [];
-  let d = '';
-  baris.forEach((b, y) => {
-    let x = 0;
-    while (x < b.length) {
-      if (b[x] === '#') {
-        let n = 1;
-        while (b[x + n] === '#') n++;
-        d += `M${x} ${y}h${n}v1h-${n}z`;
-        x += n;
-      } else x++;
-    }
-  });
-  cache.set(nama, d);
-  return d;
-}
+export type NamaIkon = keyof typeof IKON;
 
 interface Props {
   nama: NamaIkon;
-  skala?: number;
+  ukuran?: number;
 }
 
-export default function Ikon({ nama, skala = 1 }: Props) {
-  const ukuran = 16 * skala;
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width={ukuran}
-      height={ukuran}
-      shapeRendering="crispEdges"
-      aria-hidden="true"
-      focusable="false"
-      style={{ display: 'block', flex: 'none' }}
-    >
-      <path d={bangunPath(nama)} fill="currentColor" />
-    </svg>
-  );
+export default function Ikon({ nama, ukuran = 16 }: Props) {
+  const Gambar = IKON[nama];
+  return <Gambar size={ukuran} strokeWidth={1.5} aria-hidden="true" style={{ flex: 'none' }} />;
 }

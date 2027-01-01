@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { DAFTAR_GRUP } from '../src/logika/grup';
 import { bukaPanel, expect, klikStage, test, tungguSiap } from './bantuan';
 
+test.use({ jenisLatar: 'pixel' });
+
 const daftarAset = JSON.parse(readFileSync('public/aset/daftar-aset.json', 'utf8')) as {
   ruangan: string | null;
 };

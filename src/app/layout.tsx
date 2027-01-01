@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource/jersey-15/latin-400.css';
+import '@fontsource-variable/geist/wght.css';
 import '@/gaya/global.css';
 
 export const metadata: Metadata = {
   title: 'Desktop Pixel',
   description:
-    'Wallpaper desktop pixel art interaktif dengan cuaca nyata, widget produktivitas, dan kucing peliharaan.',
+    'Panel kerja hitam putih untuk wallpaper desktop, dengan gambar sendiri atau adegan pixel art sebagai latar.',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#2A1A22',
+  themeColor: '#000000',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

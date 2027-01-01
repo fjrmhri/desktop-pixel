@@ -6,7 +6,7 @@ import Ikon from '@/komponen/ui/Ikon';
 import Masukan from '@/komponen/ui/Masukan';
 import Tab from '@/komponen/ui/Tab';
 import Tombol from '@/komponen/ui/Tombol';
-import type { NamaIkon } from '@/adegan/sprite/ikon';
+import type { NamaIkon } from '@/komponen/ui/Ikon';
 import { useJam } from '@/kait/useJam';
 import { mulaiPenjadwalGithub, perbaruiGithub } from '@/layanan/github';
 import { akunSah, formatLalu, type DataRepo, type RingkasanCi } from '@/logika/github';
@@ -21,7 +21,7 @@ const IKON_CI: Record<RingkasanCi['status'], NamaIkon> = {
   lulus: 'centang',
   gagal: 'tutup',
   berjalan: 'muatUlang',
-  kosong: 'ciutkan',
+  kosong: 'strip',
 };
 
 function teksCi({ status, jumlah, sorotan }: RingkasanCi): string {

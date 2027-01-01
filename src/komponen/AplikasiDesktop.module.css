@@ -3,7 +3,7 @@
   inset: 0;
   overflow: hidden;
   --ruang-dok: 80px;
-  background: #2a1a22;
+  background: #000000;
   color: var(--tinta);
 }
 

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test as dasar, expect, type Page } from '@playwright/test';
 import { grupDari } from '../src/logika/grup';
-import type { IdWidget } from '../src/tipe';
+import type { IdWidget, JenisLatar } from '../src/tipe';
 
 const geocoding = JSON.parse(
   readFileSync(path.join(__dirname, 'fixture', 'geocoding-pekanbaru.json'), 'utf8'),
@@ -74,9 +74,18 @@ export function responsGithub(url: string): unknown {
   ];
 }
 
-export const test = dasar.extend<{ dataContoh: boolean }>({
+export const test = dasar.extend<{ dataContoh: boolean; jenisLatar: JenisLatar }>({
+  jenisLatar: ['gambar', { option: true }],
   dataContoh: [false, { option: true }],
-  page: async ({ page, dataContoh }, gunakan) => {
+  page: async ({ page, dataContoh, jenisLatar }, gunakan) => {
+    if (jenisLatar === 'pixel') {
+      await page.addInitScript(() => {
+        const mentah = localStorage.getItem('dp:pengaturan');
+        const simpanan = mentah ? JSON.parse(mentah) : { state: {}, version: 1 };
+        simpanan.state.jenisLatar ??= 'pixel';
+        localStorage.setItem('dp:pengaturan', JSON.stringify(simpanan));
+      });
+    }
     if (!dataContoh) {
       await page.addInitScript(() => {
         if (!localStorage.getItem('dp:meta')) {

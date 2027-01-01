@@ -19,5 +19,5 @@
   gap: 12px;
   padding: 10px 18px;
   max-width: 420px;
-  animation: muncul 0.24s steps(4);
+  animation: muncul 0.16s ease-out;
 }

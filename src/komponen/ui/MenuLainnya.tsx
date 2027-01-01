@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import type { NamaIkon } from '@/adegan/sprite/ikon';
+import type { NamaIkon } from '@/komponen/ui/Ikon';
 import Ikon from './Ikon';
 import gaya from './Dok.module.css';
 

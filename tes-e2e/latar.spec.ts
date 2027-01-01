@@ -8,7 +8,9 @@ import {
   tungguSiap,
 } from './bantuan';
 
-test('tab Latar & cuaca: pilih latar, waktu, dan cuaca', async ({ page }) => {
+test.use({ jenisLatar: 'pixel' });
+
+test('tab Latar: pilih latar, waktu, dan cuaca', async ({ page }) => {
   await page.goto('/?debug=1&seed=2');
   await tungguSiap(page);
   await bukaPanel(page, 'latar');
@@ -98,7 +100,10 @@ test('ganti otomatis berpindah saat jeda terlewati', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
       'dp:pengaturan',
-      JSON.stringify({ state: { latar: 'amalfi', jedaLatar: 'jam', latarSejak: 0 }, version: 1 }),
+      JSON.stringify({
+        state: { jenisLatar: 'pixel', latar: 'amalfi', jedaLatar: 'jam', latarSejak: 0 },
+        version: 1,
+      }),
     );
   });
   await page.goto('/');

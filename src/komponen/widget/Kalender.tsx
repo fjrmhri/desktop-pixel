@@ -16,11 +16,11 @@ import gaya from './Kalender.module.css';
 
 const HEADER = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 const WARNA: WarnaAgenda[] = ['biru', 'merah', 'hijau', 'kuning'];
-const NAMA_WARNA: Record<WarnaAgenda, string> = {
-  biru: 'Biru',
-  merah: 'Merah',
-  hijau: 'Hijau',
-  kuning: 'Kuning',
+const NAMA_NADA: Record<WarnaAgenda, string> = {
+  biru: 'Tegas',
+  merah: 'Sedang',
+  hijau: 'Redup',
+  kuning: 'Samar',
 };
 
 interface NilaiForm {
@@ -74,15 +74,15 @@ function FormAgenda({
           onChange={(e) => setNilai({ ...nilai, jam: e.target.value })}
           className={gaya.masukanJam}
         />
-        <div className={gaya.warna} role="radiogroup" aria-label="Warna agenda">
+        <div className={gaya.warna} role="radiogroup" aria-label="Nada agenda">
           {WARNA.map((w) => (
             <button
               key={w}
               type="button"
               role="radio"
               aria-checked={nilai.warna === w}
-              aria-label={NAMA_WARNA[w]}
-              title={NAMA_WARNA[w]}
+              aria-label={NAMA_NADA[w]}
+              title={NAMA_NADA[w]}
               className={
                 nilai.warna === w ? `${gaya.pilihWarna} ${gaya.pilihAktif}` : gaya.pilihWarna
               }

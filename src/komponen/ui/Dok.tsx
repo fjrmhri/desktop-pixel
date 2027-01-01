@@ -14,7 +14,6 @@ import { useTataLetak } from '@/penyimpanan/tataLetak';
 import type { IdWidget } from '@/tipe';
 import Ikon from './Ikon';
 import MenuLainnya, { type ButirMenu } from './MenuLainnya';
-import Tombol from './Tombol';
 import gaya from './Dok.module.css';
 
 const JEDA_PUDAR_MS = 8000;
@@ -34,6 +33,15 @@ interface Props {
 function SisaFokus() {
   const { sisa } = useTimerFokus();
   return formatSisa(sisa);
+}
+
+/** Nama tombol yang muncul saat disentuh. */
+function Petunjuk({ teks }: { teks: string }) {
+  return (
+    <span className={gaya.petunjuk} aria-hidden="true">
+      {teks}
+    </span>
+  );
 }
 
 export default function Dok({
@@ -166,7 +174,7 @@ export default function Dok({
           title="Tampilkan dok (D)"
           onClick={onAlihDok}
         >
-          <Ikon nama={posisi === 'kanan' ? 'kiri' : 'menu'} skala={1.5} />
+          <Ikon nama={posisi === 'kanan' ? 'kiri' : 'menu'} ukuran={17} />
         </button>
       </nav>
     );
@@ -189,11 +197,14 @@ export default function Dok({
                 className={gaya.tombol}
                 aria-label={grup.label}
                 aria-pressed={Boolean(aktif)}
-                title={grup.tab.map((t) => t.label).join(', ')}
                 onClick={() => alihPanel(aktif ?? tab[grup.id] ?? grup.tab[0].id)}
               >
-                <Ikon nama={grup.ikon} skala={1.5} />
-                <span>{grup.id === 'fokus' && fokusBerjalan ? <SisaFokus /> : grup.label}</span>
+                {grup.id === 'fokus' && fokusBerjalan ? (
+                  <SisaFokus />
+                ) : (
+                  <Ikon nama={grup.ikon} ukuran={19} />
+                )}
+                <Petunjuk teks={grup.label} />
               </button>
             );
           })}
@@ -201,43 +212,44 @@ export default function Dok({
             type="button"
             className={gaya.tombol}
             aria-label="Buka game"
-            title="Buka game"
             onClick={() => void bukaGame()}
           >
-            <Ikon nama="game" skala={1.5} />
-            <span>Game</span>
+            <Ikon nama="game" ukuran={19} />
+            <Petunjuk teks="Game" />
           </button>
         </div>
         <div className={gaya.alat}>
           {memutar && (
-            <Tombol
-              varian="ikon"
-              className={gaya.jeda}
+            <button
+              type="button"
+              className={gaya.tombol}
               aria-label="Jeda musik"
-              title="Jeda musik"
               onClick={alihPutar}
             >
-              <Ikon nama="jeda" />
-            </Tombol>
+              <Ikon nama="jeda" ukuran={18} />
+              <Petunjuk teks="Jeda musik" />
+            </button>
           )}
-          <Tombol
-            varian="ikon"
+          <button
+            type="button"
+            className={gaya.tombol}
             data-pemicu-lainnya
             aria-label="Lainnya"
-            title="Lainnya"
             aria-expanded={menuLainnya}
             onClick={() => setMenuLainnya((v) => !v)}
           >
-            <Ikon nama="menu" />
-          </Tombol>
-          <Tombol
-            varian="ikon"
+            <Ikon nama="menu" ukuran={19} />
+            {!menuLainnya && <Petunjuk teks="Lainnya" />}
+          </button>
+          <button
+            type="button"
+            className={gaya.tombol}
             aria-label="Ciutkan dok"
-            title="Ciutkan dok (D)"
             onClick={ciutkanDok}
           >
-            <Ikon nama={posisi === 'kanan' ? 'kanan' : 'ciutkan'} />
-          </Tombol>
+            <Ikon nama={posisi === 'kanan' ? 'kanan' : 'ciutkan'} ukuran={17} />
+            <Petunjuk teks="Ciutkan dok" />
+          </button>
         </div>
       </div>
       {menuLainnya && <MenuLainnya daftar={lainnya} onTutup={tutupMenu} />}

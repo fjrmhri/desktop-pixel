@@ -6,12 +6,14 @@ import { useViewport } from '@/kait/useViewport';
 import { PILIHAN_JEDA_LATAR } from '@/logika/gantiLatar';
 import type { JarakTaskbar, PosisiDok } from '@/logika/tataLetak';
 import Masukan from '@/komponen/ui/Masukan';
+import PilihGambar from '@/komponen/ui/PilihGambar';
 import Modal from '@/komponen/ui/Modal';
 import Saklar from '@/komponen/ui/Saklar';
 import Tab from '@/komponen/ui/Tab';
 import Tombol from '@/komponen/ui/Tombol';
 import { bunyiSelesai } from '@/layanan/audio';
 import { bacaFileCadangan, ekspor, hapusSemuaData, terapkanImpor } from '@/layanan/cadanganData';
+import { gantiJenisLatar, PILIHAN_JENIS_LATAR } from '@/layanan/jenisLatar';
 import { mintaIzinJikaPerlu, statusIzin, type StatusIzin } from '@/layanan/notifikasi';
 import { perbaruiCuaca } from '@/layanan/penjadwalCuaca';
 import { cariKota, type HasilKota } from '@/layanan/openMeteo';
@@ -136,8 +138,30 @@ function PilihLatar() {
   const latar = usePengaturan((s) => s.latar);
   const jeda = usePengaturan((s) => s.jedaLatar);
   const ubah = usePengaturan((s) => s.ubah);
+  const jenis = usePengaturan((s) => s.jenisLatar);
+  const pilihJenis = (
+    <Tab
+      pilihan={PILIHAN_JENIS_LATAR}
+      aktif={jenis}
+      onPilih={gantiJenisLatar}
+      label="Jenis latar"
+    />
+  );
+  if (jenis === 'gambar')
+    return (
+      <Bagian judul="Latar">
+        {pilihJenis}
+        <div>
+          <PilihGambar />
+        </div>
+        <div className={gaya.catatan}>
+          Gambar hanya disimpan di browser ini dan tidak ikut cadangan.
+        </div>
+      </Bagian>
+    );
   return (
     <Bagian judul="Latar">
+      {pilihJenis}
       <div className={gaya.latar} role="radiogroup" aria-label="Pilihan latar">
         {DAFTAR_LATAR.map((id) => (
           <label key={id} data-aktif={id === latar ? '1' : '0'}>
@@ -332,6 +356,7 @@ function Halaman({ aktif, children }: { aktif: boolean; children: ReactNode }) {
 
 export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
   const p = usePengaturan();
+  const pixel = p.jenisLatar === 'pixel';
   const modeUji = usePomodoro((s) => s.modeUji);
   const alihUji = usePomodoro((s) => s.alihUji);
   const [halaman, setHalaman] = useState<HalamanPengaturan>('tampilan');
@@ -370,11 +395,13 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
               pilihan={PILIHAN_TEMA}
               onUbah={(v) => p.ubah({ tema: v || 'otomatis' })}
             />
-            <Saklar
-              label="Redupkan latar saat gelap"
-              nilai={p.redupkanLatar}
-              onUbah={(v) => p.ubah({ redupkanLatar: v })}
-            />
+            {pixel && (
+              <Saklar
+                label="Redupkan latar saat gelap"
+                nilai={p.redupkanLatar}
+                onUbah={(v) => p.ubah({ redupkanLatar: v })}
+              />
+            )}
             <Saklar
               label="Tampilkan detik"
               nilai={p.tampilkanDetik}
@@ -408,16 +435,18 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
                 onChange={(e) => p.ubah({ nama: e.target.value })}
               />
             </Baris>
-            <Baris label="Nama kucing">
-              <Masukan
-                value={p.namaKucing}
-                maxLength={16}
-                onChange={(e) => p.ubah({ namaKucing: e.target.value })}
-                onBlur={() => {
-                  if (!p.namaKucing.trim()) p.ubah({ namaKucing: 'Oyen' });
-                }}
-              />
-            </Baris>
+            {pixel && (
+              <Baris label="Nama kucing">
+                <Masukan
+                  value={p.namaKucing}
+                  maxLength={16}
+                  onChange={(e) => p.ubah({ namaKucing: e.target.value })}
+                  onBlur={() => {
+                    if (!p.namaKucing.trim()) p.ubah({ namaKucing: 'Oyen' });
+                  }}
+                />
+              </Baris>
+            )}
           </Bagian>
         </Halaman>
 
@@ -481,9 +510,11 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
 
         <Halaman aktif={halaman === 'cuaca'}>
           <LokasiCuaca />
-          <div className={gaya.catatan}>
-            Ingin mengganti waktu atau cuaca di pemandangan? Buka Suasana di dok.
-          </div>
+          {pixel && (
+            <div className={gaya.catatan}>
+              Ingin mengganti waktu atau cuaca di pemandangan? Buka Suasana di dok.
+            </div>
+          )}
         </Halaman>
 
         <Halaman aktif={halaman === 'data'}>
@@ -523,7 +554,11 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
             onChange={(e) => setKetik(e.target.value)}
           />
           <div className={gaya.tombolData}>
-            <Tombol varian="utama" disabled={ketik !== 'HAPUS'} onClick={hapusSemuaData}>
+            <Tombol
+              varian="utama"
+              disabled={ketik !== 'HAPUS'}
+              onClick={() => void hapusSemuaData()}
+            >
               Hapus sekarang
             </Tombol>
             <Tombol onClick={tutupHapus}>Batal</Tombol>

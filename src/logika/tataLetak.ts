@@ -94,12 +94,12 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
   },
   pomodoro: {
     lebar: 340,
-    tinggi: 320,
+    tinggi: 390,
     dapatDiubahUkuran: true,
     minLebar: 300,
-    minTinggi: 290,
+    minTinggi: 340,
     maksLebar: 460,
-    maksTinggi: 400,
+    maksTinggi: 460,
   },
   jurnal: {
     lebar: 340,
@@ -112,12 +112,12 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
   },
   musik: {
     lebar: 340,
-    tinggi: 264,
+    tinggi: 280,
     dapatDiubahUkuran: true,
     minLebar: 300,
-    minTinggi: 250,
+    minTinggi: 260,
     maksLebar: 480,
-    maksTinggi: 340,
+    maksTinggi: 360,
   },
   github: {
     lebar: 340,
@@ -157,7 +157,7 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
   },
   latar: {
     lebar: 340,
-    tinggi: 450,
+    tinggi: 470,
     dapatDiubahUkuran: true,
     minLebar: 300,
     minTinggi: 300,
@@ -166,10 +166,10 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
   },
   catatan: {
     lebar: 220,
-    tinggi: 180,
+    tinggi: 140,
     dapatDiubahUkuran: true,
     minLebar: 160,
-    minTinggi: 120,
+    minTinggi: 100,
     maksLebar: 360,
     maksTinggi: 360,
   },

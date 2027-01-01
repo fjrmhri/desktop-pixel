@@ -1,4 +1,4 @@
-import type { NamaIkon } from '@/adegan/sprite/ikon';
+import type { NamaIkon } from '@/komponen/ui/Ikon';
 import type { IdWidget } from '@/tipe';
 import {
   UKURAN_WIDGET,
@@ -31,7 +31,7 @@ export const DAFTAR_GRUP: Grup[] = [
   {
     id: 'fokus',
     label: 'Fokus',
-    ikon: 'cangkir',
+    ikon: 'timer',
     tab: [
       { id: 'pomodoro', label: 'Timer' },
       { id: 'statistik', label: 'Statistik' },
@@ -40,10 +40,10 @@ export const DAFTAR_GRUP: Grup[] = [
   {
     id: 'suasana',
     label: 'Suasana',
-    ikon: 'suasana',
+    ikon: 'musik',
     tab: [
       { id: 'musik', label: 'Musik' },
-      { id: 'latar', label: 'Latar & cuaca' },
+      { id: 'latar', label: 'Latar' },
     ],
   },
   {
@@ -94,10 +94,14 @@ export function ikutiTempat(widget: DaftarStatus, id: IdWidget, asal: IdWidget):
 
 /**
  * Tata letak v2 bisa menampilkan beberapa panel dari grup yang sama. Yang terakhir disentuh tetap
- * tampil, sisanya ditutup tanpa kehilangan tempatnya.
+ * tampil, sisanya ditutup tanpa kehilangan tempatnya. Tinggi dinaikkan ke batas minimum terbaru.
  */
 export function satukanGrup(lama: TataLetak): TataLetak & { tab: TabTerakhir } {
   const widget = { ...lama.widget };
+  for (const [id, { minTinggi }] of Object.entries(UKURAN_WIDGET)) {
+    const tinggi = widget[id]?.tinggi;
+    if (tinggi && tinggi < minTinggi) widget[id] = { ...widget[id], tinggi: minTinggi };
+  }
   const tab: TabTerakhir = {};
   for (const grup of DAFTAR_GRUP) {
     const terbuka = grup.tab

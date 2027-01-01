@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import BingkaiWidget from '@/komponen/ui/BingkaiWidget';
 import Ikon from '@/komponen/ui/Ikon';
 import Tab from '@/komponen/ui/Tab';
@@ -81,7 +81,7 @@ function Grafik({ hari }: { hari: RingkasanPemakaian['hari'] }) {
                   <span
                     key={s.id}
                     data-sumber={s.id}
-                    style={{ height: `${(h.nilai[s.id] / puncak) * 100}%` }}
+                    style={{ '--tinggi': `${(h.nilai[s.id] / puncak) * 100}%` } as CSSProperties}
                   />
                 ),
             )}
