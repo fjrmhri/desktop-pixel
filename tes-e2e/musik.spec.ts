@@ -1,4 +1,4 @@
-import { bukaPanel, expect, test, tungguSiap } from './bantuan';
+import { bukaPanel, expect, test, tombolDok, tungguSiap } from './bantuan';
 
 test('musik: memuat daftar, ganti genre, putar, dan lagu berikutnya', async ({ page, request }) => {
   const daftar = await (await request.get('/musik/daftar-musik.json')).json();
@@ -31,4 +31,28 @@ test('musik: memuat daftar, ganti genre, putar, dan lagu berikutnya', async ({ p
   await expect(
     page.locator('[data-widget="musik"]').getByText(`2/${daftar.jazzy.length}`),
   ).toBeVisible();
+});
+
+test('dok menandai Suasana saat musik berjalan dan panelnya tertutup', async ({ page }) => {
+  await page.goto('/');
+  await tungguSiap(page);
+  await bukaPanel(page, 'musik');
+  const musik = page.locator('[data-widget="musik"]');
+  const suasana = tombolDok(page, 'Suasana');
+  await musik.getByRole('button', { name: 'Putar musik' }).click();
+  await expect(musik.getByRole('button', { name: 'Jeda musik' })).toBeVisible();
+  await expect(suasana).not.toHaveAttribute('data-musik');
+
+  await bukaPanel(page, 'latar');
+  await page.locator('[data-widget="latar"]').getByRole('button', { name: 'Tutup' }).click();
+  await expect(suasana).toHaveAttribute('data-musik', 'true');
+  await expect(suasana).toHaveCSS('box-shadow', /inset/);
+
+  // Menekan ikon bertanda membuka tab Musik walau tab terakhirnya Latar.
+  await suasana.click();
+  await expect(musik).toBeVisible();
+  await expect(suasana).not.toHaveAttribute('data-musik');
+  await suasana.click();
+  await page.getByRole('button', { name: 'Jeda musik' }).click();
+  await expect(suasana).not.toHaveAttribute('data-musik');
 });

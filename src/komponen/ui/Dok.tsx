@@ -107,6 +107,9 @@ export default function Dok({
 
   const terbuka = (grup: Grup) => (tersembunyi ? undefined : tabTampil(widget, grup));
 
+  const suasanaTerbuka = DAFTAR_GRUP.some((g) => g.id === 'suasana' && terbuka(g));
+  const musikDiLatar = memutar && !suasanaTerbuka;
+
   function ciutkanDok() {
     setMenuLainnya(false);
     onAlihDok();
@@ -170,6 +173,7 @@ export default function Dok({
         <button
           type="button"
           className={`${gaya.pembuka} kertas`}
+          data-musik={musikDiLatar || undefined}
           aria-label="Tampilkan dok"
           title="Tampilkan dok (D)"
           onClick={onAlihDok}
@@ -190,6 +194,7 @@ export default function Dok({
         <div className={gaya.menu}>
           {DAFTAR_GRUP.map((grup) => {
             const aktif = terbuka(grup);
+            const bermusik = grup.id === 'suasana' && musikDiLatar;
             return (
               <button
                 key={grup.id}
@@ -197,14 +202,17 @@ export default function Dok({
                 className={gaya.tombol}
                 aria-label={grup.label}
                 aria-pressed={Boolean(aktif)}
-                onClick={() => alihPanel(aktif ?? tab[grup.id] ?? grup.tab[0].id)}
+                data-musik={bermusik || undefined}
+                onClick={() =>
+                  alihPanel(aktif ?? (bermusik ? 'musik' : (tab[grup.id] ?? grup.tab[0].id)))
+                }
               >
                 {grup.id === 'fokus' && fokusBerjalan ? (
                   <SisaFokus />
                 ) : (
                   <Ikon nama={grup.ikon} ukuran={19} />
                 )}
-                <Petunjuk teks={grup.label} />
+                <Petunjuk teks={bermusik ? `${grup.label}: musik diputar` : grup.label} />
               </button>
             );
           })}
