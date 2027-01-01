@@ -155,7 +155,7 @@ Tombol **PowerShell** di dok membuka Windows PowerShell sebagai administrator, l
 
 2. Buka `pemakaian-ai.exe`. Jendela hasil pemasangan menampilkan folder yang akan dibuka. Untuk mengganti folder, ubah `powershell.json` lalu ulangi langkah ini.
 
-Windows meminta izin administrator (UAC) setiap kali tombol ditekan. Bila jendela izinnya tidak muncul di depan, klik ikon perisai yang berkedip di taskbar.
+Jendelanya berlatar hitam; warna PowerShell yang dibuka dengan cara lain tidak berubah. Windows meminta izin administrator (UAC) setiap kali tombol ditekan. Bila jendela izinnya tidak muncul di depan, klik ikon perisai yang berkedip di taskbar.
 
 Halaman hanya bisa meminta "buka PowerShell"; folder selalu diambil dari `powershell.json` di komputermu, dan tidak ada perintah yang bisa dikirim. Permintaan dari situs lain ditolak berdasarkan header `Origin` dan `Host`. Jangan mematikan UAC, karena izin itu pengaman terakhir sebelum hak administrator diberikan.
 

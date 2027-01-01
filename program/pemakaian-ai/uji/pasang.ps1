@@ -104,9 +104,23 @@ Pastikan ($h.Kode -eq 0 -and $h.Isi.Contains("Tombol PowerShell membuka: $folder
 $profil = powershell -NoProfile -Command '$PROFILE.CurrentUserAllHosts'
 New-Item -ItemType Directory -Force (Split-Path $profil) | Out-Null
 Set-Content $profil -Encoding utf8BOM @"
+Add-Type -Namespace Uji -Name Konsol -MemberDefinition @'
+[StructLayout(LayoutKind.Sequential)] public struct Info {
+  public int cb; public short x, y, cx, cy; public ushort atribut; public short a, b, c, d, mx, my;
+  public ushort sembul; public int penuh;
+  [MarshalAs(UnmanagedType.ByValArray, SizeConst = 16)] public uint[] warna;
+}
+[DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int n);
+[DllImport("kernel32.dll", SetLastError = true)] static extern bool GetConsoleScreenBufferInfoEx(IntPtr h, ref Info i);
+public static string Latar() {
+  var i = new Info(); i.cb = Marshal.SizeOf(typeof(Info));
+  if (!GetConsoleScreenBufferInfoEx(GetStdHandle(-11), ref i)) return "gagal";
+  return i.warna[(i.atribut >> 4) & 15].ToString("x6") + "," + i.warna[5].ToString("x6");
+}
+'@
 function prompt {
   `$admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-  Set-Content '$catatan' "`$PID|`$admin|`$(`$PWD.ProviderPath)"
+  Set-Content '$catatan' "`$PID|`$admin|`$(`$PWD.ProviderPath)|`$([Uji.Konsol]::Latar())"
   'PS> '
 }
 "@
@@ -115,10 +129,11 @@ Start-Sleep -Seconds 3
 Pastikan (-not (Test-Path $catatan)) 'permintaan yang ditolak tidak menjalankan PowerShell'
 Pastikan ((MintaPowershell $halaman) -match '"dibuka"') 'halaman wallpaper membuka PowerShell'
 Pastikan (Tunggu { (Get-Content $catatan -Raw -ErrorAction SilentlyContinue) -match '\S' } 45) 'PowerShell menampilkan prompt'
-$id, $admin, $letak = (Get-Content $catatan -Raw).Trim() -split '\|'
-Write-Host "PowerShell: admin=$admin, folder=$letak"
+$id, $admin, $letak, $latar = (Get-Content $catatan -Raw).Trim() -split '\|'
+Write-Host "PowerShell: admin=$admin, folder=$letak, latar=$latar"
 Pastikan ($admin -eq 'True') 'PowerShell berjalan sebagai administrator'
 Pastikan ($letak -eq "$folderKerja") 'PowerShell terbuka di folder pilihan'
+Pastikan ($latar -eq '0c0c0c,0c0c0c') 'latar PowerShell hitam, bukan biru'
 Pastikan ($null -ne (Get-Process -Id $id -ErrorAction SilentlyContinue)) 'jendela PowerShell tetap terbuka'
 Stop-Process -Id $id
 Remove-Item $profil
