@@ -44,6 +44,10 @@ pub fn baca_folder(berkas: &Path) -> Result<String, Hasil> {
     Ok(isi.folder)
 }
 
+/// Warna ke-5 adalah latar biru bawaan jendela PowerShell. Yang diganti paletnya, bukan warna
+/// teksnya, supaya latar tetap hitam setelah PSReadLine mengembalikan warna ke bawaan.
+const LATAR_HITAM: &str = "Write-Host -NoNewline ([char]27+']4;5;rgb:0c/0c/0c'+[char]7)";
+
 /// Folder dipindah lewat perintah karena proses admin bisa dimulai di `System32`.
 pub fn argumen(folder: &str) -> String {
     let mut aman = String::with_capacity(folder.len());
@@ -54,7 +58,7 @@ pub fn argumen(folder: &str) -> String {
         }
         aman.push(huruf);
     }
-    format!("-NoExit -Command \"Set-Location -LiteralPath '{aman}'\"")
+    format!("-NoExit -Command \"{LATAR_HITAM}; Set-Location -LiteralPath '{aman}'\"")
 }
 
 pub struct Powershell {
