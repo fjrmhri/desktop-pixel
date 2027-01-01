@@ -108,7 +108,7 @@ test('tata letak versi 2: panel satu grup disatukan tanpa kehilangan tempat', as
   // Panel ditutup sekali karena ukurannya disamakan.
   await expect(page.locator('[data-widget]')).toHaveCount(1);
   await tombolDok(page, 'Harian').click();
-  await tombolDok(page, 'Suasana').click();
+  await tombolDok(page, 'Musik').click();
   await expect(page.locator('[data-widget="kalender"]')).toHaveCount(0);
   expect(await letakX('tugas')).toBe(Math.round(0.4 * (1920 - 104)));
   expect(await letakX('musik')).toBe(Math.round(0.7 * (1920 - 104)));
@@ -373,7 +373,7 @@ test.describe('layar laptop 1920x1200 dengan skala 150%', () => {
     for (const grup of [...DAFTAR_GRUP].reverse()) await tombolDok(page, grup.label).click();
     await expect(page.locator('[data-widget]')).toHaveCount(DAFTAR_GRUP.length + 1);
     expect(await bertumpuk(page)).toEqual([]);
-    for (const grup of DAFTAR_GRUP) {
+    for (const grup of DAFTAR_GRUP.filter((g) => g.tab.length > 1)) {
       const panel = page.locator(`[data-widget]:has([data-tab-grup="${grup.tab[0].id}"])`);
       const asal = await panel.boundingBox();
       for (const { id } of [...grup.tab].reverse()) {

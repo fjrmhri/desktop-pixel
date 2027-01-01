@@ -23,30 +23,30 @@ Aplikasi ini berjalan sepenuhnya di browser: tanpa backend, akun, atau variabel 
 
 ### Latar
 
-Pilih jenisnya di **Suasana → Latar** atau **Pengaturan → Tampilan**.
+Pilih jenisnya di **Lainnya → Ganti latar** atau **Pengaturan → Tampilan**.
 
 - **Gambar** (bawaan): gambar diam dari komputermu. Gambar disimpan di browser (IndexedDB), tidak diunggah ke mana pun, dan tidak ikut cadangan. Tanpa gambar, latarnya hitam.
 - **Pixel**: adegan pixel art beranimasi yang dijelaskan di bawah.
 
 ### Adegan pixel
 
-- **Lima latar**: Gunung Fuji, Gang Kyoto, Pesisir Amalfi, Kanal Venesia, dan kamar kota. Posisi meja, kursi, dan karakter tetap sama, sedangkan perabotnya mengikuti budaya tempatnya. Tempat dipilih di **Suasana → Latar** atau berganti otomatis tiap 15 menit, 1 jam, atau 1 hari.
+- **Lima latar**: Gunung Fuji, Gang Kyoto, Pesisir Amalfi, Kanal Venesia, dan kamar kota. Posisi meja, kursi, dan karakter tetap sama, sedangkan perabotnya mengikuti budaya tempatnya. Tempat dipilih di **Lainnya → Ganti latar** atau berganti otomatis tiap 15 menit, 1 jam, atau 1 hari.
 - **Cuaca dan waktu nyata** dari [Open-Meteo](https://open-meteo.com/): cerah, berawan, hujan, badai petir, dan kabut. Pagi, siang, sore, dan malam mengikuti matahari terbit dan terbenam di lokasimu.
 - **Karakter dan kucing**: karakter mengetik saat sesi fokus dan bersandar saat istirahat. Kucing Oyen berkeliaran, tidur di kasurnya, dan mengeong saat diklik.
 - **Suara suasana**: hujan, guntur, dan lalu lintas yang dibangkitkan langsung oleh browser.
 
 ### Panel
 
-Saat pertama dibuka hanya widget dan catatan yang tampil. Panel lain dibuka dari dok dan dikelompokkan menjadi empat menu. Tiap menu adalah satu panel dengan tab, dan tab yang terakhir dibuka diingat. Ukuran panel Pantau sama di semua tabnya.
+Saat pertama dibuka hanya widget dan catatan yang tampil. Panel lain dibuka dari dok dan dikelompokkan menjadi empat menu. Menu dengan beberapa tab mengingat tab yang terakhir dibuka, dan ukurannya sama di semua tab.
 
-| Menu    | Tab                     |
-| ------- | ----------------------- |
-| Harian  | Kalender, Tugas, Jurnal |
-| Fokus   | Timer, Statistik        |
-| Suasana | Musik, Latar            |
-| Pantau  | Komputer, Token, GitHub |
+| Menu   | Tab                     |
+| ------ | ----------------------- |
+| Harian | Kalender, Tugas, Jurnal |
+| Fokus  | Timer, Statistik        |
+| Musik  | Musik                   |
+| Pantau | Komputer, Token, GitHub |
 
-Tombol **Lainnya** di dok berisi catatan baru, jam, sembunyikan panel, rapikan panel, kunci tata letak, layar penuh, dan pengaturan.
+Tombol **Lainnya** di dok berisi catatan baru, jam, ganti latar, sembunyikan panel, rapikan panel, kunci tata letak, layar penuh, dan pengaturan.
 
 | Panel     | Isi                                                                                               |
 | --------- | ------------------------------------------------------------------------------------------------- |
@@ -247,7 +247,7 @@ Pilih latar **Pixel**, lalu tambahkan `?debug=1` dan parameter berikut:
 | `seed`       | bilangan bulat untuk PRNG                     |
 | `beku`       | `1` membekukan animasi                        |
 
-Pratinjau fase dan cuaca juga tersedia di panel Suasana.
+Pratinjau fase dan cuaca juga tersedia di **Lainnya → Ganti latar**.
 
 ### Pemeriksaan otomatis
 

@@ -10,12 +10,12 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 120px;
+  min-height: 110px;
 }
 
 .lingkaran {
   grid-area: 1 / 1;
-  height: clamp(120px, min(100cqh - 172px, 76cqw), 260px);
+  height: clamp(110px, min(100cqh - 146px, 76cqw), 260px);
   aspect-ratio: 1;
 }
 
@@ -30,12 +30,14 @@
 
 .tombol {
   display: flex;
-  justify-content: center;
+  align-items: center;
   gap: 8px;
 }
 
-.kaki {
+.sesi {
+  margin-left: auto;
+  text-align: right;
   color: var(--tinta-lembut);
   font-size: 12.5px;
-  line-height: 1;
+  line-height: 1.2;
 }

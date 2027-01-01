@@ -76,23 +76,13 @@ const UKURAN_HARIAN: UkuranWidget = {
 };
 
 const UKURAN_FOKUS: UkuranWidget = {
-  lebar: 340,
-  tinggi: 440,
+  lebar: 300,
+  tinggi: 350,
   dapatDiubahUkuran: true,
-  minLebar: 300,
-  minTinggi: 400,
+  minLebar: 280,
+  minTinggi: 340,
   maksLebar: 520,
   maksTinggi: 600,
-};
-
-const UKURAN_SUASANA: UkuranWidget = {
-  lebar: 340,
-  tinggi: 444,
-  dapatDiubahUkuran: true,
-  minLebar: 300,
-  minTinggi: 260,
-  maksLebar: 520,
-  maksTinggi: 640,
 };
 
 const UKURAN_PANTAU: UkuranWidget = {
@@ -119,12 +109,28 @@ export const UKURAN_WIDGET: Record<IdWidget | 'catatan', UkuranWidget> = {
   tugas: UKURAN_HARIAN,
   pomodoro: UKURAN_FOKUS,
   jurnal: UKURAN_HARIAN,
-  musik: UKURAN_SUASANA,
+  musik: {
+    lebar: 300,
+    tinggi: 260,
+    dapatDiubahUkuran: true,
+    minLebar: 280,
+    minTinggi: 260,
+    maksLebar: 480,
+    maksTinggi: 360,
+  },
   github: UKURAN_PANTAU,
   token: UKURAN_PANTAU,
   statistik: UKURAN_FOKUS,
   komputer: UKURAN_PANTAU,
-  latar: UKURAN_SUASANA,
+  latar: {
+    lebar: 340,
+    tinggi: 444,
+    dapatDiubahUkuran: true,
+    minLebar: 300,
+    minTinggi: 300,
+    maksLebar: 520,
+    maksTinggi: 640,
+  },
   catatan: {
     lebar: 220,
     tinggi: 140,
@@ -158,10 +164,10 @@ export interface TataLetak {
 }
 
 /** Panel pertama tiap baris menentukan tempat; sisanya adalah tab di tempat yang sama. */
-const KOLOM_KIRI: IdWidget[][] = [['jam'], ['kalender', 'tugas', 'jurnal']];
+const KOLOM_KIRI: IdWidget[][] = [['jam'], ['kalender', 'tugas', 'jurnal'], ['latar']];
 const KOLOM_KANAN: IdWidget[][] = [
   ['pomodoro', 'statistik'],
-  ['musik', 'latar'],
+  ['musik'],
   ['komputer', 'token', 'github'],
 ];
 
@@ -217,7 +223,7 @@ export function hitungTataLetakDefault(
   const batasBawah = lt - dok;
   let z = Z_AWAL;
 
-  const susun = (urutan: IdWidget[][], kolom: { x: number; y: number }[]) => {
+  const susun = (urutan: IdWidget[][], kolom: { x: number; y: number }[], rataKanan = false) => {
     let k = 0;
     let { x, y } = kolom[0];
     for (const tab of urutan) {
@@ -226,7 +232,16 @@ export function hitungTataLetakDefault(
         ({ x, y } = kolom[++k]);
         if (y + u.tinggi > batasBawah) y = MARGIN;
       }
-      const aman = jepit(x, y, u.lebar, u.tinggi, false, lw, lt, dok);
+      const aman = jepit(
+        rataKanan ? x + 340 - u.lebar : x,
+        y,
+        u.lebar,
+        u.tinggi,
+        false,
+        lw,
+        lt,
+        dok,
+      );
       for (const id of tab) {
         const { lebar, tinggi } = UKURAN_WIDGET[id];
         widget[id] = buatStatus(aman.x, aman.y, lebar, tinggi, lw, lt, z++, id === 'jam');
@@ -242,10 +257,14 @@ export function hitungTataLetakDefault(
     [MARGIN, MARGIN + 360 + JARAK].map((x) => ({ x, y: MARGIN })),
   );
   // Kolom kanan kedua dimulai di bawah dua catatan pertama.
-  susun(KOLOM_KANAN, [
-    { x: xKanan, y: MARGIN },
-    { x: xKanan - 348, y: MARGIN + 384 },
-  ]);
+  susun(
+    KOLOM_KANAN,
+    [
+      { x: xKanan, y: MARGIN },
+      { x: xKanan - 348, y: MARGIN + 384 },
+    ],
+    true,
+  );
 
   idCatatan.forEach((id, i) => {
     const u = UKURAN_WIDGET.catatan;

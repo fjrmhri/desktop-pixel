@@ -529,7 +529,7 @@ export default function Pengaturan({ onTutup }: { onTutup: () => void }) {
           <LokasiCuaca />
           {pixel && (
             <div className={gaya.catatan}>
-              Ingin mengganti waktu atau cuaca di pemandangan? Buka Suasana di dok.
+              Ingin mengganti waktu atau cuaca di pemandangan? Buka Lainnya, lalu Ganti latar.
             </div>
           )}
         </Halaman>

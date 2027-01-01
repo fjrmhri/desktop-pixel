@@ -112,16 +112,18 @@ function Isi() {
           hari beruntun
           <small>Terpanjang {streakTerpanjang(data)} hari</small>
         </span>
+        <div className={gaya.rentang}>
+          <Tab
+            pilihan={RENTANG}
+            aktif={rentang}
+            onPilih={(r) => {
+              setRentang(r);
+              setSorot(null);
+            }}
+            label="Rentang statistik"
+          />
+        </div>
       </div>
-      <Tab
-        pilihan={RENTANG}
-        aktif={rentang}
-        onPilih={(r) => {
-          setRentang(r);
-          setSorot(null);
-        }}
-        label="Rentang statistik"
-      />
       <div
         className={gaya.area}
         role="group"

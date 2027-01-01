@@ -107,8 +107,7 @@ export default function Dok({
 
   const terbuka = (grup: Grup) => (tersembunyi ? undefined : tabTampil(widget, grup));
 
-  const suasanaTerbuka = DAFTAR_GRUP.some((g) => g.id === 'suasana' && terbuka(g));
-  const musikDiLatar = memutar && !suasanaTerbuka;
+  const musikDiLatar = memutar && (tersembunyi || !widget.musik?.terlihat);
 
   function ciutkanDok() {
     setMenuLainnya(false);
@@ -128,6 +127,12 @@ export default function Dok({
       ikon: 'jam',
       aksi: () => alihPanel('jam'),
       menyala: !tersembunyi && (widget.jam?.terlihat ?? false),
+    },
+    {
+      label: 'Ganti latar',
+      ikon: 'latar',
+      aksi: () => alihPanel('latar'),
+      menyala: !tersembunyi && (widget.latar?.terlihat ?? false),
     },
     {
       label: tersembunyi ? 'Tampilkan panel' : 'Sembunyikan panel',
@@ -194,7 +199,7 @@ export default function Dok({
         <div className={gaya.menu}>
           {DAFTAR_GRUP.map((grup) => {
             const aktif = terbuka(grup);
-            const bermusik = grup.id === 'suasana' && musikDiLatar;
+            const bermusik = grup.id === 'musik' && musikDiLatar;
             return (
               <button
                 key={grup.id}
@@ -203,16 +208,14 @@ export default function Dok({
                 aria-label={grup.label}
                 aria-pressed={Boolean(aktif)}
                 data-musik={bermusik || undefined}
-                onClick={() =>
-                  alihPanel(aktif ?? (bermusik ? 'musik' : (tab[grup.id] ?? grup.tab[0].id)))
-                }
+                onClick={() => alihPanel(aktif ?? tab[grup.id] ?? grup.tab[0].id)}
               >
                 {grup.id === 'fokus' && fokusBerjalan ? (
                   <SisaFokus />
                 ) : (
                   <Ikon nama={grup.ikon} ukuran={19} />
                 )}
-                <Petunjuk teks={bermusik ? `${grup.label}: musik diputar` : grup.label} />
+                <Petunjuk teks={bermusik ? `${grup.label} sedang diputar` : grup.label} />
               </button>
             );
           })}
