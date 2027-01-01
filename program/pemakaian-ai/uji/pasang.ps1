@@ -126,8 +126,12 @@ function prompt {
 }
 "@
 # Pembanding: tanpa tombol, Windows membuka jendela PowerShell dengan latar biru.
-# Runner tidak memiliki pengaturan biru yang ada di Windows biasa, jadi disamakan dulu.
-Write-Host "Pengaturan konsol bawaan runner: $((Get-ChildItem HKCU:\Console).PSChildName -join ', ')"
+# Warna dan jenis konsol disamakan dulu dengan Windows biasa: konsol klasik, bukan Windows Terminal.
+$mulaiKonsol = 'HKCU:\Console\%%Startup'
+Write-Host "Terminal bawaan runner: $((Get-ItemProperty $mulaiKonsol).DelegationConsole)"
+'DelegationConsole', 'DelegationTerminal' | ForEach-Object {
+  Set-ItemProperty $mulaiKonsol $_ '{B23D10C0-E52E-411E-9D5B-C09FDF709C7D}'
+}
 $kunciKonsol = (Get-Item HKCU:\).OpenSubKey('Console', $true).CreateSubKey('%SystemRoot%_System32_WindowsPowerShell_v1.0_powershell.exe')
 $kunciKonsol.SetValue('ColorTable05', 0x562401, 'DWord')
 $kunciKonsol.SetValue('ColorTable06', 0xf0edee, 'DWord')
@@ -136,7 +140,7 @@ $kunciKonsol.Close()
 $langsung = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -PassThru
 Pastikan (Tunggu { (Get-Content $catatan -Raw -ErrorAction SilentlyContinue) -match '\S' } 45) 'PowerShell pembanding terbuka'
 $biru = ((Get-Content $catatan -Raw).Trim() -split '\|')[3]
-Write-Host "Latar PowerShell yang dibuka langsung: $biru"
+Write-Host "Latar PowerShell yang dibuka langsung: $biru; konsol: $((Get-Process conhost, OpenConsole, WindowsTerminal -ErrorAction SilentlyContinue).ProcessName -join ', ')"
 Pastikan ($biru -like '562401,*') 'jendela pembanding berlatar biru'
 Stop-Process -Id $langsung.Id
 Remove-Item $catatan
