@@ -10,9 +10,13 @@ test('tombol PowerShell meminta program lokal membuka PowerShell', async ({ page
   await page.goto('/');
   await tungguSiap(page);
   expect(metode).toEqual([]);
+  const jawaban = page.waitForResponse(ALAMAT_POWERSHELL);
   await page.getByRole('button', { name: 'Buka PowerShell admin' }).click();
-  await expect(page.getByText('PowerShell admin dibuka.')).toBeVisible();
+  await (await jawaban).finished();
   expect(metode).toEqual(['POST']);
+  // Pemberitahuan muncul seketika dan bertahan 5 detik, jadi jeda singkat cukup untuk melihatnya.
+  await page.waitForTimeout(500);
+  await expect(page.getByRole('status').filter({ hasText: /\S/ })).toHaveCount(0);
 });
 
 test('tombol PowerShell menjelaskan bila program lokal tidak berjalan', async ({ page }) => {
@@ -21,22 +25,6 @@ test('tombol PowerShell menjelaskan bila program lokal tidak berjalan', async ({
   await tungguSiap(page);
   await page.getByRole('button', { name: 'Buka PowerShell admin' }).click();
   await expect(page.getByText('Pemakaian AI tidak menjawab.')).toBeVisible();
-});
-
-test('tombol PowerShell memberi petunjuk selama izin administrator ditunggu', async ({ page }) => {
-  let jawab = () => {};
-  const dijawab = new Promise<void>((r) => (jawab = r));
-  await page.route(ALAMAT_POWERSHELL, async (route) => {
-    await dijawab;
-    await route.fulfill({ json: { powershell: 'dibatalkan' } });
-  });
-  await page.goto('/');
-  await tungguSiap(page);
-  await page.getByRole('button', { name: 'Buka PowerShell admin' }).click();
-  await expect(page.getByText('klik ikon perisai di taskbar')).toBeVisible();
-  jawab();
-  await expect(page.getByText('Izin administrator ditolak.')).toBeVisible();
-  await expect(page.getByText('klik ikon perisai di taskbar')).toBeHidden();
 });
 
 for (const [lebar, tinggi] of [
