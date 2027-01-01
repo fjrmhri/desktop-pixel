@@ -126,7 +126,14 @@ function prompt {
 }
 "@
 # Pembanding: tanpa tombol, Windows membuka jendela PowerShell dengan latar biru.
-$langsung = Start-Process powershell -PassThru
+# Runner tidak memiliki pengaturan biru yang ada di Windows biasa, jadi disamakan dulu.
+Write-Host "Pengaturan konsol bawaan runner: $((Get-ChildItem HKCU:\Console).PSChildName -join ', ')"
+$kunciKonsol = (Get-Item HKCU:\).OpenSubKey('Console', $true).CreateSubKey('%SystemRoot%_System32_WindowsPowerShell_v1.0_powershell.exe')
+$kunciKonsol.SetValue('ColorTable05', 0x562401, 'DWord')
+$kunciKonsol.SetValue('ColorTable06', 0xf0edee, 'DWord')
+$kunciKonsol.SetValue('ScreenColors', 0x56, 'DWord')
+$kunciKonsol.Close()
+$langsung = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -PassThru
 Pastikan (Tunggu { (Get-Content $catatan -Raw -ErrorAction SilentlyContinue) -match '\S' } 45) 'PowerShell pembanding terbuka'
 $biru = ((Get-Content $catatan -Raw).Trim() -split '\|')[3]
 Write-Host "Latar PowerShell yang dibuka langsung: $biru"
